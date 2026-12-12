@@ -3,6 +3,10 @@ title: "Good King Markov and his island kingdom"
 author: "Emanuel Soda"
 date: "2025-12-22"
 slug: "king-markov-and-his-island-kingdom"
+authors:
+- Emanuel Soda
+description: "The Metropolis algorithm, explained and simulated through a king touring ten islands."
+image: "vis-3.png"
 categories: []
 tags: []
 ---

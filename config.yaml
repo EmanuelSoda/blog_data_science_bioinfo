@@ -1,6 +1,6 @@
 baseurl: /
 languageCode: en-us
-title: A Hugo website
+title: Emanuel Soda & Maria Rosaria Nucera
 theme: hugo-lithium
 googleAnalytics: ''
 disqusShortname: ''
@@ -12,22 +12,38 @@ ignoreFiles:
   - \.utf8\.md$
 permalinks:
   post: /:year/:month/:day/:slug/
+taxonomies:
+  tag: tags
+  category: categories
+  author: authors
 menu:
   main:
+    - name: Emanuel
+      url: /authors/emanuel-soda/
+      weight: 1
+    - name: Maria Rosaria
+      url: /authors/maria-rosaria-nucera/
+      weight: 2
     - name: About
+      weight: 3
       url: /about/
     - name: GitHub
+      weight: 4
       url: https://github.com/EmanuelSoda/
 params:
   MathJaxCDN: //cdnjs.cloudflare.com/ajax/libs
   MathJaxVersion: 2.7.5
-  description: A website built through Hugo and blogdown.
+  description: Notes on data science and bioinformatics.
+  headline: "Data science and bioinformatics, explained from the ground up"
+  intro: "I'm Emanuel Soda, and I use R and Python to work through ideas in statistics and machine learning, from Markov chain Monte Carlo to optimal transport for single cells. Each post shows the reasoning, most with code and figures, on a blog I share with Maria Rosaria Nucera."
   favicon: favicon.ico
   highlightjsCDN: //cdnjs.cloudflare.com/ajax/libs
   highlightjsLang:
     - r
     - yaml
-  highlightjsTheme: github
+  highlightjsTheme: atom-one-dark
+  customCSS:
+    - css/grid.css
   highlightjsVersion: 9.12.0
   logo:
     alt: Logo

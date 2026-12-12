@@ -1,0 +1,41 @@
+{{ partial "header.html" . }}
+
+<main class="content" role="main">
+  {{ with .Content }}<article class="article"><div class="article-content">{{ . }}</div></article>{{ end }}
+  {{ $pages := .Pages }}
+  {{ if .IsHome }}{{ $pages = where .Site.RegularPages "Section" "post" }}{{ end }}
+  {{ if .IsHome }}
+  <header class="intro">
+    <p class="kicker">Data science &amp; bioinformatics</p>
+    <h1>{{ .Site.Params.headline | default "Methods explained with code, data and figures." }}</h1>
+    {{ with .Site.Params.intro }}<p class="lede">{{ . }}</p>{{ end }}
+    <p class="intro-links">
+      <a class="btn" href="{{ "authors/emanuel-soda/" | relURL }}">Emanuel’s posts</a>
+      <a class="btn btn-ghost" href="https://github.com/EmanuelSoda/">GitHub</a>
+    </p>
+  </header>
+  {{ end }}
+  {{ if eq .Kind "term" }}<header class="intro"><p class="kicker">Author</p><h1>{{ .Title }}</h1></header>{{ end }}
+  <div class="grid">
+    {{ range $i, $p := $pages.ByDate.Reverse }}
+    <a class="card{{ if and $.IsHome (eq $i 0) }} hero{{ end }}" href="{{ .RelPermalink }}">
+      {{ $img := "" }}{{ with .Params.image }}{{ $img = $p.Resources.GetMatch (print "index_files/figure-html/" .) }}{{ end }}
+      {{ with $img }}<img src="{{ .RelPermalink }}" alt="" loading="lazy">{{ else }}<div class="noimg" aria-hidden="true">
+        <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" focusable="false">
+          <path class="a" d="M0 170C70 170 90 45 150 45S230 170 300 170H400"/>
+          <path class="b" d="M0 170H110C180 170 200 80 260 80S330 170 400 170"/>
+          <path class="axis" d="M0 170H400"/>
+        </svg>
+      </div>{{ end }}
+      <div class="card-text">
+        {{ with .Params.tags }}<small>{{ delimit . " · " }}</small>{{ end }}
+        <h2>{{ .Title }}</h2>
+        {{ with .Description }}<p>{{ . }}</p>{{ end }}
+        <time>{{ with .Params.authors }}{{ delimit . " &amp; " | safeHTML }} · {{ end }}{{ .Date.Format "Jan 2, 2006" }}</time>
+      </div>
+    </a>
+    {{ end }}
+  </div>
+</main>
+
+{{ partial "footer.html" . }}

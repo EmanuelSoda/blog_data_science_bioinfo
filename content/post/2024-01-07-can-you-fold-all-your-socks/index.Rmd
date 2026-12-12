@@ -3,6 +3,8 @@ title: Can You Fold All Your Socks?
 author: Package Build
 date: '2024-01-07'
 slug: can-you-fold-all-your-socks
+authors:
+- Emanuel Soda
 categories: []
 tags: []
 editor_options: 

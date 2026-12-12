@@ -1,0 +1,47 @@
+{{ partial "header.html" . }}
+
+{{ $heads := slice }}
+{{ if eq .Section "post" }}{{ $heads = findRE `(?s)<div id="[^"]+" class="section level[12]">\s*<h[12]>.*?</h[12]>` .Content }}{{ end }}
+{{ $re := `(?s)^<div id="([^"]+)" class="section level([12])">\s*<h[12]>(.*?)</h[12]>$` }}
+{{ $toc := slice }}
+{{ range $heads }}
+  {{ $toc = $toc | append (dict "id" (replaceRE $re "$1" .) "level" (replaceRE $re "$2" .) "text" (replaceRE $re "$3" . | plainify)) }}
+{{ end }}
+{{ $hasToc := gt (len $toc) 2 }}
+
+<main class="content{{ if $hasToc }} has-toc{{ end }}" role="main">
+
+  <article class="article">
+    <header class="post-header">
+      {{ with .Params.tags }}<p class="kicker">{{ delimit . " · " }}</p>{{ end }}
+      <h1 class="article-title">{{ .Title }}</h1>
+      {{ with .Description }}<p class="lede">{{ . }}</p>{{ end }}
+      {{ if eq .Section "post" }}
+      <p class="byline">{{ range .Params.authors }}<a href="{{ print "authors/" (urlize .) "/" | relURL }}">{{ . }}</a> · {{ end }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time> · {{ .ReadingTime }} min read</p>
+      {{ end }}
+    </header>
+
+    {{ if $hasToc }}
+    <details class="toc toc-inline">
+      <summary>On this page</summary>
+      <ul>{{ range $toc }}<li class="l{{ .level }}"><a href="#{{ .id }}">{{ .text | safeHTML }}</a></li>{{ end }}</ul>
+    </details>
+    {{ end }}
+
+    <div class="article-content">
+      {{ .Content }}
+    </div>
+  </article>
+
+  {{ if $hasToc }}
+  <nav class="toc toc-side" aria-label="On this page">
+    <p>On this page</p>
+    <ul>{{ range $toc }}<li class="l{{ .level }}"><a href="#{{ .id }}">{{ .text | safeHTML }}</a></li>{{ end }}</ul>
+  </nav>
+  {{ end }}
+
+  {{ partial "disqus.html" .}}
+
+</main>
+
+{{ partial "footer.html" . }}

@@ -3,6 +3,10 @@ title: "Netflix description analysis"
 author: "Emanuel Michele Soda"
 date: "2022-08-06"
 slug: "netflix-description-analysis"
+authors:
+- Emanuel Soda
+description: "Predicting a film's category from its description with tf-idf and a linear SVM in R."
+image: "unnamed-chunk-12-1.png"
 categories: []
 tags:
 - netflix

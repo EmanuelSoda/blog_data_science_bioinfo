@@ -1,0 +1,8 @@
+<nav class="nav" aria-label="Main">
+  <a href="{{ "/" | relURL }}" class="nav-logo"><span aria-hidden="true">◆</span> {{ .Site.Title }}</a>
+  <ul class="nav-links">
+    {{ range .Site.Menus.main }}
+    <li><a href="{{ .URL }}"{{ if eq .URL $.RelPermalink }} aria-current="page"{{ end }}>{{ .Name }}</a></li>
+    {{ end }}
+  </ul>
+</nav>

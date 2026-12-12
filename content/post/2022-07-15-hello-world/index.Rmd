@@ -3,8 +3,12 @@ title: Hello World
 author: Emanuel Michele Soda
 date: '2022-07-15'
 slug: hello-world
+authors:
+- Emanuel Soda
+description: "A short introduction to the blog and its author."
 categories: []
 tags: []
+draft: true
 ---
 Hello there! I am Emanuel a PhD student in Data Analytics and Decision Sciences at the Politecnico di Mialno. I am passionate about data science and bioinformatics. In this blog, we will talk about data science and bioinformatics trying to explain in a simple way concepts that could be difficult at first sight. 
 

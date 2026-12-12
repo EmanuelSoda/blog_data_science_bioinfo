@@ -1,0 +1,16 @@
+      <footer class="footer">
+        <div class="footer-inner">
+          <p><strong>{{ .Site.Title }}</strong><br>{{ .Site.Params.description }}</p>
+          <ul class="footer-links">
+            {{ range .Site.Menus.main }}<li><a href="{{ .URL }}">{{ .Name }}</a></li>{{ end }}
+            <li><a href="{{ .Site.RSSLink | relURL }}">RSS</a></li>
+          </ul>
+        </div>
+      </footer>
+
+    </div>
+    {{ partial "footer_highlightjs" . }}
+    {{ partial "footer_mathjax" . }}
+    {{ template "_internal/google_analytics.html" . }}
+  </body>
+</html>
