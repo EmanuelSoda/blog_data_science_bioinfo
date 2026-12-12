@@ -23,15 +23,48 @@ editor_options:
 <p>Several large trials tried versions of that idea, and raising HDL did not deliver what the correlation had promised. The correlation was real. The conclusion drawn from it was not.</p>
 <p>This post is about a method that could raise the alarm without giving anyone a drug: <strong>Mendelian randomisation</strong> (MR). We will build it from scratch on simulated data, where we know the truth, and then try to fool it.</p>
 </div>
+<div id="first-the-wald-ratio" class="section level1">
+<h1>First, the Wald Ratio</h1>
+<p>The whole method rests on one division, so we start there.</p>
+<p>We want to know whether HDL changes the risk of heart disease. Comparing people with high and low HDL is not fair, because they differ in many other ways too. So we go through a side door: a <strong>genetic variant</strong> that raises HDL, handed out by chance at conception (more on that lottery below).</p>
+<p>Now compare the two groups and ask two questions.</p>
+<ol style="list-style-type: decimal">
+<li><strong>How much higher is the carriers’ HDL?</strong> Suppose 0.08 units.</li>
+<li><strong>How much higher is their risk?</strong> Suppose 0.032.</li>
+</ol>
+<p>Then divide the second answer by the first:</p>
+<p><span class="math display">\[
+\frac{0.032}{0.08} = 0.4
+\]</span></p>
+<p>This is the <strong>Wald ratio</strong>: each extra unit of HDL adds 0.4 to risk. We divide because the variant only nudges HDL by 0.08 units, and we want the effect of a whole unit.</p>
+<p>If instead carriers had the same risk as everyone else, the ratio would be <span class="math inline">\(0 / 0.08 = 0\)</span>. Their HDL went up and nothing happened, so HDL is not doing the work.</p>
+<p>In symbols, call <span class="math inline">\(\beta_{ZX}\)</span> the effect of the variant <span class="math inline">\(Z\)</span> on HDL, <span class="math inline">\(\beta_{ZY}\)</span> its effect on risk, and <span class="math inline">\(\theta\)</span> the causal effect of HDL on risk. If the variant can only reach risk <strong>through</strong> HDL, then <span class="math inline">\(\beta_{ZY} = \theta \, \beta_{ZX}\)</span>, and so</p>
+<p><span class="math display">\[
+\hat\theta = \frac{\hat\beta_{ZY}}{\hat\beta_{ZX}}.
+\]</span></p>
+<p>That “if” matters. If the variant also reaches risk by another route, the ratio blames HDL for something HDL did not do. And a single variant has small, noisy effects, with no way to notice such a route. The rest of this post is about why the division is fair, when it breaks, and how to use many variants at once.</p>
+</div>
 <div id="why-the-correlation-misleads" class="section level1">
 <h1>Why the Correlation Misleads</h1>
+<div class="float">
+<img src="/images/mr/neighbours.svg" alt="Same street, different habits." />
+<div class="figcaption">Same street, different habits.</div>
+</div>
 <p>Imagine two neighbours. One walks to work, does not smoke and cooks at home. The other drives, smokes and lives on takeaways. The first will tend to have higher HDL <em>and</em> a healthier heart. Lifestyle pushes both numbers at once.</p>
-<p>That hidden common cause is a <strong>confounder</strong>. There is a second trap, <strong>reverse causation</strong>: a disease that is already developing can change your blood lipids, so the arrow points the other way.</p>
+<div class="float">
+<img src="/images/mr/puppet.svg" alt="Lifestyle pulls both strings, and HDL gets the blame." />
+<div class="figcaption">Lifestyle pulls both strings, and HDL gets the blame.</div>
+</div>
+<p>That hidden common cause is a <strong>confounder</strong>. There is a second trap, <strong>reverse causation</strong>: a disease that is already developing can change your blood lipids, so the arrow points the other way. Genes are safe from this: yours were fixed at conception, and no disease can rewrite your draw.</p>
 <p>We can adjust for the confounders we measured. We cannot adjust for the ones we did not think of.</p>
 <p>The classic way out is a randomised trial: toss a coin for each person, so that nothing about their life can decide which group they land in. But trials are slow and expensive, and many exposures cannot be assigned at all.</p>
 </div>
 <div id="mendels-lottery" class="section level1">
 <h1>Mendel’s Lottery</h1>
+<div class="float">
+<img src="/images/mr/lottery.svg" alt="The fairest raffle there is." />
+<div class="figcaption">The fairest raffle there is.</div>
+</div>
 <blockquote>
 <p>At conception, each of us draws a hand. For every gene, a child receives one of each parent’s two copies, more or less at random. Some people draw a variant that nudges their HDL up; some do not. Nobody chooses, and the draw happens before the first cigarette or the first gym membership.</p>
 <p>So split a population by one such variant. You get two groups that have had slightly different HDL all their lives, and that should otherwise look alike. Nature has run a small randomised trial for you.</p>
@@ -48,13 +81,6 @@ editor_options:
 </ol>
 <p>{{< mr-dag >}}</p>
 <p>Only the first can be checked directly. The other two have to be argued, and the third is the one that usually breaks: many variants influence several things at once, which geneticists call <strong>horizontal pleiotropy</strong>.</p>
-</div>
-<div id="one-variant-the-wald-ratio" class="section level1">
-<h1>One Variant: the Wald Ratio</h1>
-<p>With linear effects the arithmetic is short. Let <span class="math inline">\(\beta_{ZX}\)</span> be the effect of the variant on HDL, <span class="math inline">\(\beta_{ZY}\)</span> its effect on heart disease risk, and <span class="math inline">\(\theta\)</span> the causal effect of HDL on that risk. If all the influence of <span class="math inline">\(Z\)</span> on <span class="math inline">\(Y\)</span> passes through <span class="math inline">\(X\)</span>, then <span class="math inline">\(\beta_{ZY} = \theta \, \beta_{ZX}\)</span>, so</p>
-<p><span class="math display">\[
-\hat\theta = \frac{\hat\beta_{ZY}}{\hat\beta_{ZX}}.
-\]</span></p>
 </div>
 <div id="a-world-where-we-know-the-truth" class="section level1">
 <h1>A World Where We Know the Truth</h1>
@@ -159,6 +185,7 @@ _, hdl, risk = cohort()
 naive, naive_se = slope(hdl[:, None], risk)
 print(f&quot;observational slope: {naive[0]:.3f} (true effect: 0)&quot;)</code></pre>
 <pre><code>## observational slope: -0.312 (true effect: 0)</code></pre>
+<p><strong>What the observational analysis does.</strong> It is the ordinary regression most of us would run first: take everyone, plot risk against HDL and fit a straight line. The slope says how much risk differs between two people whose HDL differs by one unit. It does <strong>not</strong> say what would happen if we <em>changed</em> one person’s HDL, because people with high HDL also tend to live differently.</p>
 <p>The observational analysis is confident and wrong. It reports a slope of -0.312, meaning more HDL goes with less risk, although we set the true effect to 0.</p>
 </div>
 <div id="many-variants" class="section level1">
@@ -194,16 +221,36 @@ F = (b / b_se) ** 2
 # Report the weakest of the 30 variants: if it passes, they all do
 print(f&quot;smallest F statistic: {F.min():.0f}&quot;)</code></pre>
 <pre><code>## smallest F statistic: 14</code></pre>
-<p>The F statistic measures how strongly a variant predicts HDL. A common rule of thumb asks for more than 10, because weak instruments bias the estimate. Our weakest variant scores 14, so all 30 pass.</p>
-<p>Each variant now gives its own Wald ratio. The <strong>inverse-variance weighted</strong> (IVW) estimate combines them, giving more weight to the precise ones. It is the slope of a weighted regression of <span class="math inline">\(\hat\beta_{ZY}\)</span> on <span class="math inline">\(\hat\beta_{ZX}\)</span> forced through the origin:</p>
+<p>The F statistic asks one thing: can we clearly see this variant moving HDL above the noise? It is the effect divided by its standard error, squared. The usual rule of thumb wants more than 10, because weak variants bias the estimate. Our weakest variant scores 14, so all 30 pass.</p>
+<div id="inverse-variance-weighted-ivw" class="section level2">
+<h2>Inverse-variance weighted (IVW)</h2>
+<p>With 30 variants we have 30 Wald ratios, 30 separate answers to the same question. IVW averages them, but not equally: a variant whose effects are measured precisely gets more say than a noisy one.</p>
+<p>Picture a chart with the effect on HDL across and the effect on risk up, one dot per variant. If the assumptions hold, the dots lie around a straight line through zero, because a variant that does nothing to HDL should do nothing to risk. The slope of that line is <span class="math inline">\(\theta\)</span>, and IVW is the weighted fit of it:</p>
 <p><span class="math display">\[
 \hat\theta_{IVW} = \frac{\sum_j w_j \hat\beta_{ZX_j} \hat\beta_{ZY_j}}{\sum_j w_j \hat\beta_{ZX_j}^2}, \qquad w_j = \frac{1}{\text{se}(\hat\beta_{ZY_j})^2}.
 \]</span></p>
+<p>Here <span class="math inline">\(\text{se}\)</span> is the standard error, so a small error means a large weight.</p>
+<p><strong>It assumes</strong> that every variant is valid. <strong>It is</strong> the most precise of the three MR methods when that is true, and it is biased when the invalid variants push mostly in one direction.</p>
 <pre class="python"><code>def ivw(bx, by, se):
+    &quot;&quot;&quot;
+    Inverse-variance weighted estimate of the causal effect.
+
+    bx : effect of each variant on HDL
+    by : effect of each variant on risk
+    se : standard error of by
+
+    Returns the estimate and its standard error.
+    &quot;&quot;&quot;
+    # Precise variants (small standard error) count more
     w = 1 / se ** 2
+    # Weighted regression of by on bx, forced through the origin: a variant
+    # that does not move HDL should not move risk either
     est = (w * bx * by).sum() / (w * bx ** 2).sum()
+    # What is left of each variant&#39;s effect on risk after that fit
     resid = by - est * bx
-    # allow for more scatter between variants than chance alone would give
+    # phi compares the scatter around the line with what chance alone gives.
+    # Above 1 the variants disagree, so the standard error is widened;
+    # it is never allowed to shrink it
     phi = max(1.0, (w * resid ** 2).sum() / (len(bx) - 1))
     return est, np.sqrt(phi / (w * bx ** 2).sum())
 
@@ -229,6 +276,7 @@ print(f&quot;IVW estimate: {est:.3f} +/- {1.96 * err:.3f}&quot;)</code></pre>
 <p>Adding them gives 0.4 + (-0.312) = 0.088, which is about what we observe: 0.083. The small difference is sampling noise. So the observational analysis sees only a small part of the harm, because lifestyle hides the rest.</p>
 <p><strong>Why does IVW get it right?</strong> It only uses the differences in HDL that come from the genetic variants. Lifestyle cannot change which variants you inherit, so there is nothing to subtract. IVW gives 0.388 ± 0.029, an interval from 0.359 to 0.417 that contains the 0.4 we chose.</p>
 </div>
+</div>
 <div id="breaking-it-pleiotropy" class="section level1">
 <h1>Breaking It: Pleiotropy</h1>
 <p>Now let 12 of the 30 variants also do something else that lowers risk, through a route that has nothing to do with HDL. The third assumption is broken.</p>
@@ -240,22 +288,62 @@ est, err = ivw(bx_p, by_p, se_p)
 print(f&quot;IVW estimate: {est:.3f} +/- {1.96 * err:.3f} (true effect: 0)&quot;)</code></pre>
 <pre><code>## IVW estimate: -0.162 +/- 0.086 (true effect: 0)</code></pre>
 <p>HDL looks protective again: -0.162 ± 0.086, an interval that does not include the true value of 0. MR has been fooled.</p>
-<p>Two methods are built to resist this. <strong>MR-Egger</strong> lets the regression line have an intercept: a non-zero intercept signals that the variants push the outcome in one direction on their own. The <strong>weighted median</strong> takes the middle of the Wald ratios, weighted by precision, so it is designed to hold as long as at least half of the weight comes from valid variants.</p>
+<div class="float">
+<img src="/images/mr/backdoor.svg" alt="The detective only watches the front road." />
+<div class="figcaption">The detective only watches the front road.</div>
+</div>
+<p><strong>Why is IVW fooled?</strong> A red variant does two things: it raises HDL, and it lowers risk by another route. IVW only knows about the first, so it gives HDL the credit for the second. Say one such variant raises HDL by 0.08 and lowers risk by 0.03 through its back door. Its Wald ratio says <span class="math inline">\(-0.03 / 0.08 = -0.375\)</span>, although HDL did nothing. Enough of these drag the average below zero.</p>
+<p>IVW failed because it forces the line through zero and lets every variant vote. Two other methods relax one of those choices each.</p>
+<div id="mr-egger-let-the-line-start-somewhere-else" class="section level2">
+<h2>MR-Egger: let the line start somewhere else</h2>
+<p>MR-Egger fits the same weighted line but does not force it through zero:</p>
+<p><span class="math display">\[
+\hat\beta_{ZY_j} = \alpha_0 + \theta \, \hat\beta_{ZX_j} + \text{noise}.
+\]</span></p>
+<ul>
+<li>The <strong>intercept</strong> <span class="math inline">\(\alpha_0\)</span> is the change in risk expected from a variant that does nothing to HDL. It should be zero. If it is not, the variants are on average acting on risk by another route.</li>
+<li>The <strong>slope</strong> <span class="math inline">\(\theta\)</span> is the causal effect, with that average shortcut removed.</li>
+</ul>
+<p><strong>It assumes</strong> that how strongly a variant affects HDL tells you nothing about the size of its shortcut. <strong>Its price</strong> is precision: it has to work out two numbers, and it learns the slope only from how much the variants differ in their effect on HDL.</p>
+</div>
+<div id="weighted-median-take-the-middle-answer" class="section level2">
+<h2>Weighted median: take the middle answer</h2>
+<p>The weighted median does not fit a line. It sorts the 30 Wald ratios from lowest to highest and takes the one in the middle, where “middle” means half of the total weight on each side. A few wildly wrong ratios end up at one end of the list and hardly move the middle, just as one billionaire barely changes the median income of a town.</p>
+<p><strong>It assumes</strong> that variants carrying at least half of the weight are valid. It does not matter how wrong the others are, but the more of them there are, the more they shift which valid ratio ends up in the middle.</p>
 <pre class="python"><code>def egger(bx, by, se):
+    &quot;&quot;&quot;
+    MR-Egger: the same weighted regression, but with an intercept.
+
+    Returns (coef, standard errors), where coef[0] is the intercept (the
+    average direct effect of the variants on risk) and coef[1] is the slope
+    (the causal effect of HDL).
+    &quot;&quot;&quot;
     # every variant here raises HDL, so the alleles are already oriented
+    # A column of ones for the intercept, next to the effects on HDL
     X = np.column_stack([np.ones_like(bx), bx])
-    W = np.diag(1 / se ** 2)
-    cov = np.linalg.inv(X.T @ W @ X)
-    coef = cov @ X.T @ W @ by
+    W = np.diag(1 / se ** 2)                 # the same weights as in IVW
+    cov = np.linalg.inv(X.T @ W @ X)         # covariance of the coefficients
+    coef = cov @ X.T @ W @ by                # weighted least squares
     resid = by - X @ coef
+    # Widen the errors if the scatter is large; two coefficients were fitted
     phi = max(1.0, resid @ W @ resid / (len(bx) - 2))
     return coef, np.sqrt(phi * np.diag(cov))
 
 def weighted_median(bx, by, se):
-    ratio = by / bx
-    w = (bx / se) ** 2
-    order = np.argsort(ratio)
+    &quot;&quot;&quot;
+    Weighted median of the Wald ratios.
+
+    Unlike a mean, a median is not dragged away by a few extreme values, so
+    it can cope with invalid variants as long as they carry less than half
+    of the total weight.
+    &quot;&quot;&quot;
+    ratio = by / bx                  # one estimate of the effect per variant
+    w = (bx / se) ** 2               # the precision of each ratio
+    order = np.argsort(ratio)        # sort the variants by their ratio
+    # Where each sorted variant sits on a 0 to 1 scale of cumulative weight,
+    # taking the middle of its own slice
     position = (np.cumsum(w[order]) - 0.5 * w[order]) / w.sum()
+    # The ratio found halfway along that scale
     return np.interp(0.5, position, ratio[order])
 
 coef, coef_se = egger(bx_p, by_p, se_p)
@@ -266,10 +354,59 @@ print(f&quot;MR-Egger slope:     {coef[1]:.3f} +/- {1.96 * coef_se[1]:.3f}&quot;
 <pre><code>## MR-Egger intercept: -0.024 +/- 0.023</code></pre>
 <pre class="python"><code>print(f&quot;weighted median:    {med:.3f}&quot;)</code></pre>
 <pre><code>## weighted median:    -0.082</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/plot-1.png" width="768" /></p>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/plot-1.png" width="691" /></p>
 <p>Look at the results honestly. MR-Egger gives 0.146 ± 0.315. That is compatible with the truth, but the interval is so wide that it is also compatible with a sizeable effect. The weighted median gives -0.082, against -0.162 for IVW: it cuts the bias about in half and does not remove it. Twelve pleiotropic variants out of thirty is a lot to ask of it in a finite sample.</p>
 <p>In a real study you would not get to colour the points. The warning signs are the disagreement between methods and, here, an intercept of -0.024 ± 0.023, which is just distinguishable from zero.</p>
 <p>Neither method is a free pass. MR-Egger assumes that the size of the direct effects is unrelated to the size of the effects on HDL, and its intervals are wide. The weighted median needs at least half of the weight to be valid. They fail in different ways, which is why they are reported side by side.</p>
+<table>
+<colgroup>
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>Idea</th>
+<th>Needs</th>
+<th>Weak point</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Observational</td>
+<td>Line of risk against HDL</td>
+<td>No hidden common cause</td>
+<td>Fooled by confounding</td>
+</tr>
+<tr class="even">
+<td>Wald ratio</td>
+<td>Effect on risk divided by effect on HDL, one variant</td>
+<td>That variant is valid</td>
+<td>Noisy, cannot be checked</td>
+</tr>
+<tr class="odd">
+<td>IVW</td>
+<td>Weighted average of all the ratios</td>
+<td>All variants valid</td>
+<td>Biased by one-sided pleiotropy</td>
+</tr>
+<tr class="even">
+<td>MR-Egger</td>
+<td>Weighted line with a free intercept</td>
+<td>Shortcuts unrelated to effects on HDL</td>
+<td>Wide intervals</td>
+</tr>
+<tr class="odd">
+<td>Weighted median</td>
+<td>Middle ratio by weight</td>
+<td>Half of the weight valid</td>
+<td>Still shifts when many are invalid</td>
+</tr>
+</tbody>
+</table>
+</div>
 </div>
 <div id="play-with-the-lottery" class="section level1">
 <h1>Play With the Lottery</h1>
