@@ -1,0 +1,96 @@
+<figure class="kw">
+  <svg viewBox="0 0 400 400" role="img" aria-label="Ten islands in a ring, with the king moving between neighbours"></svg>
+  <p class="kw-say">Week 0. The King is on island 1. Press Play or Step.</p>
+  <div class="kw-bars" aria-hidden="true"></div>
+  <figcaption>Bars: share of weeks on each island. The marks show the target, population ÷ 55.</figcaption>
+  <div class="kw-ctl">
+    <button type="button" data-a="play">Play</button>
+    <button type="button" data-a="step">Step</button>
+    <button type="button" data-a="skip">+1000 weeks</button>
+    <button type="button" data-a="reset">Reset</button>
+  </div>
+</figure>
+<style>
+.kw { margin: 32px 0; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); font-family: var(--sans); text-align: center; }
+.kw svg { display: block; width: 100%; max-width: 420px; margin: auto; }
+.kw svg { background: #bfe3f2; border-radius: 50%; }
+.kw .beach { fill: #f2d48f; stroke: #fff; stroke-width: 3; }
+.kw .land { fill: #6fae5c; }
+.kw .here .beach { stroke: #4a3fd6; stroke-width: 5; }
+.kw .here .land { fill: #3f8f4a; }
+.kw .ask .beach { stroke: #4a3fd6; stroke-width: 4; stroke-dasharray: 6 4; }
+.kw text { fill: #14161f; font-size: 15px; text-anchor: middle; dominant-baseline: central; }
+.kw-crown { fill: #f5b700; stroke: #6b4e00; transition: transform .18s ease; }
+.kw-say { min-height: 3.2em; margin: 8px 0; font-size: .9375rem; }
+.kw-bars { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; height: 110px; align-items: end; }
+.kw-bars div { position: relative; height: 100%; border-bottom: 1px solid var(--line); }
+.kw-bars i { position: absolute; bottom: 0; left: 0; right: 0; background: var(--accent); }
+.kw-bars b { position: absolute; left: -1px; right: -1px; border-top: 3px solid var(--text); }
+.kw figcaption { margin: 8px 0; font-size: .8125rem; color: var(--muted); }
+.kw-ctl { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.kw button { min-width: 88px; min-height: 44px; border: 2px solid var(--accent); border-radius: 999px; background: none; color: var(--accent); font: 600 .9375rem var(--sans); cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .kw-crown { transition: none; } }
+</style>
+<script>
+(function () {
+  var root = document.currentScript.parentNode.querySelector('.kw') || document.querySelector('.kw');
+  var svg = root.querySelector('svg'), say = root.querySelector('.kw-say'), bars = root.querySelector('.kw-bars');
+  var NS = 'http://www.w3.org/2000/svg', isles = [], pos, week, count, timer = null;
+  function el(tag, attrs) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); return svg.appendChild(e); }
+  // irregular but fixed coastline: same island every visit
+  function coast(x, y, r, seed) {
+    var pts = [], d, n = 11;
+    for (var k = 0; k < n; k++) {
+      var w = Math.sin(seed * 97 + k * 57.3) * 43758.5453, rr = r * (0.78 + 0.44 * (w - Math.floor(w))), t = k * 2 * Math.PI / n;
+      pts.push([x + rr * Math.cos(t), y + rr * Math.sin(t)]);
+    }
+    function mid(a, b) { return (a[0] + b[0]) / 2 + ' ' + (a[1] + b[1]) / 2; }
+    d = 'M' + mid(pts[n - 1], pts[0]);
+    pts.forEach(function (q, k) { d += 'Q' + q[0] + ' ' + q[1] + ' ' + mid(q, pts[(k + 1) % n]); });
+    return d + 'Z';
+  }
+  for (var i = 0; i < 10; i++) {
+    // same layout as the figure above: island 1 on the right, numbers increase anticlockwise
+    var a = i * Math.PI / 5, x = 200 + 150 * Math.cos(a), y = 200 - 150 * Math.sin(a);
+    var c = el('g', {}), r = 12 * Math.sqrt(i + 1);
+    ['beach', 'land'].forEach(function (cls, j) {
+      var path = document.createElementNS(NS, 'path');
+      path.setAttribute('class', cls); path.setAttribute('d', coast(x, y, j ? r * 0.68 : r, i + 1)); c.appendChild(path);
+    });
+    el('text', { x: 200 + 100 * Math.cos(a), y: 200 - 100 * Math.sin(a) }).textContent = i + 1;
+    isles.push({ x: x, y: y, c: c });
+    var col = document.createElement('div');
+    col.innerHTML = '<i></i><b style="bottom:' + (i + 1) / 55 * 500 + '%"></b>';
+    bars.appendChild(col);
+  }
+  var crown = el('path', { 'class': 'kw-crown', d: 'M-13 8L-15-9L-6-2L0-12L6-2L15-9L13 8Z' });
+  function move() {
+    var from = pos, heads = Math.random() < 0.5, to = (pos + (heads ? 9 : 1)) % 10;
+    var p = Math.min(1, (to + 1) / (from + 1)), go = Math.random() < p;
+    count[pos]++; week++;
+    if (go) pos = to;
+    return { from: from, to: to, heads: heads, p: p, go: go };
+  }
+  function draw(m) {
+    isles.forEach(function (s, i) { s.c.setAttribute('class', i === pos ? 'here' : m && i === m.to ? 'ask' : ''); });
+    crown.style.transform = 'translate(' + isles[pos].x + 'px,' + isles[pos].y + 'px)';
+    [].forEach.call(bars.children, function (col, i) { col.firstChild.style.height = Math.min(100, week ? count[i] / week * 500 : 0) + '%'; });
+    say.textContent = !m ? 'Week ' + week + '. The King is on island ' + (pos + 1) + '.'
+      : 'Week ' + week + '. ' + (m.heads ? 'Heads: clockwise' : 'Tails: anticlockwise') + ', island ' + (m.to + 1) + ' proposed. '
+        + (m.p === 1 ? 'More shells than stones: he moves.' : 'Chance of moving ' + (m.to + 1) + '/' + (m.from + 1) + ': ' + (m.go ? 'he draws a shell and moves.' : 'he draws a stone and stays.'));
+  }
+  function stop() { clearInterval(timer); timer = null; root.querySelector('[data-a=play]').textContent = 'Play'; say.setAttribute('aria-live', 'polite'); }
+  function reset() { stop(); pos = 0; week = 0; count = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; draw(); }
+  root.querySelector('.kw-ctl').addEventListener('click', function (e) {
+    var a = e.target.getAttribute('data-a');
+    if (a === 'play') {
+      if (timer) return stop();
+      say.setAttribute('aria-live', 'off'); e.target.textContent = 'Pause';
+      timer = setInterval(function () { draw(move()); }, 250);
+    } else if (a === 'step') { stop(); draw(move()); }
+    else if (a === 'skip') { stop(); for (var k = 0; k < 1000; k++) move(); draw(); }
+    else if (a === 'reset') reset();
+  });
+  reset();
+})();
+</script>

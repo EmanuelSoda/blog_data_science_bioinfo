@@ -147,3 +147,9 @@ multi_goat %>%
 The Goat Tower Riddle, at its core, is a splendid demonstration of how simulation can be a powerful tool in solving probability problems, especially when traditional mathematical formulas are complex or infeasible. In this case, the riddle posed a scenario where calculating probabilities through conventional means would have been cumbersome and intricate. However, by turning to simulation, we bypassed the need for explicit formulaic solutions.
 
 Our approach, leveraging the capabilities of R programming, was to replicate the scenario numerous times. The high volume of iterations allowed us to observe the outcomes and measure probabilities based on empirical data rather than theoretical calculations. Each iteration of the simulation represented a unique unfolding of events, capturing the essence of randomness and choice inherent in the riddle.
+
+## Watch the Goats Climb
+
+This is a visualisation of what we did above: each goat goes to its preferred floor and climbs until it finds a free one, or ends up on the roof.
+
+`r blogdown::shortcode("goat-tower")`

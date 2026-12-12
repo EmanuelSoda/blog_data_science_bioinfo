@@ -2,8 +2,6 @@ baseurl: /
 languageCode: en-us
 title: Emanuel Soda & Maria Rosaria Nucera
 theme: hugo-lithium
-googleAnalytics: ''
-disqusShortname: ''
 ignoreFiles:
   - \.Rmd$
   - \.Rmarkdown$
@@ -31,27 +29,19 @@ menu:
       weight: 4
       url: https://github.com/EmanuelSoda/
 params:
-  MathJaxCDN: //cdnjs.cloudflare.com/ajax/libs
-  MathJaxVersion: 2.7.5
+  MathJaxCDN: https://cdnjs.cloudflare.com/ajax/libs
+  MathJaxVersion: 3.2.2
   description: Notes on data science and bioinformatics.
   headline: "Data science and bioinformatics, explained from the ground up"
   intro: "I'm Emanuel Soda, and I use R and Python to work through ideas in statistics and machine learning, from Markov chain Monte Carlo to optimal transport for single cells. Each post shows the reasoning, most with code and figures, on a blog I share with Maria Rosaria Nucera."
   favicon: favicon.ico
-  highlightjsCDN: //cdnjs.cloudflare.com/ajax/libs
-  highlightjsLang:
-    - r
-    - yaml
+  highlightjsCDN: https://cdnjs.cloudflare.com/ajax/libs
   highlightjsTheme: atom-one-dark
   customCSS:
     - css/grid.css
-  highlightjsVersion: 9.12.0
-  logo:
-    alt: Logo
-    height: 50
-    url: logo.png
-    width: 50
+  highlightjsVersion: 11.11.1
 markup:
   defaultMarkdownHandler: goldmark
   goldmark:
     renderer:
-      unsafe: yes
+      unsafe: true

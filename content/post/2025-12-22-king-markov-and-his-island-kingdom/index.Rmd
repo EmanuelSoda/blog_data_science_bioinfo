@@ -221,3 +221,9 @@ But randomness is deceptive. What appears disordered at the local scale can be d
 This is the quiet lesson of MCMC, and perhaps of life more broadly. We often want certainty, schedules, and guarantees. In reality, progress is frequently stochastic. You take small steps based on what is immediately in front of you, make decisions with incomplete information, and accept that some moves will be rejected. The path looks noisy up close.
 
 Trusting the process does not mean believing outcomes are random. It means understanding that order can arise from uncertainty, that consistency matters more than control, and that long-term structure can emerge from short-term unpredictability. Life may feel like a random walk, but if the rules you follow are sound, you are sampling from something meaningful all along.
+
+# Watch the King Travel
+
+This is a visualisation of what we did above: each week the King flips a coin, compares the two islands, and either moves or stays.
+
+`r blogdown::shortcode("king-walk")`

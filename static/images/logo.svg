@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Two curves, one resting on the other">
+  <defs>
+    <linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="64" y2="64">
+      <stop stop-color="#5a4ee6"/>
+      <stop offset="1" stop-color="#352aa8"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#bg)"/>
+  <g fill="none" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" transform="translate(-1.5 0)"><path d="M27 48H14.5Q11 48 12.2 45C15.5 36 16.5 17 26 17S36 48 45 48 M17 32H24.5" stroke="#fff"/><path d="M29 28C30.5 21 32.5 16 36.5 16C41 16 40 31 43 31C46 31 45 16 49.5 16C55 16 52 48 58 48" stroke="url(#bg)" stroke-width="8"/><path d="M29 28C30.5 21 32.5 16 36.5 16C41 16 40 31 43 31C46 31 45 16 49.5 16C55 16 52 48 58 48" stroke="#5eead4"/></g></svg>
