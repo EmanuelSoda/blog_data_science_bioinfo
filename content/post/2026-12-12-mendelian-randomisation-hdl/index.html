@@ -1,0 +1,303 @@
+---
+title: "Nature's Lottery: Mendelian Randomisation and the Good Cholesterol"
+author: "Emanuel Soda"
+date: "2026-12-12"
+slug: "mendelian-randomisation-good-cholesterol"
+authors:
+- Emanuel Soda
+description: "Does good cholesterol protect the heart? Mendelian randomisation from scratch in Python, and how it can be fooled."
+categories: []
+tags:
+- causal inference
+- mendelian randomisation
+- genetics
+editor_options:
+  chunk_output_type: console
+---
+
+
+
+<div id="introduction" class="section level1">
+<h1>Introduction</h1>
+<p>People with more HDL cholesterol in their blood have less heart disease. The pattern is so consistent that HDL earned a nickname: the <em>good</em> cholesterol. The next step looks obvious. Give people a drug that raises HDL and they should have fewer heart attacks.</p>
+<p>Several large trials tried versions of that idea, and raising HDL did not deliver what the correlation had promised. The correlation was real. The conclusion drawn from it was not.</p>
+<p>This post is about a method that could raise the alarm without giving anyone a drug: <strong>Mendelian randomisation</strong> (MR). We will build it from scratch on simulated data, where we know the truth, and then try to fool it.</p>
+</div>
+<div id="why-the-correlation-misleads" class="section level1">
+<h1>Why the Correlation Misleads</h1>
+<p>Imagine two neighbours. One walks to work, does not smoke and cooks at home. The other drives, smokes and lives on takeaways. The first will tend to have higher HDL <em>and</em> a healthier heart. Lifestyle pushes both numbers at once.</p>
+<p>That hidden common cause is a <strong>confounder</strong>. There is a second trap, <strong>reverse causation</strong>: a disease that is already developing can change your blood lipids, so the arrow points the other way.</p>
+<p>We can adjust for the confounders we measured. We cannot adjust for the ones we did not think of.</p>
+<p>The classic way out is a randomised trial: toss a coin for each person, so that nothing about their life can decide which group they land in. But trials are slow and expensive, and many exposures cannot be assigned at all.</p>
+</div>
+<div id="mendels-lottery" class="section level1">
+<h1>Mendel’s Lottery</h1>
+<blockquote>
+<p>At conception, each of us draws a hand. For every gene, a child receives one of each parent’s two copies, more or less at random. Some people draw a variant that nudges their HDL up; some do not. Nobody chooses, and the draw happens before the first cigarette or the first gym membership.</p>
+<p>So split a population by one such variant. You get two groups that have had slightly different HDL all their lives, and that should otherwise look alike. Nature has run a small randomised trial for you.</p>
+</blockquote>
+<p>The variant is used as an <strong>instrumental variable</strong>. If HDL truly protects the heart, people who drew the HDL-raising variant should have less heart disease, by an amount that matches how much the variant raises their HDL.</p>
+</div>
+<div id="three-assumptions" class="section level1">
+<h1>Three Assumptions</h1>
+<p>A variant <span class="math inline">\(Z\)</span> is a valid instrument for the effect of an exposure <span class="math inline">\(X\)</span> on an outcome <span class="math inline">\(Y\)</span> when:</p>
+<ol style="list-style-type: decimal">
+<li><strong>Relevance</strong>: <span class="math inline">\(Z\)</span> is associated with <span class="math inline">\(X\)</span>.</li>
+<li><strong>Independence</strong>: <span class="math inline">\(Z\)</span> shares no common cause with <span class="math inline">\(Y\)</span>.</li>
+<li><strong>Exclusion restriction</strong>: <span class="math inline">\(Z\)</span> affects <span class="math inline">\(Y\)</span> only through <span class="math inline">\(X\)</span>.</li>
+</ol>
+<p>{{< mr-dag >}}</p>
+<p>Only the first can be checked directly. The other two have to be argued, and the third is the one that usually breaks: many variants influence several things at once, which geneticists call <strong>horizontal pleiotropy</strong>.</p>
+</div>
+<div id="one-variant-the-wald-ratio" class="section level1">
+<h1>One Variant: the Wald Ratio</h1>
+<p>With linear effects the arithmetic is short. Let <span class="math inline">\(\beta_{ZX}\)</span> be the effect of the variant on HDL, <span class="math inline">\(\beta_{ZY}\)</span> its effect on heart disease risk, and <span class="math inline">\(\theta\)</span> the causal effect of HDL on that risk. If all the influence of <span class="math inline">\(Z\)</span> on <span class="math inline">\(Y\)</span> passes through <span class="math inline">\(X\)</span>, then <span class="math inline">\(\beta_{ZY} = \theta \, \beta_{ZX}\)</span>, so</p>
+<p><span class="math display">\[
+\hat\theta = \frac{\hat\beta_{ZY}}{\hat\beta_{ZX}}.
+\]</span></p>
+</div>
+<div id="a-world-where-we-know-the-truth" class="section level1">
+<h1>A World Where We Know the Truth</h1>
+<p>With real data we never learn the right answer, so we cannot tell whether a method worked. In a simulation we write the rules ourselves, and then check whether each analysis recovers them.</p>
+<p>Our world has four ingredients:</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Ingredient</th>
+<th>In the code</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>30 genetic variants</td>
+<td><code>G</code></td>
+<td>Each person carries 0, 1 or 2 copies of each. Every extra copy raises HDL a little.</td>
+</tr>
+<tr class="even">
+<td>Lifestyle</td>
+<td><code>U</code></td>
+<td>A hidden score where higher means unhealthier. It <strong>lowers</strong> HDL and <strong>raises</strong> risk.</td>
+</tr>
+<tr class="odd">
+<td>HDL cholesterol</td>
+<td><code>hdl</code></td>
+<td>The exposure: the sum of the variants’ effects, minus the effect of lifestyle, plus noise.</td>
+</tr>
+<tr class="even">
+<td>Heart disease risk</td>
+<td><code>risk</code></td>
+<td>The outcome: a continuous score, so that every effect stays linear.</td>
+</tr>
+</tbody>
+</table>
+<p>Written as equations, for each person:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\text{HDL} &amp;= \sum_{j=1}^{30} \gamma_j G_j - 0.7\,U + \varepsilon_X \\
+\text{risk} &amp;= \theta \cdot \text{HDL} + \sum_{j=1}^{30} \alpha_j G_j + 0.7\,U + \varepsilon_Y
+\end{aligned}
+\]</span></p>
+<p>where <span class="math inline">\(\gamma_j\)</span> is how much one copy of variant <span class="math inline">\(j\)</span> raises HDL, and <span class="math inline">\(\varepsilon_X\)</span> and <span class="math inline">\(\varepsilon_Y\)</span> are random noise.</p>
+<p>The two numbers to watch are <span class="math inline">\(\theta\)</span> and <span class="math inline">\(\alpha_j\)</span>:</p>
+<ul>
+<li><span class="math inline">\(\theta\)</span> is the causal effect of HDL on risk. We set it to <strong>zero</strong>: raising someone’s HDL changes nothing.</li>
+<li><span class="math inline">\(\alpha_j\)</span> is a shortcut from variant <span class="math inline">\(j\)</span> to risk that does not go through HDL. We also set these to zero for now, so all three assumptions hold.</li>
+</ul>
+<p>HDL and risk will still be correlated, because lifestyle pushes them in opposite directions. A good method should look past that correlation and report zero.</p>
+<pre class="python"><code>rng = np.random.default_rng(1)
+
+J = 30                                # number of variants
+maf = rng.uniform(0.1, 0.5, J)        # allele frequencies
+gamma = rng.uniform(0.04, 0.10, J)    # effect of each variant on HDL
+
+def cohort(n=100_000, theta=0.0, alpha=np.zeros(J)):
+    &quot;&quot;&quot;
+    Simulate one study population.
+
+    n     : number of people
+    theta : causal effect of HDL on risk (0 means HDL does nothing)
+    alpha : direct effect of each variant on risk, bypassing HDL
+            (all zeros means no pleiotropy)
+
+    Returns the genotypes (n x J), HDL levels and risk scores.
+    &quot;&quot;&quot;
+    # Each person inherits 0, 1 or 2 copies of each variant: nature&#39;s lottery
+    G = rng.binomial(2, maf, (n, J)).astype(float)
+    # The confounder: we simulate it, but no analysis below gets to see it
+    U = rng.normal(size=n)
+    # HDL depends on the variants, is lowered by U, and has some noise
+    hdl = G @ gamma - 0.7 * U + rng.normal(size=n)
+    # Risk is raised by U. HDL acts on it only through theta,
+    # and the variants act on it directly only through alpha
+    risk = theta * hdl + G @ alpha + 0.7 * U + rng.normal(size=n)
+    return G, hdl, risk
+
+def slope(x, y):
+    &quot;&quot;&quot;
+    Least-squares slope of y on each column of x, with its standard error.
+
+    Each column is a separate simple regression, so this fits all the
+    variants at once without a loop.
+    &quot;&quot;&quot;
+    # Centring both removes the need to estimate an intercept
+    x = x - x.mean(axis=0)
+    y = y - y.mean()
+    sxx = (x ** 2).sum(axis=0)        # spread of each predictor
+    b = x.T @ y / sxx                 # slope = cov(x, y) / var(x)
+    # Residual sum of squares, one value per column
+    rss = ((y[:, None] - x * b) ** 2).sum(axis=0)
+    # n - 2 degrees of freedom: one for the slope, one for the intercept
+    return b, np.sqrt(rss / (len(y) - 2) / sxx)
+
+_, hdl, risk = cohort()
+naive, naive_se = slope(hdl[:, None], risk)
+print(f&quot;observational slope: {naive[0]:.3f} (true effect: 0)&quot;)</code></pre>
+<pre><code>## observational slope: -0.312 (true effect: 0)</code></pre>
+<p>The observational analysis is confident and wrong. It reports a slope of -0.312, meaning more HDL goes with less risk, although we set the true effect to 0.</p>
+</div>
+<div id="many-variants" class="section level1">
+<h1>Many Variants</h1>
+<p>In practice MR usually works with <em>summary statistics</em>: one study reports how each variant relates to the exposure, another how it relates to the outcome. We mimic that with two separate cohorts.</p>
+<pre class="python"><code>def summary_stats(**world):
+    &quot;&quot;&quot;
+    Variant-level summary statistics from two independent cohorts.
+
+    world : settings passed on to cohort(), such as theta or alpha
+
+    Returns
+    bx : effect of each variant on HDL (first cohort)
+    by : effect of each variant on risk (second cohort)
+    se : standard error of by
+    &quot;&quot;&quot;
+    # Two separate groups of people in the same world, as in a
+    # &quot;two-sample&quot; MR, where the two effects come from different studies
+    G1, hdl, _ = cohort(**world)     # first study: only HDL is used
+    G2, _, risk = cohort(**world)    # second study: only risk is used
+    bx, _ = slope(G1, hdl)           # one regression per variant
+    by, se = slope(G2, risk)
+    return bx, by, se
+
+bx, by, se = summary_stats()
+
+# Instrument strength: for a single variant, the F statistic is the
+# square of its effect on HDL divided by that effect&#39;s standard error.
+# summary_stats() does not return that error, so we draw one more cohort
+G, hdl, _ = cohort()
+b, b_se = slope(G, hdl)
+F = (b / b_se) ** 2
+# Report the weakest of the 30 variants: if it passes, they all do
+print(f&quot;smallest F statistic: {F.min():.0f}&quot;)</code></pre>
+<pre><code>## smallest F statistic: 14</code></pre>
+<p>The F statistic measures how strongly a variant predicts HDL. A common rule of thumb asks for more than 10, because weak instruments bias the estimate. Our weakest variant scores 14, so all 30 pass.</p>
+<p>Each variant now gives its own Wald ratio. The <strong>inverse-variance weighted</strong> (IVW) estimate combines them, giving more weight to the precise ones. It is the slope of a weighted regression of <span class="math inline">\(\hat\beta_{ZY}\)</span> on <span class="math inline">\(\hat\beta_{ZX}\)</span> forced through the origin:</p>
+<p><span class="math display">\[
+\hat\theta_{IVW} = \frac{\sum_j w_j \hat\beta_{ZX_j} \hat\beta_{ZY_j}}{\sum_j w_j \hat\beta_{ZX_j}^2}, \qquad w_j = \frac{1}{\text{se}(\hat\beta_{ZY_j})^2}.
+\]</span></p>
+<pre class="python"><code>def ivw(bx, by, se):
+    w = 1 / se ** 2
+    est = (w * bx * by).sum() / (w * bx ** 2).sum()
+    resid = by - est * bx
+    # allow for more scatter between variants than chance alone would give
+    phi = max(1.0, (w * resid ** 2).sum() / (len(bx) - 1))
+    return est, np.sqrt(phi / (w * bx ** 2).sum())
+
+est, err = ivw(bx, by, se)
+print(f&quot;IVW estimate: {est:.3f} +/- {1.96 * err:.3f}&quot;)</code></pre>
+<pre><code>## IVW estimate: 0.004 +/- 0.032</code></pre>
+<p>The confounder has not moved, yet the estimate is now 0.004 ± 0.032, an interval that contains the true value of 0. <span class="math inline">\(U\)</span> cannot change which variants you were born with.</p>
+<p>Is IVW just a method that always answers zero? To check, we build a second world and change one rule: this time HDL <strong>does</strong> affect risk. We choose <span class="math inline">\(\theta = 0.4\)</span>, so each extra unit of HDL raises the risk score by 0.4.</p>
+<p>The number is our own pick. It is not estimated from anything and does not come from a study; any value clearly different from zero would serve. It is also deliberately <strong>harmful</strong>, the opposite of what people believe about HDL, so that the right answer and the confounding pull in opposite directions: lifestyle still makes high HDL look healthy.</p>
+<p>Everything else stays the same. In the code, the only change is <code>theta=0.4</code>. A method that works should report a value close to 0.4:</p>
+<pre class="python"><code>_, hdl, risk = cohort(theta=0.4)
+obs_harm = slope(hdl[:, None], risk)[0][0]
+print(f&quot;observational slope: {obs_harm:.3f} (true effect: 0.4)&quot;)</code></pre>
+<pre><code>## observational slope: 0.083 (true effect: 0.4)</code></pre>
+<pre class="python"><code>est, err = ivw(*summary_stats(theta=0.4))
+print(f&quot;IVW estimate: {est:.3f} +/- {1.96 * err:.3f}&quot;)</code></pre>
+<pre><code>## IVW estimate: 0.388 +/- 0.029</code></pre>
+<p><strong>Why is the observational slope so far from 0.4?</strong> It adds together two things that point in opposite directions:</p>
+<ul>
+<li>the real effect of HDL, which we set to <strong>+0.4</strong> (more HDL, more risk);</li>
+<li>the confounding by lifestyle, which makes high HDL look healthy. We already measured its size in the first world, where HDL did nothing and the slope was still -0.312.</li>
+</ul>
+<p>Adding them gives 0.4 + (-0.312) = 0.088, which is about what we observe: 0.083. The small difference is sampling noise. So the observational analysis sees only a small part of the harm, because lifestyle hides the rest.</p>
+<p><strong>Why does IVW get it right?</strong> It only uses the differences in HDL that come from the genetic variants. Lifestyle cannot change which variants you inherit, so there is nothing to subtract. IVW gives 0.388 ± 0.029, an interval from 0.359 to 0.417 that contains the 0.4 we chose.</p>
+</div>
+<div id="breaking-it-pleiotropy" class="section level1">
+<h1>Breaking It: Pleiotropy</h1>
+<p>Now let 12 of the 30 variants also do something else that lowers risk, through a route that has nothing to do with HDL. The third assumption is broken.</p>
+<pre class="python"><code>alpha = np.zeros(J)
+alpha[:12] = -rng.uniform(0.02, 0.05, 12)   # direct effect on risk
+
+bx_p, by_p, se_p = summary_stats(alpha=alpha)
+est, err = ivw(bx_p, by_p, se_p)
+print(f&quot;IVW estimate: {est:.3f} +/- {1.96 * err:.3f} (true effect: 0)&quot;)</code></pre>
+<pre><code>## IVW estimate: -0.162 +/- 0.086 (true effect: 0)</code></pre>
+<p>HDL looks protective again: -0.162 ± 0.086, an interval that does not include the true value of 0. MR has been fooled.</p>
+<p>Two methods are built to resist this. <strong>MR-Egger</strong> lets the regression line have an intercept: a non-zero intercept signals that the variants push the outcome in one direction on their own. The <strong>weighted median</strong> takes the middle of the Wald ratios, weighted by precision, so it is designed to hold as long as at least half of the weight comes from valid variants.</p>
+<pre class="python"><code>def egger(bx, by, se):
+    # every variant here raises HDL, so the alleles are already oriented
+    X = np.column_stack([np.ones_like(bx), bx])
+    W = np.diag(1 / se ** 2)
+    cov = np.linalg.inv(X.T @ W @ X)
+    coef = cov @ X.T @ W @ by
+    resid = by - X @ coef
+    phi = max(1.0, resid @ W @ resid / (len(bx) - 2))
+    return coef, np.sqrt(phi * np.diag(cov))
+
+def weighted_median(bx, by, se):
+    ratio = by / bx
+    w = (bx / se) ** 2
+    order = np.argsort(ratio)
+    position = (np.cumsum(w[order]) - 0.5 * w[order]) / w.sum()
+    return np.interp(0.5, position, ratio[order])
+
+coef, coef_se = egger(bx_p, by_p, se_p)
+med = weighted_median(bx_p, by_p, se_p)
+print(f&quot;MR-Egger slope:     {coef[1]:.3f} +/- {1.96 * coef_se[1]:.3f}&quot;)</code></pre>
+<pre><code>## MR-Egger slope:     0.146 +/- 0.315</code></pre>
+<pre class="python"><code>print(f&quot;MR-Egger intercept: {coef[0]:.3f} +/- {1.96 * coef_se[0]:.3f}&quot;)</code></pre>
+<pre><code>## MR-Egger intercept: -0.024 +/- 0.023</code></pre>
+<pre class="python"><code>print(f&quot;weighted median:    {med:.3f}&quot;)</code></pre>
+<pre><code>## weighted median:    -0.082</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/plot-1.png" width="768" /></p>
+<p>Look at the results honestly. MR-Egger gives 0.146 ± 0.315. That is compatible with the truth, but the interval is so wide that it is also compatible with a sizeable effect. The weighted median gives -0.082, against -0.162 for IVW: it cuts the bias about in half and does not remove it. Twelve pleiotropic variants out of thirty is a lot to ask of it in a finite sample.</p>
+<p>In a real study you would not get to colour the points. The warning signs are the disagreement between methods and, here, an intercept of -0.024 ± 0.023, which is just distinguishable from zero.</p>
+<p>Neither method is a free pass. MR-Egger assumes that the size of the direct effects is unrelated to the size of the effects on HDL, and its intervals are wide. The weighted median needs at least half of the weight to be valid. They fail in different ways, which is why they are reported side by side.</p>
+</div>
+<div id="play-with-the-lottery" class="section level1">
+<h1>Play With the Lottery</h1>
+<p>Each dot is a variant. Turn up the confounding and watch the observational line move while MR stays put. Then turn up the pleiotropy. The green row marks the method that is typically closest to the truth, and no row is marked when none is close.</p>
+<p>{{< mr-lab >}}</p>
+</div>
+<div id="back-to-the-real-world" class="section level1">
+<h1>Back to the Real World</h1>
+<p>In 2012, Voight and colleagues ran this test on real people, in <a href="https://doi.org/10.1016/S0140-6736(12)60312-2">a study in <em>The Lancet</em></a>. A variant in the gene for endothelial lipase raises HDL, yet its carriers did not have fewer heart attacks. A score built from 14 HDL variants told the same story. A score built from LDL variants did the opposite: genetically higher LDL, the <em>bad</em> cholesterol, went with more heart attacks, as expected.</p>
+<p>That is the contrast that makes MR useful. The same method, applied to two lipids that both track heart disease, says one looks causal and gives no support for the other.</p>
+</div>
+<div id="what-mr-cannot-tell-you" class="section level1">
+<h1>What MR Cannot Tell You</h1>
+<ul>
+<li><strong>It measures a lifetime.</strong> A variant acts from birth, so MR estimates the effect of having a different level for decades. A drug started at 60 may do much less.</li>
+<li><strong>No effect found is not proof of no effect.</strong> The interval may simply be wide.</li>
+<li><strong>The assumptions are assumptions.</strong> Ancestry differences, family effects and pleiotropy can all break them.</li>
+<li><strong>It is about the exposure as measured.</strong> The HDL cholesterol level is one number; it is not everything HDL particles do.</li>
+</ul>
+<p>MR does not replace a trial. It is a cheap, early way to ask whether a trial is betting on a correlation.</p>
+</div>
+<div id="references" class="section level1">
+<h1>References</h1>
+<ul>
+<li>Katan MB (1986). Apolipoprotein E isoforms, serum cholesterol, and cancer. <em>Lancet</em>.</li>
+<li>Davey Smith G, Ebrahim S (2003). “Mendelian randomization”: can genetic epidemiology contribute to understanding environmental determinants of disease? <em>International Journal of Epidemiology</em>.</li>
+<li>Voight BF et al. (2012). Plasma HDL cholesterol and risk of myocardial infarction: a mendelian randomisation study. <em>Lancet</em>.</li>
+<li>Bowden J, Davey Smith G, Burgess S (2015). Mendelian randomization with invalid instruments: effect estimation and bias detection through Egger regression. <em>International Journal of Epidemiology</em>.</li>
+<li>Bowden J et al. (2016). Consistent estimation in Mendelian randomization with some invalid instruments using a weighted median estimator. <em>Genetic Epidemiology</em>.</li>
+</ul>
+</div>

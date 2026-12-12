@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">
+  <rect x="-600" y="-600" width="1600" height="1400" fill="#1f2a44"/>
+  <!-- DNA -->
+  <g fill="none" stroke-width="5" stroke-linecap="round">
+    <path d="M45 20C95 50 95 70 45 100S-5 150 45 180" stroke="#8b7cf6"/>
+    <path d="M95 20C45 50 45 70 95 100S145 150 95 180" stroke="#86e7d4"/>
+    <path d="M55 28H85M55 92H85M55 108H85M55 172H85" stroke="#fff" stroke-width="3" opacity=".5"/>
+  </g>
+  <!-- the draw: two dice -->
+  <g transform="rotate(-10 175 75)"><rect x="150" y="50" width="50" height="50" rx="9" fill="#fff"/><g fill="#1f2a44"><circle cx="163" cy="63" r="5"/><circle cx="175" cy="75" r="5"/><circle cx="187" cy="87" r="5"/></g></g>
+  <g transform="rotate(12 210 130)"><rect x="185" y="105" width="50" height="50" rx="9" fill="#ffd978"/><g fill="#1f2a44"><circle cx="198" cy="118" r="5"/><circle cx="222" cy="142" r="5"/></g></g>
+  <!-- heart and question -->
+  <path d="M315 160C255 120 265 60 297 60C308 60 315 70 315 78C315 70 322 60 333 60C365 60 375 120 315 160Z" fill="#e0574f"/>
+  <text x="315" y="118" font-family="sans-serif" font-size="44" font-weight="700" fill="#fff" text-anchor="middle">?</text>
+  <text x="315" y="185" font-family="sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">HDL</text>
+</svg>
