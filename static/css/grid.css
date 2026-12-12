@@ -86,11 +86,13 @@ img { max-width: 100%; }
 .toc-side { display: none; }
 @media (min-width: 1100px) {
   /* posts use most of the window; the cap stops lines getting too long on very wide screens */
-  .has-toc { max-width: 1500px; display: grid; grid-template-columns: minmax(0, 1fr) 230px; column-gap: 48px; align-items: start; }
+  .has-toc { max-width: 1560px; padding-right: 16px; display: grid; grid-template-columns: minmax(0, 1fr) 180px; column-gap: 32px; align-items: start; }
   .has-toc .article { grid-column: 1; width: 100%; max-width: none; margin: 0; }
   .toc-inline { display: none; }
   .toc-side { display: block; grid-column: 2; grid-row: 1; position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow: auto; }
-  .toc-side a { min-height: 36px; padding-top: 4px; padding-bottom: 4px; }
+  .toc-side { font-size: .8125rem; }
+  .toc-side a { min-height: 32px; padding-top: 3px; padding-bottom: 3px; padding-left: 10px; }
+  .toc-side .l2 a { padding-left: 20px; }
 }
 
 /* 7. reading experience */
