@@ -21,13 +21,14 @@
     {{ range $i, $p := $pages.ByDate.Reverse }}
     <a class="card{{ if and $.IsHome (eq $i 0) }} hero{{ end }}" href="{{ .RelPermalink }}">
       {{ $img := "" }}{{ with .Params.image }}{{ $img = $p.Resources.GetMatch (print "index_files/figure-html/" .) }}{{ end }}
-      {{ with $img }}<img src="{{ .RelPermalink }}" alt="" loading="lazy">{{ else }}<div class="noimg" aria-hidden="true">
+      {{ $cover := printf "images/covers/%s.svg" $p.File.ContentBaseName }}
+      {{ if fileExists (print "static/" $cover) }}<img class="cover" src="{{ $cover | relURL }}" alt="">{{ else }}{{ with $img }}<img src="{{ .RelPermalink }}" alt="" loading="lazy">{{ else }}<div class="noimg" aria-hidden="true">
         <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" focusable="false">
           <path class="a" d="M0 170C70 170 90 45 150 45S230 170 300 170H400"/>
           <path class="b" d="M0 170H110C180 170 200 80 260 80S330 170 400 170"/>
           <path class="axis" d="M0 170H400"/>
         </svg>
-      </div>{{ end }}
+      </div>{{ end }}{{ end }}
       <div class="card-text">
         {{ with .Params.tags }}<small>{{ delimit . " · " }}</small>{{ end }}
         <h2>{{ .Title }}</h2>
