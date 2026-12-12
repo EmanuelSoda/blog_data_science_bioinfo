@@ -1,5 +1,5 @@
 /* The site's only stylesheet (grew from the Lithium theme's main.css, MIT). */
-:root { color-scheme: light dark; --bg: #f4f5f8; --card: #fff; --text: #14161f; --muted: #5f6372; --accent: #4a3fd6; --tint: #e7e5fb; --line: #dcdee6; --wide: 1040px;
+:root { color-scheme: light dark; --bg: #f4f5f8; --card: #fff; --text: #14161f; --muted: #5f6372; --accent: #4a3fd6; --tint: #e7e5fb; --line: #dcdee6; --gutter: clamp(15px, 3vw, 48px);
         --sans: "Avenir Next", Avenir, "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
         --serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, serif; }
 @media (prefers-color-scheme: dark) {
@@ -15,8 +15,8 @@ h1, h2, h3, h4 { line-height: 1.2; letter-spacing: -0.015em; text-wrap: balance;
 img { max-width: 100%; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .wrapper { position: relative; overflow: clip; }
-.content { max-width: var(--wide); margin: 40px auto 10px; padding: 0 15px; font-size: 1.0625rem; line-height: 1.7; color: var(--text); }
-.article { max-width: 700px; margin: 0 auto; }
+.content { margin: 40px auto 10px; padding: 0 var(--gutter); font-size: 1.0625rem; line-height: 1.7; color: var(--text); }
+.article { max-width: 1100px; margin: 0 auto; }
 @media (min-width: 600px) { .content { line-height: 1.8; } }
 
 /* 2. intro */
@@ -29,6 +29,15 @@ img { max-width: 100%; }
 .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border: 2px solid var(--accent); border-radius: 999px; background: var(--accent); color: var(--bg); font: 600 .9375rem var(--sans); text-decoration: none; }
 .btn-ghost { background: none; color: var(--accent); }
 .btn:hover { text-decoration: underline; }
+
+/* wide screens: headline on the left, text and buttons beside it, so the row is filled */
+@media (min-width: 900px) {
+  .intro { display: grid; grid-template-columns: 1.2fr 1fr; column-gap: 48px; align-content: start; align-items: center; }
+  .intro .kicker { grid-column: 1 / -1; }
+  .intro h1 { grid-column: 1; grid-row: 2 / span 2; font-size: clamp(3.25rem, 4.6vw, 5rem); }
+  .intro .lede { grid-column: 2; grid-row: 2; max-width: 60ch; margin-top: 0; }
+  .intro .intro-links { grid-column: 2; grid-row: 3; margin-top: 8px; }
+}
 
 /* 3. cards */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 24px; }
@@ -76,8 +85,9 @@ img { max-width: 100%; }
 .toc-inline { margin-bottom: 28px; padding: 0 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
 .toc-side { display: none; }
 @media (min-width: 1100px) {
-  .has-toc { display: grid; grid-template-columns: minmax(0, 700px) 230px; justify-content: space-between; align-items: start; }
-  .has-toc .article { grid-column: 1; width: 100%; margin: 0; }
+  /* posts use most of the window; the cap stops lines getting too long on very wide screens */
+  .has-toc { max-width: 1500px; display: grid; grid-template-columns: minmax(0, 1fr) 230px; column-gap: 48px; align-items: start; }
+  .has-toc .article { grid-column: 1; width: 100%; max-width: none; margin: 0; }
   .toc-inline { display: none; }
   .toc-side { display: block; grid-column: 2; grid-row: 1; position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow: auto; }
   .toc-side a { min-height: 36px; padding-top: 4px; padding-bottom: 4px; }
@@ -103,15 +113,18 @@ img { max-width: 100%; }
 .article-content pre.r::before { content: "R"; }
 .article-content pre.python::before { content: "PYTHON"; }
 .article-content pre:not([class]) { max-height: 320px; margin-top: -12px; border: 1px solid var(--line); border-left-width: 4px; background: var(--card); color: var(--muted); font-size: .8125rem; }
-.article-content img { display: block; box-sizing: border-box; max-width: 100%; height: auto; margin: 28px auto; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.article-content img { display: block; box-sizing: border-box; max-width: min(100%, 820px); height: auto; margin: 28px auto; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
 .article-content .html-widget { background: #fff; color: #14161f; border-radius: 8px; }
 .article-content table { display: block; overflow-x: auto; border-collapse: collapse; font: .875rem var(--sans); }
 .article-content th, .article-content td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: left; }
 .article-content mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; }
 
+/* wider column, so slightly larger type keeps the lines readable */
+@media (min-width: 1300px) { .article-content { font-size: 1.3125rem; } }
+
 /* 8. nav + footer */
 .header { position: relative; padding: 25px 0; }
-.nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; max-width: var(--wide); margin: 0 auto; padding: 0 15px; text-align: right; }
+.nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin: 0 auto; padding: 0 var(--gutter); text-align: right; }
 .nav-logo { line-height: 44px; font-weight: 700; color: inherit; text-decoration: none; }
 .nav-links { margin: 0; padding: 0; list-style: none; font-size: 18px; }
 .nav-links li { display: inline-block; margin: 0 0 0 30px; }
@@ -119,7 +132,7 @@ img { max-width: 100%; }
 .nav-links a { display: inline-block; min-width: 44px; line-height: 44px; padding: 0 2px; text-align: center; text-decoration: none; color: var(--text); }
 .nav-links a[aria-current="page"] { box-shadow: inset 0 -3px var(--accent); }
 .footer { margin-top: 72px; padding: 32px 0; border-top: 1px solid var(--line); }
-.footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 32px; max-width: var(--wide); margin: 0 auto; padding: 0 15px; font-size: .9375rem; color: var(--muted); }
+.footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 32px; margin: 0 auto; padding: 0 var(--gutter); font-size: .9375rem; color: var(--muted); }
 .footer-inner p { margin: 0; }
 .footer-inner strong { color: var(--text); }
 .footer-links { margin: 0; padding: 0; list-style: none; }
