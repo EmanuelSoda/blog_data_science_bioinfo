@@ -11,7 +11,7 @@
   <svg viewBox="44 0 360 390" role="img" aria-label="A tower that goats climb until they find a free floor"></svg>
   <div class="gt-done" role="img" aria-label="No towers finished yet"></div>
   </div>
-  <div class="gt-chart"><span>Goats on<br>the roof</span><div class="gt-bars" aria-hidden="true"></div></div>
+  <div class="gt-chart"><span>Goats on<br>the roof</span><div class="gt-yaxis" aria-hidden="true"><span></span><span>0</span></div><div class="gt-bars" role="img"></div></div>
   <div class="gt-ctl">
     <button type="button" data-a="play">Play</button>
     <button type="button" data-a="step">Step</button>
@@ -23,7 +23,7 @@
     <button type="button" data-a="faster" aria-label="Faster">+</button>
   </div>
   <p class="gt-say">Ten goats are waiting. Press Play or Step.</p>
-  <p class="gt-key">Each small tower is a finished one, with its goats on the roof on top. Green: none. Orange: up to the mean<span class="gt-mean"></span>. Red: above the mean.</p>
+  <p class="gt-key">The bars count finished towers. Each small tower is a finished one, with its goats on the roof on top. Green: none. Orange: up to the mean<span class="gt-mean"></span>. Red: above the mean.</p>
 </figure>
 <style>
 .gt { margin: 32px 0; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); font-family: var(--sans); text-align: center; }
@@ -67,7 +67,7 @@
 .gt-chart .gt-bars { flex: 1; }
 .gt-say:empty { display: none; }
 .gt-done { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; flex: 0 0 5.5rem; align-content: start; }
-.gt-done div { display: flex; flex-direction: column; align-items: center; font-size: .625rem; line-height: 11px; color: var(--text); }
+.gt-done div { display: flex; flex-direction: column; align-items: center; font-size: .6875rem; line-height: 12px; color: var(--text); }
 .gt-done i { width: 11px; height: 8px; background: #aaa294; clip-path: polygon(0 0, 27% 0, 27% 30%, 36% 30%, 36% 0, 64% 0, 64% 30%, 73% 30%, 73% 0, 100% 0, 100% 100%, 0 100%); }
 .gt-done .ok i { background: #5f9e4b; }
 .gt-done .mid i { background: #f59e0b; }
@@ -80,6 +80,14 @@
 .gt button:disabled { opacity: .4; cursor: default; }
 .gt button { min-width: 88px; min-height: 44px; border: 2px solid var(--accent); border-radius: 999px; background: none; color: var(--accent); font: 600 .9375rem var(--sans); cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .gt .goat { transition: none; } }
+/* a filled button for the main action; 44px dropdowns; the figure sits centred under its sentence */
+.gt button[data-a=play] { background: var(--accent); color: var(--card); }
+.gt button:focus-visible, .gt select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.gt-pick select { min-height: 44px; }
+.gt .gt-pct { display: block; min-width: 0; text-align: center; }
+.gt-yaxis { display: flex; flex-direction: column; justify-content: space-between; align-self: flex-end; margin-bottom: 18px; min-width: 2.5em; text-align: right; font-size: .6875rem; line-height: 1; color: var(--muted); }
+.gt-yaxis { height: 72px; }
+@media (max-width: 599px) { .gt text, .gt .goat text + text { font-size: 16px; } .gt .goat text:first-child { font-size: 22px; } .gt .goat text + text { paint-order: stroke; stroke: #fff; stroke-width: 3px; } }
 </style>
 <script>
 (function () {
@@ -184,6 +192,8 @@
       var label = !b || W === 1 ? low + b : '≤' + (low + b * W);
       col.innerHTML = '<i style="height:' + (max ? 72 * bins[b] / max : 0) + 'px"></i>' + label;
     });
+    root.querySelector('.gt-yaxis span').textContent = max ? max.toLocaleString('en-GB') : '';
+    bars.setAttribute('aria-label', r.towers ? r.towers.toLocaleString('en-GB') + ' towers counted by goats left on the roof; ' + (r.count[0] || 0).toLocaleString('en-GB') + ' left none.' : 'Towers counted by goats left on the roof. None yet.');
     root.querySelector('.gt-pct').textContent = towers ? pct.toFixed(1) + '%' : '?';
     var meter = root.querySelector('.gt-meter');
     meter.setAttribute('aria-valuenow', pct.toFixed(1));
@@ -195,7 +205,7 @@
       var g = el('g', { 'class': 'goat' }, goats), pref = preference();
       el('text', { x: 0, y: 0 }, g, '🐐'); el('text', { x: 17, y: 6 }, g, next);
       goat = { n: next, at: pref, el: g };
-      place(g, 72, rowY(pref));
+      place(g, 62, rowY(pref));
       say.textContent = 'Goat ' + next + ' wants floor ' + pref + '.';
       return;
     }

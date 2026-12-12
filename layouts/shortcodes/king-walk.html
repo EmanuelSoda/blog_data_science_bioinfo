@@ -11,7 +11,7 @@
   </div>
   <svg viewBox="0 0 400 400" role="img" aria-label="Islands in a ring, with the king moving between neighbours"></svg>
   </div>
-  <div class="kw-chart"><span>Share of<br>weeks</span><div class="kw-bars" aria-hidden="true"></div></div>
+  <div class="kw-chart"><span>Share of<br>weeks</span><div class="kw-yaxis" aria-hidden="true"><span></span><span>0</span></div><div class="kw-bars" role="img"></div></div>
   <div class="kw-ctl">
     <button type="button" data-a="play">Play</button>
     <button type="button" data-a="step">Step</button>
@@ -74,6 +74,14 @@
   .kw-meter { width: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { .kw-crown, .kw-meter i, .kw-meter b { transition: none; } }
+/* a filled button for the main action; 44px dropdowns; the figure sits centred under its sentence */
+.kw button[data-a=play] { background: var(--accent); color: var(--card); }
+.kw button:focus-visible, .kw select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.kw-pick select { min-height: 44px; }
+.kw .kw-pct { display: block; min-width: 0; text-align: center; }
+.kw-yaxis { display: flex; flex-direction: column; justify-content: space-between; align-self: flex-end; margin-bottom: 18px; min-width: 2.5em; text-align: right; font-size: .6875rem; line-height: 1; color: var(--muted); }
+.kw-yaxis { height: 80px; }
+@media (max-width: 599px) { .kw text { font-size: 18px; } }
 </style>
 <script>
 (function () {
@@ -99,7 +107,7 @@
   function build() {
     svg.textContent = ''; bars.textContent = ''; isles = [];
     bars.style.gridTemplateColumns = 'repeat(' + N + ', 1fr)';
-    var top = target(N - 1) * 1.4; // bar scale: the biggest target sits below the top
+    var top = Math.ceil(target(N - 1) * 1.4 * 20) / 20; // bar scale: next 5% above the biggest target
     for (var i = 0; i < N; i++) {
       // same layout as the figure above: island 1 on the right, numbers increase anticlockwise
       var a = i * 2 * Math.PI / N, x = 200 + 150 * Math.cos(a), y = 200 - 150 * Math.sin(a);
@@ -128,11 +136,17 @@
     isles.forEach(function (s, i) { s.c.setAttribute('class', i === pos ? 'here' : m && i === m.to ? 'ask' : ''); });
     crown.style.transform = 'translate(' + isles[pos].x + 'px,' + isles[pos].y + 'px)';
     var off = 0;
+    // the scale grows while one island holds more than it shows, so no bar is ever cut off
+    var peak = week ? Math.max.apply(null, count) / week : 0, scale = Math.max(bars.top, Math.ceil(peak * 20) / 20);
+    q('.kw-yaxis span').textContent = Math.round(scale * 100) + '%';
     [].forEach.call(bars.children, function (col, i) {
       var share = week ? count[i] / week : 0;
       off += Math.abs(share - target(i));
-      col.querySelector('i').style.height = Math.min(100, share / bars.top * 100) + '%';
+      col.querySelector('i').style.height = share / scale * 100 + '%';
+      col.querySelector('b').style.bottom = target(i) / scale * 100 + '%';
     });
+    var most = count.indexOf(Math.max.apply(null, count));
+    bars.setAttribute('aria-label', week ? 'Share of weeks on each island. Most visited: island ' + (most + 1) + ', ' + Math.round(100 * count[most] / week) + '% of weeks, target ' + Math.round(100 * target(most)) + '%.' : 'Share of weeks on each island. No weeks yet.');
     // match = 100% minus the total variation distance between visit shares and population shares
     var match = week ? 100 * (1 - off / 2) : 0, meter = q('.kw-meter');
     q('.kw-pct').textContent = week ? match.toFixed(1) + '%' : '?';
