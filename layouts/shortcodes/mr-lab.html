@@ -1,60 +1,84 @@
 <figure class="mr">
-  <p class="mr-prob">True effect of HDL on risk: <strong>0</strong></p>
-  <p class="mr-pick"><label>Confounding <input type="range" name="conf" min="0" max="1" step="0.1" autocomplete="off"><output></output></label> <label>Pleiotropic variants <input type="range" name="pleio" min="0" max="20" step="2" autocomplete="off"><output></output></label></p>
+  <p class="mr-title">Which method finds the truth?</p>
+  <p class="mr-sub">In this playground HDL has <strong>no effect</strong> on risk, so the right answer is 0.</p>
+  <div class="mr-pick">
+    <label><span>Confounding</span><output></output><input type="range" name="conf" min="0" max="1" step="0.1" autocomplete="off"></label>
+    <label><span>Pleiotropic variants</span><output></output><input type="range" name="pleio" min="0" max="20" step="2" autocomplete="off"></label>
+  </div>
   <p class="mr-verdict" aria-live="polite"></p>
+  <p class="mr-axis" aria-hidden="true">Effect of the variant on risk</p>
+  <svg role="img" aria-label="Scatter chart of each variant's effect on HDL against its effect on risk, with one line per method. The table below gives each method's estimate."></svg>
+  <p class="mr-axis mr-axis-x" aria-hidden="true">Effect of the variant on HDL</p>
+  <p class="mr-legend"><span><i class="dot"></i>Valid variant</span><span><i class="dot bad"></i>Pleiotropic variant</span></p>
   <table class="mr-res">
     <thead><tr><th>Method</th><th>This cohort</th><th>Typical miss</th></tr></thead>
     <tbody>
-      <tr><th><i class="k-obs"></i>Observational</th><td></td><td></td></tr>
-      <tr><th><i class="k-ivw"></i>IVW</th><td></td><td></td></tr>
-      <tr><th><i class="k-egg"></i>MR-Egger</th><td></td><td></td></tr>
-      <tr><th><i class="k-med"></i>Weighted median</th><td></td><td></td></tr>
+      <tr><th><svg class="key" viewBox="0 0 28 8" aria-hidden="true"><line class="obs" x1="2" y1="4" x2="26" y2="4"/></svg>Observational</th><td></td><td></td></tr>
+      <tr><th><svg class="key" viewBox="0 0 28 8" aria-hidden="true"><line class="ivw" x1="2" y1="4" x2="26" y2="4"/></svg>IVW</th><td></td><td></td></tr>
+      <tr><th><svg class="key" viewBox="0 0 28 8" aria-hidden="true"><line class="egg" x1="2" y1="4" x2="26" y2="4"/></svg>MR-Egger</th><td></td><td></td></tr>
+      <tr><th><svg class="key" viewBox="0 0 28 8" aria-hidden="true"><line class="med" x1="2" y1="4" x2="26" y2="4"/></svg>Weighted median</th><td></td><td></td></tr>
     </tbody>
   </table>
-  <p class="mr-read"><strong>How to read the chart.</strong> Each dot is one genetic variant. Further <strong>right</strong>: it raises HDL more. Further <strong>down</strong>: its carriers have less risk. Each coloured line is one method's answer: <strong>flat</strong> means HDL has no effect (the truth here), <strong>sloping down</strong> means "HDL protects".</p>
-  <svg viewBox="0 0 400 300" role="img" aria-label="Each variant's effect on HDL against its effect on risk, with the fitted lines"></svg>
-  <div class="mr-ctl"><button type="button" data-a="draw">New cohort</button> <button type="button" data-a="reset">Reset</button></div>
-  <p class="mr-key">Dots are variants; red ones also change risk by another route. A line's slope is that method's estimate, and the flat line at zero is the truth. Typical miss is the average distance from the truth over 300 simulated cohorts with these settings: smaller is better.</p>
+  <div class="mr-ctl"><button type="button" class="main" data-a="draw">New cohort</button><button type="button" data-a="reset">Reset</button></div>
+  <details class="mr-help">
+    <summary>How to read this</summary>
+    <p>Each mark is one genetic variant. Further right, it raises HDL more. Further down, its carriers have less risk.</p>
+    <p>Each line is one method's answer, and its slope is the estimate. A flat line says HDL has no effect, which is the truth here. A line sloping down says "HDL protects".</p>
+    <p>Typical miss is the average distance from 0 over 300 simulated cohorts with the same settings. Smaller is better.</p>
+  </details>
 </figure>
 <style>
-.mr { margin: 32px 0; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); font-family: var(--sans); text-align: center; }
-.mr-prob { margin: 0 0 8px; font-weight: 600; }
-.mr-prob strong { font-size: 1.5rem; color: var(--accent); }
-.mr-pick { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 24px; margin: 0 0 8px; font-size: .9375rem; }
-.mr-pick label { display: flex; align-items: center; gap: 8px; min-height: 44px; }
-.mr-pick input { width: 120px; accent-color: var(--accent); }
-.mr-pick output { min-width: 2.5ch; text-align: left; font-weight: 700; color: var(--accent); }
-.mr-verdict { min-height: 3.2em; margin: 4px auto 8px; max-width: 34em; font-size: .9375rem; line-height: 1.5; }
-.mr table.mr-res { width: auto; margin: 0 auto 8px; border-collapse: collapse; font-size: .875rem; }
-.mr-res th, .mr-res td { padding: 3px 10px; text-align: left; font-variant-numeric: tabular-nums; }
-.mr-res thead th { font-size: .75rem; color: var(--muted); }
-.mr-res tr.best { background: rgba(95, 158, 75, .25); }
-.mr-res tr.best th::after { content: " ✓ best"; color: var(--text); font-size: .75rem; }
-.mr-res i { display: inline-block; width: 18px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
-.mr-res .k-obs, .mr .obs { border-color: #8a8f98; stroke: #8a8f98; }
-.mr-res .k-ivw, .mr .ivw { border-color: #f59e0b; stroke: #f59e0b; }
-.mr-res .k-egg, .mr .egg { border-color: #5f9e4b; stroke: #5f9e4b; }
-.mr-res .k-med, .mr .med { border-color: #d96ab5; stroke: #d96ab5; }
-.mr p.mr-read, .mr p.mr-verdict { margin-left: auto; margin-right: auto; }
-.mr-read { max-width: 34em; margin: 14px auto 6px; font-size: .8125rem; line-height: 1.5; }
-.mr svg { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto 10px; }
-.mr svg line { stroke-width: 3; }
-.mr svg .axis { stroke: var(--line); stroke-width: 1; }
-.mr svg .truth { stroke: var(--text); stroke-width: 2; }
-.mr svg circle { fill: var(--accent); }
-.mr svg circle.bad { fill: #e0392f; }
-.mr svg .grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 4; }
-.mr svg text { fill: var(--muted); font-size: 11px; }
-.mr svg text.title { fill: var(--text); font-size: 12px; font-weight: 600; }
-.mr-ctl { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.mr button { min-width: 88px; min-height: 44px; padding: 0 16px; border: 2px solid var(--accent); border-radius: 999px; background: none; color: var(--accent); font: 600 .9375rem var(--sans); cursor: pointer; }
-.mr-key { margin: 10px 0 0; font-size: .75rem; line-height: 1.4; color: var(--muted); }
+.mr { --obs: #a8327f; --ivw: #b45309; --egg: #0f766e; --med: var(--text); --bad: #d02f27;
+      margin: 32px 0; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); font-family: var(--sans); text-align: left; }
+@media (prefers-color-scheme: dark) { .mr { --obs: #f08cc5; --ivw: #fbbf24; --egg: #2dd4bf; --bad: #ff6b61; } }
+.mr p { margin: 0; text-align: left; }
+.mr p.mr-title { font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
+.mr p.mr-sub { margin-top: 4px; font-size: .9375rem; color: var(--muted); }
+.mr-sub strong { color: var(--text); }
+.mr-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 24px; margin: 16px 0; padding: 12px 16px; border-radius: 12px; background: var(--bg); }
+.mr-pick label { display: grid; grid-template-columns: 1fr auto; align-items: center; margin: 0; font-size: .9375rem; font-weight: 600; }
+.mr-pick output { font-variant-numeric: tabular-nums; color: var(--muted); }
+.mr-pick input { grid-column: 1 / -1; width: 100%; height: 44px; margin: 0; accent-color: var(--accent); }
+.mr p.mr-verdict { min-height: 4.5em; margin-bottom: 12px; font-size: 1.0625rem; line-height: 1.5; }
+.mr p.mr-axis { font-size: .8125rem; color: var(--muted); }
+.mr p.mr-axis-x { text-align: center; }
+.mr > svg { display: block; width: 100%; margin: 4px 0; overflow: visible; }
+.mr p.mr-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; margin: 8px 0 16px; font-size: .8125rem; }
+.mr-legend i { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--accent); }
+.mr-legend i.bad { border-radius: 1px; background: var(--bad); transform: rotate(45deg); }
+.mr table.mr-res { display: table; width: 100%; margin: 0; border-collapse: collapse; font-size: .9375rem; }
+.mr-res th, .mr-res td { padding: 10px 8px; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: right; font-weight: 400; font-variant-numeric: tabular-nums; }
+.mr-res th:first-child { text-align: left; }
+.mr-res thead th { font-size: .8125rem; color: var(--muted); }
+.mr-res tr.best { background: var(--tint); }
+.mr-res tr.best th { font-weight: 700; }
+.mr-res tr.best th::after { content: "Best"; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--accent); color: var(--card); font-size: .75rem; font-weight: 700; }
+.mr svg.key { display: inline-block; width: 28px; height: 8px; margin: 0 8px 0 0; vertical-align: middle; }
+.mr svg line { stroke-width: 3; stroke-linecap: round; }
+.mr svg line.obs { stroke: var(--obs); stroke-dasharray: .1 7; stroke-width: 4; }
+.mr svg line.ivw { stroke: var(--ivw); stroke-dasharray: 10 7; }
+.mr svg line.egg { stroke: var(--egg); }
+.mr svg line.med { stroke: var(--med); stroke-dasharray: 10 6 .1 6; }
+.mr svg line.truth { stroke: var(--muted); stroke-width: 1.5; }
+.mr svg .box { fill: none; stroke: var(--muted); stroke-width: 1; }
+.mr svg .mark { fill: var(--accent); }
+.mr svg .mark.bad { fill: var(--bad); }
+.mr svg text { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.mr-ctl { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.mr button { min-width: 120px; min-height: 44px; margin: 0; padding: 0 20px; border: 0; border-radius: 999px; background: var(--tint); color: var(--text); font: 600 .9375rem var(--sans); cursor: pointer; }
+.mr button.main { background: var(--accent); color: var(--card); }
+.mr button:focus-visible, .mr input:focus-visible, .mr summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.mr-help { margin-top: 12px; font-size: .875rem; line-height: 1.5; }
+.mr-help summary { display: flex; align-items: center; gap: 6px; min-height: 44px; color: var(--accent); font-weight: 600; cursor: pointer; }
+.mr-help summary::after { content: "›"; }
+.mr-help[open] summary::after { transform: rotate(90deg); }
+.mr .mr-help p { margin-bottom: 8px; }
 </style>
 <script>
 (function () {
   var root = document.querySelector('.mr');
   var q = function (s) { return root.querySelector(s); };
-  var svg = q('svg'), conf = q('[name=conf]'), pleio = q('[name=pleio]');
+  var svg = q(':scope > svg'), last, conf = q('[name=conf]'), pleio = q('[name=pleio]');
   var J = 30, N = 100000, variants, NAMES = ['Observational', 'IVW', 'MR-Egger', 'The weighted median'];
   function normal(rand) { return Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand()); }
   function cohort(rand) {
@@ -99,14 +123,14 @@
     if (miss[best] > 0.1) return 'No method can be trusted here. ' + name + ' is closest, but it still misses by ' + miss[best].toFixed(2) + ' when the truth is 0.';
     if (best === 0) return 'Confounding is weak here, so plain observational data comes closest.' + by + ' In real life you would not know the confounding is weak.';
     if (k === 0) return name + ' is the best here: every variant is valid, so it can use all of them.' + by;
-    return name + ' is the best here: it copes best with the ' + k + ' red variants.' + by;
+    return name + ' is the best here: it copes best with the ' + k + ' pleiotropic variants.' + by;
   }
   // one cohort: the random parts stay fixed while the sliders move
   function draw() { variants = cohort(Math.random); update(); }
   function update() {
     var c = +conf.value, k = +pleio.value;
-    conf.nextElementSibling.textContent = c.toFixed(1);
-    pleio.nextElementSibling.textContent = k;
+    conf.previousElementSibling.textContent = c.toFixed(1);
+    pleio.previousElementSibling.textContent = k;
     var now = estimate(variants, c, k), miss = typicalMiss(c, k), best = miss.indexOf(Math.min.apply(null, miss));
     root.querySelectorAll('.mr-res tbody tr').forEach(function (row, i) {
       var b = now.b[i];
@@ -118,24 +142,31 @@
     plot(now.b, now.icpt);
   }
   function plot(b, icpt) {
-    var XMAX = 0.12, L = 58, R = 384, TOP = 10, BOT = 250, Y0 = 70, SY = 2000; // zero risk sits at Y0
-    var px = function (x) { return L + x / XMAX * (R - L); }, py = function (y) { return Y0 - y * SY; };
+    last = [b, icpt];
+    // drawn at the width it is shown, so text and marks keep their size on a phone
+    var W = Math.round(svg.getBoundingClientRect().width) || 600, H = Math.round(Math.min(380, Math.max(260, W * 0.62)));
+    var XMAX = 0.12, L = 46, R = W - 12, TOP = 4, BOT = H - 24, YHI = 0.025, YLO = -0.085;
+    var px = function (x) { return L + x / XMAX * (R - L); }, py = function (y) { return TOP + (YHI - y) / (YHI - YLO) * (BOT - TOP); };
     var line = function (cls, a, m) { return '<line class="' + cls + '" x1="' + px(0) + '" y1="' + py(a) + '" x2="' + px(XMAX) + '" y2="' + py(a + m * XMAX) + '"/>'; };
-    var text = function (x, y, anchor, s, cls) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '"' + (cls ? ' class="' + cls + '"' : '') + '>' + s + '</text>'; };
-    var axes = '';
+    var text = function (x, y, anchor, s) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '">' + s + '</text>'; };
+    var mark = function (v) {
+      var x = px(v.x), y = py(v.y);
+      return v.bad ? '<path class="mark bad" d="M' + x + ' ' + (y - 5) + 'l5 5l-5 5l-5-5z"/>' : '<circle class="mark" cx="' + x + '" cy="' + y + '" r="3.5"/>';
+    };
+    var ticks = '';
     [0.02, 0, -0.02, -0.04, -0.06, -0.08].forEach(function (y) {
-      axes += '<line class="grid" x1="' + L + '" y1="' + py(y) + '" x2="' + R + '" y2="' + py(y) + '"/>' + text(L - 6, py(y) + 4, 'end', (y > 0 ? '+' : y < 0 ? '−' : '') + (y ? Math.abs(y).toFixed(2) : '0'));
+      ticks += text(L - 8, py(y) + 4, 'end', (y > 0 ? '+' : y < 0 ? '−' : '') + (y ? Math.abs(y).toFixed(2) : '0'));
     });
-    [0, 0.02, 0.04, 0.06, 0.08, 0.1, 0.12].forEach(function (x) { axes += text(px(x), BOT + 15, 'middle', x ? x.toFixed(2) : '0'); });
-    svg.innerHTML = '<clipPath id="mr-clip"><rect x="' + L + '" y="' + TOP + '" width="' + (R - L) + '" height="' + (BOT - TOP) + '"/></clipPath>' + axes
-      + '<line class="axis" x1="' + L + '" y1="' + TOP + '" x2="' + L + '" y2="' + BOT + '"/><line class="axis" x1="' + L + '" y1="' + BOT + '" x2="' + R + '" y2="' + BOT + '"/>'
-      + '<line class="truth" x1="' + L + '" y1="' + Y0 + '" x2="' + R + '" y2="' + Y0 + '"/>'
-      + '<g clip-path="url(#mr-clip)">' + line('obs', 0, b[0]) + line('ivw', 0, b[1]) + line('egg', icpt, b[2]) + line('med', 0, b[3])
-      + variants.map(function (v) { return '<circle' + (v.bad ? ' class="bad"' : '') + ' cx="' + px(v.x) + '" cy="' + py(v.y) + '" r="4"/>'; }).join('') + '</g>'
-      + text(R, TOP + 10, 'end', 'truth = flat line at 0')
-      + text(L + 6, TOP + 10, 'start', '↑ more risk') + text(L + 6, BOT - 8, 'start', '↓ less risk')
-      + text((L + R) / 2, 288, 'middle', 'How much one copy raises HDL →', 'title')
-      + '<text class="title" transform="translate(12 ' + (TOP + BOT) / 2 + ') rotate(-90)" text-anchor="middle">How much it changes risk</text>';
+    [0, 0.02, 0.04, 0.06, 0.08, 0.1, 0.12].forEach(function (x, i) {
+      if (W > 420 || i % 2 === 0) ticks += text(px(x), BOT + 18, 'middle', x ? x.toFixed(2) : '0');
+    });
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('height', H);
+    svg.innerHTML = '<clipPath id="mr-clip"><rect x="' + L + '" y="' + TOP + '" width="' + (R - L) + '" height="' + (BOT - TOP) + '"/></clipPath>'
+      + '<rect class="box" x="' + L + '" y="' + TOP + '" width="' + (R - L) + '" height="' + (BOT - TOP) + '" rx="6"/>' + ticks
+      + '<g clip-path="url(#mr-clip)">' + line('truth', 0, 0) + variants.map(mark).join('')
+      + line('obs', 0, b[0]) + line('ivw', 0, b[1]) + line('egg', icpt, b[2]) + line('med', 0, b[3]) + '</g>'
+      + text(L + 8, py(0) - 8, 'start', 'truth: 0');
   }
   function reset() { conf.value = 0.7; pleio.value = 0; draw(); }
   root.addEventListener('input', update);
@@ -144,5 +175,6 @@
     if (a === 'draw') draw(); else if (a === 'reset') reset();
   });
   reset();
+  if (window.ResizeObserver) new ResizeObserver(function () { plot(last[0], last[1]); }).observe(root);
 })();
 </script>
