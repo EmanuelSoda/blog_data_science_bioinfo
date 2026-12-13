@@ -44,3 +44,11 @@ other = "Comments"
 other = "Search posts"
 [noResults]
 other = "No posts match. Try another word."
+[lostTitle]
+other = "This page got lost"
+[lostText]
+other = "The address may be mistyped, or the post has moved. Search for it, or start again from the home page."
+[go]
+other = "Search"
+[home]
+other = "Back to the home page"

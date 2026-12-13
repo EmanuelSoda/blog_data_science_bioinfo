@@ -83,6 +83,13 @@ function say(en, it) { return document.documentElement.lang.indexOf('it') === 0 
       words = plain(search.value).split(/\s+/).filter(Boolean);
       show();
     });
+    // a search sent from the "page not found" page
+    var asked_for = new URLSearchParams(location.search).get('q');
+    if (asked_for) {
+      search.value = asked_for;
+      search.dispatchEvent(new Event('input'));
+      search.scrollIntoView({ block: 'center' });
+    }
   }
 
   // Liquid glass: bend what is behind the rim of each glass surface.

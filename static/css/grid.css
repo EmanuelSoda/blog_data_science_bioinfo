@@ -396,3 +396,4 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .tip { position: absolute; z-index: 30; box-sizing: border-box; width: max-content; max-width: min(300px, calc(100vw - 24px)); padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text); box-shadow: 0 8px 24px #0003; font: .875rem/1.45 var(--sans); }
 .tip[hidden] { display: none; }
 @media print { .term { text-decoration: none; } .tip { display: none; } }
+.lost form { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 16px; } .lost .search { flex: 1 1 220px; margin: 0; } .lost .btn { cursor: pointer; }

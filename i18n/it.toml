@@ -44,3 +44,11 @@ other = "Commenti"
 other = "Cerca tra gli articoli"
 [noResults]
 other = "Nessun articolo trovato. Prova un'altra parola."
+[lostTitle]
+other = "Questa pagina si è persa"
+[lostText]
+other = "L'indirizzo potrebbe essere sbagliato, o l'articolo si è spostato. Cercalo, oppure riparti dalla pagina iniziale."
+[go]
+other = "Cerca"
+[home]
+other = "Torna alla pagina iniziale"

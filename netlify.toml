@@ -15,3 +15,9 @@ command = 'hugo -F -b $DEPLOY_PRIME_URL'
 [context.production]
 [context.production.environment]
 HUGO_ENV = 'production'
+
+# a missing Italian address gets the Italian "page not found" (English uses /404.html by itself)
+[[redirects]]
+from = "/it/*"
+to = "/it/404.html"
+status = 404

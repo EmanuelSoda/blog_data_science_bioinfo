@@ -1,0 +1,15 @@
+{{ partial "header.html" . }}
+
+<main class="content lost" role="main">
+  <p class="kicker">404</p>
+  <h1>{{ i18n "lostTitle" }}</h1>
+  <p>{{ i18n "lostText" }}</p>
+  {{/* the home page reads ?q= and searches */}}
+  <form action="{{ "" | relLangURL }}" role="search">
+    <input type="search" class="search" name="q" placeholder="{{ i18n "search" }}" aria-label="{{ i18n "search" }}" autocomplete="off">
+    <button type="submit" class="btn">{{ i18n "go" }}</button>
+  </form>
+  <p><a class="btn btn-ghost" href="{{ "" | relLangURL }}">{{ i18n "home" }}</a></p>
+</main>
+
+{{ partial "footer.html" . }}
