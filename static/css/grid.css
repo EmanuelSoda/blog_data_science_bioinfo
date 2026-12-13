@@ -1,9 +1,9 @@
 /* The site's only stylesheet (grew from the Lithium theme's main.css, MIT). */
-:root { color-scheme: light dark; --bg: #f4f5f8; --card: #fff; --text: #14161f; --muted: #5f6372; --accent: #4a3fd6; --tint: #e7e5fb; --line: #dcdee6; --gutter: clamp(15px, 3vw, 48px);
+:root { color-scheme: light dark; --bg: #f4f5f8; --card: #fff; --text: #14161f; --muted: #5f6372; --accent: #4a3fd6; --link: #0f766e; --tint: #e7e5fb; --line: #dcdee6; --gutter: clamp(15px, 3vw, 48px);
         --sans: "Avenir Next", Avenir, "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
         --serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, serif; }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #14161f; --card: #1f2231; --text: #e8e9ee; --muted: #a9adbd; --accent: #aaa5ff; --tint: #2c2a55; --line: #33374a; }
+  :root { --bg: #14161f; --card: #1f2231; --text: #e8e9ee; --muted: #a9adbd; --accent: #aaa5ff; --link: #5eead4; --tint: #2c2a55; --line: #33374a; }
 }
 
 /* 1. base */
@@ -93,7 +93,7 @@ img { max-width: 100%; }
 .post-header { margin-bottom: 32px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
 .article-title { margin: 0; font-size: clamp(2rem, 5vw, 2.75rem); line-height: 1.12; }
 .byline { margin: 0; font-size: .9375rem; color: var(--muted); }
-.byline a { display: inline-block; line-height: 44px; color: var(--accent); }
+.byline a { display: inline-block; line-height: 44px; color: var(--link); }
 
 /* 6. table of contents */
 .toc { font: .875rem/1.4 var(--sans); }
@@ -127,7 +127,7 @@ img { max-width: 100%; }
 /* justified prose, hyphenated so the word gaps stay even; figures and widgets keep their own alignment */
 .article-content p, .article-content li { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
 .article-content figure p, .article-content figure li { text-align: inherit; hyphens: manual; -webkit-hyphens: manual; }
-.article-content a { color: var(--accent); text-decoration: underline; background: transparent; transition: background 150ms ease; }
+.article-content a { color: var(--link); text-decoration: underline; background: transparent; transition: background 150ms ease; }
 .article-content a:hover, .article-content a:focus { background: var(--tint); }
 .article-content hr { width: 150px; height: 1px; margin: 50px auto; overflow: hidden; border: none; background: #e5e5e5; }
 .article-content blockquote { margin: 28px 0; padding: 2px 0 2px 20px; border-left: 4px solid var(--accent); }
@@ -387,7 +387,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .cite summary { min-height: 44px; line-height: 44px; font-weight: 700; color: var(--accent); cursor: pointer; }
 .cite p { overflow-wrap: anywhere; }
 .cite pre { overflow-x: auto; }
-.source a { display: inline-block; min-height: 44px; line-height: 44px; }
+.source a { color: var(--link); display: inline-block; min-height: 44px; line-height: 44px; }
 .next { margin-top: 40px; }
 .next h2 { margin: 0 0 16px; font-size: 1.5rem; }
 .next .pager { margin-top: 0; }
