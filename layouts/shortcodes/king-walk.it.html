@@ -1,0 +1,196 @@
+<figure class="kw">
+  <p class="kw-prob">Le visite del re seguono le popolazioni: <strong class="kw-pct">?</strong></p>
+  <p class="kw-pick"><label>Isole <select name="islands" autocomplete="off"></select></label> <label>Settimane <select name="weeks" autocomplete="off"></select></label></p>
+  <div class="kw-stage">
+  <div class="kw-side">
+    <div class="kw-gauge">
+      <div class="kw-scale" aria-hidden="true"><span>100</span><span>75</span><span>50</span><span>25</span><span>0</span></div>
+      <div class="kw-meter" role="meter" aria-label="Corrispondenza tra visite e popolazioni" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i><b></b></div>
+    </div>
+    <strong class="kw-week">Settimana 0</strong>
+  </div>
+  <svg viewBox="0 0 400 400" role="img" aria-label="Isole in cerchio, con il re che si sposta tra vicine"></svg>
+  </div>
+  <div class="kw-chart"><span>Quota di<br>settimane</span><div class="kw-yaxis" aria-hidden="true"><span></span><span>0</span></div><div class="kw-bars" role="img"></div></div>
+  <div class="kw-ctl">
+    <button type="button" data-a="play">Avvia</button>
+    <button type="button" data-a="step">Passo</button>
+    <button type="button" data-a="reset">Azzera</button>
+  </div>
+  <div class="kw-ctl kw-speed">
+    <button type="button" data-a="slower" aria-label="Più lento">−</button>
+    <output aria-live="polite">Velocità 1×</output>
+    <button type="button" data-a="faster" aria-label="Più veloce">+</button>
+  </div>
+  <p class="kw-say"></p>
+  <p class="kw-key">Le tacche sulle barre mostrano l'obiettivo: popolazione ÷ popolazione totale.</p>
+</figure>
+<style>
+.kw { margin: 32px 0; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); font-family: var(--sans); text-align: center; }
+.kw-prob { margin: 0 0 6px; font-weight: 600; }
+.kw-pct { display: inline-block; min-width: 5.2ch; text-align: left; font-size: 1.5rem; color: var(--accent); }
+.kw-pick { margin: 0 0 12px; font-size: .9375rem; }
+.kw-pick label { margin: 0 8px; white-space: nowrap; }
+.kw-pick select { min-height: 36px; margin-left: 6px; padding: 0 8px; border: 2px solid var(--accent); border-radius: 8px; background: var(--card); color: var(--text); font: 600 .9375rem var(--sans); }
+.kw-stage { display: flex; justify-content: center; gap: 12px; }
+.kw-stage svg { display: block; flex: 0 1 420px; min-width: 0; width: 100%; height: auto; align-self: flex-start; background: #bfe3f2; border-radius: 50%; }
+.kw-side { display: flex; flex-direction: column; flex: 0 0 5.5rem; }
+.kw-side::before { content: ""; flex: 1 0 0; }
+.kw-week { flex: 1 0 0; padding-top: 6px; font-size: .75rem; line-height: 1.3; color: var(--accent); white-space: nowrap; transform: translateX(calc((1.75rem + 8px) / 2)); }
+.kw-gauge { display: flex; flex: 8 0 0; justify-content: center; gap: 8px; }
+.kw-scale { width: 1.75rem; display: flex; flex-direction: column; justify-content: space-between; text-align: right; font-size: .75rem; line-height: 1; color: var(--muted); }
+.kw-meter { position: relative; width: 28px; border: 2px solid var(--muted); border-radius: 6px; background: repeating-linear-gradient(0deg, transparent 0 calc(10% - 1px), var(--line) calc(10% - 1px) 10%); }
+.kw-meter i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: var(--accent); opacity: .55; transition: height .3s ease; }
+.kw-meter b { position: absolute; left: -6px; right: -6px; bottom: 0; height: 4px; margin-bottom: -2px; border-radius: 2px; background: var(--text); transition: bottom .3s ease; }
+.kw .beach { fill: #f2d48f; stroke: #fff; stroke-width: 3; }
+.kw .land { fill: #6fae5c; }
+.kw .here .beach { stroke: #4a3fd6; stroke-width: 5; }
+.kw .here .land { fill: #3f8f4a; }
+.kw .ask .beach { stroke: #4a3fd6; stroke-width: 4; stroke-dasharray: 6 4; }
+.kw text { fill: #14161f; font-size: 15px; text-anchor: middle; dominant-baseline: central; }
+.kw-crown { fill: #f5b700; stroke: #6b4e00; transition: transform .18s ease; }
+.kw-chart { display: flex; align-items: flex-end; gap: 10px; margin: 32px 0 16px; }
+.kw-chart > span { width: 6.5em; text-align: right; font-size: .8125rem; line-height: 1.3; font-weight: 600; margin-bottom: 54px; transform: translateY(50%); }
+.kw-bars { display: grid; flex: 1; gap: 3px; }
+.kw-bars div { display: flex; flex-direction: column; white-space: nowrap; align-items: stretch; min-width: 0; font-size: .6875rem; line-height: 18px; color: var(--muted); }
+.kw-bars u { position: relative; height: 80px; }
+.kw-bars i { position: absolute; bottom: 0; left: 0; right: 0; background: var(--accent); }
+.kw-bars b { position: absolute; left: -1px; right: -1px; border-top: 3px solid var(--text); }
+.kw-ctl { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.kw-speed { align-items: center; margin-top: 8px; font-size: .9375rem; }
+.kw-speed output { min-width: 7.5em; }
+.kw button { min-width: 88px; min-height: 44px; border: 2px solid var(--accent); border-radius: 999px; background: none; color: var(--accent); font: 600 .9375rem var(--sans); cursor: pointer; }
+.kw .kw-speed button { min-width: 44px; font-size: 1.25rem; }
+.kw button:disabled { opacity: .4; cursor: default; }
+.kw-say { min-height: 3.2em; line-height: 1.6; margin: 10px 0 0; font-size: .9375rem; }
+.kw-key { margin: 8px 0 0; font-size: .75rem; line-height: 1.4; color: var(--muted); }
+@media (max-width: 599px) {
+  .kw-stage { flex-wrap: wrap; gap: 8px; }
+  .kw-stage svg { flex: 1 1 0; }
+  .kw-side { flex-basis: 3rem; }
+  .kw-gauge { gap: 5px; }
+  .kw-scale { width: 1.5rem; }
+  .kw-week { transform: translateX(calc((1.5rem + 5px) / 2)); }
+  .kw-meter { width: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .kw-crown, .kw-meter i, .kw-meter b { transition: none; } }
+/* a filled button for the main action; 44px dropdowns; the figure sits centred under its sentence */
+.kw button[data-a=play] { background: var(--accent); color: var(--card); }
+.kw button:focus-visible, .kw select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.kw-pick select { min-height: 44px; }
+.kw .kw-pct { display: block; min-width: 0; text-align: center; }
+.kw-yaxis { display: flex; flex-direction: column; justify-content: space-between; align-self: flex-end; margin-bottom: 18px; min-width: 2.5em; text-align: right; font-size: .6875rem; line-height: 1; color: var(--muted); }
+.kw-yaxis { height: 80px; }
+@media (max-width: 599px) { .kw text { font-size: 18px; } }
+</style>
+<script>
+(function () {
+  var root = document.querySelector('.kw');
+  var q = function (s) { return root.querySelector(s); };
+  var svg = q('svg'), say = q('.kw-say'), bars = q('.kw-bars');
+  var islandPick = q('[name=islands]'), weekPick = q('[name=weeks]');
+  var NS = 'http://www.w3.org/2000/svg', N = 10, isles, crown, pos, week, count, timer = null, speed = 1;
+  function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); return (parent || svg).appendChild(e); }
+  function target(i) { return (i + 1) / (N * (N + 1) / 2); }
+  // irregular but fixed coastline: same island every visit
+  function coast(x, y, r, seed) {
+    var pts = [], d, n = 11;
+    for (var k = 0; k < n; k++) {
+      var w = Math.sin(seed * 97 + k * 57.3) * 43758.5453, rr = r * (0.78 + 0.44 * (w - Math.floor(w))), t = k * 2 * Math.PI / n;
+      pts.push([x + rr * Math.cos(t), y + rr * Math.sin(t)]);
+    }
+    function mid(a, b) { return (a[0] + b[0]) / 2 + ' ' + (a[1] + b[1]) / 2; }
+    d = 'M' + mid(pts[n - 1], pts[0]);
+    pts.forEach(function (p, k) { d += 'Q' + p[0] + ' ' + p[1] + ' ' + mid(p, pts[(k + 1) % n]); });
+    return d + 'Z';
+  }
+  function build() {
+    svg.textContent = ''; bars.textContent = ''; isles = [];
+    bars.style.gridTemplateColumns = 'repeat(' + N + ', 1fr)';
+    var top = Math.ceil(target(N - 1) * 1.4 * 20) / 20; // bar scale: next 5% above the biggest target
+    for (var i = 0; i < N; i++) {
+      // same layout as the figure above: island 1 on the right, numbers increase anticlockwise
+      var a = i * 2 * Math.PI / N, x = 200 + 150 * Math.cos(a), y = 200 - 150 * Math.sin(a);
+      // area follows population; more than ten islands are also shrunk so they do not overlap
+      var c = el('g', {}), r = 12 * Math.sqrt((i + 1) * 10 / N) * Math.min(1, 10 / N);
+      el('path', { 'class': 'beach', d: coast(x, y, r, i + 1) }, c);
+      el('path', { 'class': 'land', d: coast(x, y, r * 0.68, i + 1) }, c);
+      el('text', { x: 200 + 100 * Math.cos(a), y: 200 - 100 * Math.sin(a) }).textContent = i + 1;
+      isles.push({ x: x, y: y, c: c });
+      var col = document.createElement('div');
+      col.innerHTML = '<u><i></i><b style="bottom:' + target(i) / top * 100 + '%"></b></u>' + (N <= 10 || (i + 1) % 5 === 0 || !i ? i + 1 : '&nbsp;');
+      bars.appendChild(col);
+    }
+    bars.top = top;
+    crown = el('path', { 'class': 'kw-crown', d: 'M-13 8L-15-9L-6-2L0-12L6-2L15-9L13 8Z' });
+  }
+  // one week of the Metropolis rule described above
+  function move() {
+    var from = pos, heads = Math.random() < 0.5, to = (pos + (heads ? N - 1 : 1)) % N;
+    var p = Math.min(1, (to + 1) / (from + 1)), go = Math.random() < p;
+    count[pos]++; week++;
+    if (go) pos = to;
+    return { from: from, to: to, heads: heads, p: p, go: go };
+  }
+  function draw(m) {
+    isles.forEach(function (s, i) { s.c.setAttribute('class', i === pos ? 'here' : m && i === m.to ? 'ask' : ''); });
+    crown.style.transform = 'translate(' + isles[pos].x + 'px,' + isles[pos].y + 'px)';
+    var off = 0;
+    // the scale grows while one island holds more than it shows, so no bar is ever cut off
+    var peak = week ? Math.max.apply(null, count) / week : 0, scale = Math.max(bars.top, Math.ceil(peak * 20) / 20);
+    q('.kw-yaxis span').textContent = Math.round(scale * 100) + '%';
+    [].forEach.call(bars.children, function (col, i) {
+      var share = week ? count[i] / week : 0;
+      off += Math.abs(share - target(i));
+      col.querySelector('i').style.height = share / scale * 100 + '%';
+      col.querySelector('b').style.bottom = target(i) / scale * 100 + '%';
+    });
+    var most = count.indexOf(Math.max.apply(null, count));
+    bars.setAttribute('aria-label', week ? 'Quota di settimane su ogni isola. La più visitata: isola ' + (most + 1) + ', ' + Math.round(100 * count[most] / week) + '% delle settimane, obiettivo ' + Math.round(100 * target(most)) + '%.' : 'Quota di settimane su ogni isola. Ancora nessuna settimana.');
+    // match = 100% minus the total variation distance between visit shares and population shares
+    var match = week ? 100 * (1 - off / 2) : 0, meter = q('.kw-meter');
+    q('.kw-pct').textContent = week ? match.toFixed(1) + '%' : '?';
+    meter.setAttribute('aria-valuenow', match.toFixed(1));
+    meter.firstChild.style.height = meter.lastChild.style.bottom = match + '%';
+    q('.kw-week').textContent = 'Settimana ' + week.toLocaleString('it-IT');
+    say.textContent = !m ? 'Settimana ' + week + '. Il re è sull\'isola ' + (pos + 1) + '. Premi Avvia o Passo.'
+      : 'Settimana ' + week + '. ' + (m.heads ? 'Testa: senso orario' : 'Croce: senso antiorario') + ', proposta l\'isola ' + (m.to + 1) + '. '
+        + (m.p === 1 ? 'Più conchiglie che sassi: parte.' : 'Probabilità di partire ' + (m.to + 1) + '/' + (m.from + 1) + ': ' + (m.go ? 'estrae una conchiglia e parte.' : 'estrae un sasso e resta.'))
+        + (week >= +weekPick.value ? ' Tutte le ' + (+weekPick.value).toLocaleString('it-IT') + ' settimane completate.' : '');
+  }
+  function stop() { clearTimeout(timer); timer = null; q('[data-a=play]').textContent = 'Avvia'; say.setAttribute('aria-live', 'polite'); }
+  function setUp(n) { N = islandPick.value = n; build(); fresh(); }
+  function fresh() { stop(); pos = 0; week = 0; count = []; for (var i = 0; i < N; i++) count.push(0); draw(); }
+  function advance() { var m = move(); draw(m); if (week >= +weekPick.value) stop(); }
+  // constant pace: only the speed buttons change it
+  function loop() {
+    var delay = 250 / speed, moves = 1;
+    if (delay < 20) { moves = Math.round(20 / delay); delay = 20; }
+    while (moves-- && timer) advance();
+    if (timer) timer = setTimeout(loop, delay);
+  }
+  function setSpeed(s) {
+    speed = Math.min(64, Math.max(.25, s));
+    q('.kw-speed output').textContent = 'Velocità ' + speed + '×';
+    q('[data-a=slower]').disabled = speed === .25;
+    q('[data-a=faster]').disabled = speed === 64;
+  }
+  root.addEventListener('click', function (e) {
+    var a = e.target.getAttribute('data-a');
+    if (a === 'play') {
+      if (timer) return stop();
+      if (week >= +weekPick.value) fresh();
+      say.setAttribute('aria-live', 'off'); e.target.textContent = 'Pausa';
+      timer = setTimeout(loop, 0);
+    } else if (a === 'step') { stop(); if (week >= +weekPick.value) fresh(); advance(); }
+    else if (a === 'slower') setSpeed(speed / 2);
+    else if (a === 'faster') setSpeed(speed * 2);
+    else if (a === 'reset') { weekPick.value = 100; setSpeed(1); setUp(10); }
+  });
+  [5, 10, 15, 20].forEach(function (n) { islandPick.add(new Option(n, n)); });
+  [10, 100, 1000, 10000].forEach(function (n) { weekPick.add(new Option(n.toLocaleString('it-IT'), n)); });
+  weekPick.value = 100;
+  q('.kw-pick').addEventListener('change', function () { setUp(+islandPick.value); });
+  setUp(10);
+})();
+</script>

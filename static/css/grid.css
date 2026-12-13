@@ -375,3 +375,8 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
   .card.playing svg.cover * { animation-iteration-count: 2; }
   .start.playing .start-art .wave { animation-iteration-count: 3; }
 }
+
+/* language switch, next to the light/dark button */
+.lang { flex: none; margin-left: 12px; line-height: 30px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); font-size: .8125rem; font-weight: 700; text-decoration: none; }
+@media (max-width: 599px) { .lang { margin-left: 2px; padding: 0 7px; font-size: .75rem; } .nav-links li:nth-child(4) { display: none; } } /* GitHub stays in the footer and the author cards */
+@media (max-width: 374px) { .nav { margin: 0 6px; padding-left: 8px; } .nav-links { font-size: 13px; } .nav-links li { margin-right: 1px; } .nav-links a { min-width: 32px; } .theme { width: 30px; } }

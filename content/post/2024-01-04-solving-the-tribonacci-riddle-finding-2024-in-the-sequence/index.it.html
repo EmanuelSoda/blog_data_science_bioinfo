@@ -1,0 +1,163 @@
+---
+title: "Risolvere l'enigma di Tribonacci: trovare 2024 nella successione"
+author: "Package Build"
+date: "2024-01-04"
+slug: "solving-the-tribonacci-riddle-finding-2024-in-the-sequence"
+authors:
+- Emanuel Soda
+description: "Trovare i più piccoli numeri iniziali la cui successione di Tribonacci arriva a 2024."
+categories: []
+tags: []
+---
+
+
+
+<div id="introduction" class="section level1">
+<h1>Introduzione</h1>
+<p>La successione di Fibonacci, con il suo schema semplice ma profondo, affascina i matematici da secoli. Ma se andiamo oltre ed esploriamo la sua estensione, la successione di Tribonacci, troviamo enigmi ancora più intriganti. In questo articolo affrontiamo un rompicapo impegnativo: trovare la somma più piccola di tre numeri interi iniziali a, b e c di una successione di Tribonacci che contenga l'anno <em>2024</em>. Il nostro approccio è un metodo di forza bruta, diretto ed efficace.</p>
+</div>
+<div id="understanding-the-tribonacci-sequence" class="section level1">
+<h1>Capire la successione di Tribonacci</h1>
+<p>Come quella di Fibonacci, la successione di Tribonacci parte da alcuni numeri e ogni numero successivo è la somma dei tre precedenti. Complessità e possibilità aumentano, perché i numeri di partenza sono tre invece di due.</p>
+<p>Dati <span class="math inline">\(a,b,c \in N\)</span>, la formulazione matematica è la seguente:</p>
+<p><span class="math display">\[
+\begin{equation*}
+Trib_n = \begin{cases}
+a \;\;\; if \;\; n = 1 \\
+b \;\;\; if \;\; n = 2 \\
+c \;\;\; if \;\; n = 3 \\
+Trib_{n-1} + Trib_{n-2} + Trib_{n-3} \;\;\; if \;\; n &gt; 3
+\end{cases}
+\end{equation*}
+\]</span></p>
+</div>
+<div id="the-riddle" class="section level1">
+<h1>L'enigma:</h1>
+<blockquote>
+<p><em>La successione di Fibonacci comincia con i numeri 1 e 1, e ogni nuovo termine è uguale alla somma dei due precedenti. I primi numeri della successione di Fibonacci sono 1, 1, 2, 3, 5, 8, 13, 21, 34, 55 e così via.</em></p>
+<p><em>Si possono creare varianti della successione di Fibonacci partendo da una coppia di numeri diversa. Per esempio, la successione che parte da 1 e 3 è 1, 3, 4, 7, 11, 18, 29, 47, 76 e così via. Generalizzando ancora, una successione «di tribonacci» parte da tre numeri interi e ogni nuovo termine è uguale alla somma dei tre precedenti.</em></p>
+<p><em>Molte successioni di tribonacci contengono il numero 2023. Per esempio, se parti da 23, 1000 e 1000, il termine subito successivo è 2023. La tua sfida è trovare tre numeri interi iniziali a, b e c tali che 2023 compaia nella loro successione di tribonacci, con a ≤ b ≤ c e la somma a + b + c più piccola possibile.</em></p>
+</blockquote>
+<p>La nostra missione è scoprire tre numeri iniziali, a ≤ b ≤ c, che non solo generino una successione contenente il numero 2024, ma abbiano anche la somma più piccola possibile.</p>
+</div>
+<div id="our-brute-force-approach" class="section level1">
+<h1>Il nostro approccio di forza bruta</h1>
+<p>Abbiamo scelto la forza bruta perché è semplice e diretta. Ecco come abbiamo affrontato il problema:</p>
+<ul>
+<li><p><strong>Definire la funzione di Tribonacci</strong>: abbiamo scritto una funzione <code>tribonacci()</code> che genera la successione a partire da tre numeri qualsiasi.</p></li>
+<li><p><strong>Creare un algoritmo di ricerca completo</strong>: con <code>minimum_tribonacci()</code> abbiamo cercato in modo sistematico in un intervallo prefissato di numeri iniziali.</p></li>
+<li><p><strong>Iterazione esaustiva</strong>: con <code>itertools.product()</code> abbiamo esaminato tutte le combinazioni di a, b e c che rispettano la condizione a ≤ b ≤ c.</p></li>
+<li><p><strong>Ordinare per fare prima</strong>: abbiamo ordinato le combinazioni in base alla somma di a, b e c, per trovare prima la somma più piccola che soddisfa l'enigma.</p></li>
+</ul>
+<p>Questo metodo di forza bruta garantisce una ricerca completa, ma richiede molti calcoli e può non essere il più efficiente per successioni o intervalli più grandi.</p>
+<pre class="python"><code>import pandas as pd
+from itertools import product
+from typing import Union, List</code></pre>
+<pre class="python"><code>def tribonacci(a: int, b: int, c: int, year: int) -&gt; Union[List[int], int]:
+    &quot;&quot;&quot;
+    Generates a Tribonacci sequence starting with three specified initial terms.
+
+    The Tribonacci sequence is similar to the Fibonacci sequence, but it starts 
+    with three initial terms and each subsequent term is the sum of the preceding 
+    three terms. This function continues to generate the sequence until a specified 
+    limit (the &#39;year&#39; parameter) is reached or exceeded.
+
+    Parameters:
+    a (int): The first term of the Tribonacci sequence.
+    b (int): The second term of the Tribonacci sequence.
+    c (int): The third term of the Tribonacci sequence.
+    year (int): A numeric threshold that limits the length of the sequence. 
+                The function generates Tribonacci numbers until the sum of 
+                the last three numbers is less than or equal to this threshold.
+
+    Returns:
+    list[int] | int: Returns a list containing the Tribonacci sequence if the 
+                     initial terms are in non-decreasing order (a &lt;= b &lt;= c). 
+                     If the initial terms do not meet this condition, it returns 0.
+
+    Example:
+    tribonacci(1, 1, 2, 10)
+    [1, 1, 2, 4, 7]
+
+    tribonacci(3, 2, 1, 10)
+    0
+    
+    Raises:
+    TypeError: If any of the inputs (a, b, c, year) are not integers.
+    &quot;&quot;&quot;
+    try:
+        if  a &lt;= b &lt;= c and (a + b + c != 0):
+            tribonacci_n = 0
+            tribonacci_sequence=[a,b,c] 
+            while tribonacci_n &lt; year:
+                tribonacci_n = sum(tribonacci_sequence[-3:])
+                tribonacci_sequence.append(tribonacci_n)
+            return tribonacci_sequence
+        else:
+            return 0
+    except TypeError:
+        print(&#39;Error: a, b, and c must be integers.&#39;)
+
+
+def minimum_tribonacci(dataframe: pd.DataFrame, year: int) -&gt; list:
+    &quot;&quot;&quot;
+    Searches through a DataFrame for the first row where the Tribonacci sequence 
+    (generated from the first three values of the row) contains a specified value (&#39;year&#39;).
+
+    This function iterates through each row of the provided DataFrame, using the first three 
+    values of each row as the initial terms for a Tribonacci sequence. It then generates 
+    the sequence up to the specified &#39;year&#39;. If &#39;year&#39; is found within the generated 
+    Tribonacci sequence, the function returns the initial three values (a, b, c) from 
+    that row as a list.
+
+    Parameters:
+    dataframe (pd.DataFrame): A DataFrame with at least three columns. The first three 
+                              columns should contain numeric values to generate the 
+                              Tribonacci sequence.
+    year (int): The target value to search for within the Tribonacci sequences.
+
+    Returns:
+    list: A list containing the first three values (a, b, c) of the row from the DataFrame 
+          where the &#39;year&#39; is found in the generated Tribonacci sequence. If no sequence 
+          contains the &#39;year&#39;, the function returns None.
+
+    Example:
+    df = pd.DataFrame([[3, 4, 20], [3, 4, 41], [1, 16, 32]])
+    minimum_tribonacci(df, 2024)
+    [3, 4, 20]
+    &quot;&quot;&quot;
+
+    for index in dataframe.index:
+        a = dataframe.iloc[index, 0]
+        b = dataframe.iloc[index, 1]
+        c = dataframe.iloc[index, 2]
+        trib = tribonacci(a, b, c, year)
+        if year in trib:
+            return [a, b, c]</code></pre>
+<pre class="python"><code>a = [x for x in range(1, 50)] 
+b = [x for x in range(1, 50)] 
+c = [x for x in range(1, 50)] 
+df_tribo = pd.DataFrame(list(product(a,b,c)), columns=[&#39;a&#39;, &#39;b&#39;,&#39;c&#39;])
+
+df_tribo = df_tribo.query(&#39;a &lt;= b &lt;= c&#39;)
+df_tribo[&#39;sum&#39;] = df_tribo[&#39;a&#39;] + df_tribo[&#39;b&#39;] + df_tribo[&#39;c&#39;]
+df_tribo = df_tribo.sort_values(&#39;sum&#39;).reset_index(drop=True)
+df_tribo.head(5)</code></pre>
+<pre><code>##    a  b  c  sum
+## 0  1  1  1    3
+## 1  1  1  2    4
+## 2  1  1  3    5
+## 3  1  2  2    5
+## 4  1  2  3    6</code></pre>
+</div>
+<div id="results-and-reflections" class="section level1">
+<h1>Risultati e riflessioni</h1>
+<pre class="python"><code>minimum = minimum_tribonacci(df_tribo, 2024)
+minimum</code></pre>
+<pre><code>## [3, 4, 20]</code></pre>
+<p>Il nostro metodo ha individuato <code>[3, 4, 20]</code> come la terna di somma minima la cui successione di tribonacci contiene 2024, dimostrando di funzionare. Va però notato che questo approccio, per quanto semplice, non è sempre il più efficiente, soprattutto per problemi più grandi. Mette in evidenza il compromesso tra semplicità di implementazione ed efficienza di calcolo.</p>
+</div>
+<div id="conclusion" class="section level1">
+<h1>Conclusione</h1>
+<p>Esplorare la successione di Tribonacci con la forza bruta insegna qualcosa sia di matematica sia di strategie di calcolo. La forza bruta dà soluzioni nette, ma apre anche il discorso sull'efficienza e sull'ottimizzazione. Continuando a esplorare il mondo dei numeri, queste intuizioni diventano il trampolino per approcci più raffinati agli enigmi matematici.</p>
+</div>

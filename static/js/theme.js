@@ -20,7 +20,7 @@
     root.style.colorScheme = choice || '';
     root.dataset.theme = dark ? 'dark' : 'light';
     var button = document.querySelector('.theme');
-    if (button) button.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    if (button) button.setAttribute('aria-label', root.lang.indexOf('it') === 0 ? (dark ? 'Passa alla modalità chiara' : 'Passa alla modalità scura') : (dark ? 'Switch to light mode' : 'Switch to dark mode'));
   }
   apply(saved()); // before the page is drawn, so it never flashes the wrong colours
   device.addEventListener('change', function () { apply(saved()); });

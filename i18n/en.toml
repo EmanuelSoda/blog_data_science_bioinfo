@@ -1,0 +1,34 @@
+[older]
+other = "← Older post"
+[newer]
+other = "Newer post →"
+[more]
+other = "More posts"
+[toc]
+other = "On this page"
+[read]
+other = "{{ .Count }} min read"
+[kicker]
+other = "Data science & bioinformatics"
+[startTitle]
+other = "New here? Start with Hello World"
+[startText]
+other = "Meet the two of us and pick your first post."
+[author]
+other = "Author"
+[filter]
+other = "Filter posts by topic"
+[all]
+other = "All"
+[latest]
+other = "Latest post"
+[meet]
+other = "Meet the two of us"
+[pros]
+other = "Pros"
+[cons]
+other = "Cons"
+[main]
+other = "Main"
+[theme]
+other = "Switch colour mode"

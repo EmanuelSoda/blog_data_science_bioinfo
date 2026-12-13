@@ -1,0 +1,144 @@
+---
+title: "Il mistero della torre delle capre: un approccio probabilistico"
+author: "Package Build"
+date: "2024-01-04"
+slug: "unraveling-the-mystery-of-the-goat-tower-a-probabilistic-approach"
+authors:
+- Emanuel Soda
+description: "Dieci capre, dieci piani: quante probabilità ci sono che ogni capra trovi posto?"
+image: "visualization-1.png"
+categories: []
+tags: []
+---
+
+
+
+<div id="introduction" class="section level1">
+<h1>Introduzione</h1>
+<p>Nel mondo degli enigmi e dei rompicapo, l'«enigma della torre delle capre» spicca per il suo mix di fantasia e sfida matematica. Funziona così:</p>
+<blockquote>
+<p>Una torre ha 10 piani e ognuno può ospitare una capra. Dieci capre, ciascuna con un piano preferito scelto a caso, si avvicinano alla torre. Una capra si sistema nel suo piano preferito se è libero; altrimenti continua a salire in cerca di un piano vuoto. Se non ce ne sono, resta bloccata sul tetto. La domanda è: qual è la probabilità che tutte le 10 capre trovino un piano, senza lasciarne nessuna sul tetto?</p>
+</blockquote>
+<div id="a-simulation-approach" class="section level2">
+<h2><strong>Un approccio per simulazione</strong></h2>
+<p>Per risolverlo ci affidiamo a R, un linguaggio molto usato per il calcolo statistico e la grafica. Simuliamo lo scenario in R con una funzione <strong><code>count_got_on_roof()</code></strong>.</p>
+<div id="function-breakdown" class="section level3">
+<h3><strong>Come funziona</strong></h3>
+<ul>
+<li><p><strong>Inizializzazione</strong>: creiamo le sequenze di piani e capre e assegniamo a caso le preferenze.</p></li>
+<li><p><strong>Simulazione dell'occupazione</strong>: ogni capra, a turno, sceglie il primo piano libero uguale o superiore alla sua preferenza.</p></li>
+<li><p><strong>Conteggio dei piani liberi</strong>: infine contiamo i piani rimasti senza capre.</p></li>
+</ul>
+<pre class="r"><code>#&#39; Count Unoccupied Floors in a Building
+#&#39;
+#&#39; This function simulates a scenario where a specified number of goats each 
+#&#39; choose a floor in a building to occupy, based on their preferences. 
+#&#39; The function returns the number of unoccupied floors after all the goats 
+#&#39; have made their choice.
+#&#39;
+#&#39; @param x An integer value representing the number of floors in the building 
+#&#39;  and also the number of goats. Defaults to 10.
+#&#39; @return An integer indicating the number of unoccupied floors after all goats 
+#&#39;  have chosen a floor.
+#&#39; @examples
+#&#39; count_got_on_roof(10)
+#&#39; count_got_on_roof(15)
+#&#39; @export
+#&#39;
+#&#39; @details The function creates a sequence of floors and goats. Each goat 
+#&#39; randomly selects a preferred floor. The algorithm then assigns each goat to 
+#&#39; the first unoccupied floor that meets or exceeds their preference, ensuring 
+#&#39; that each floor can only be occupied by one goat. The function finally counts 
+#&#39; and returns the number of unoccupied floors.
+count_got_on_roof &lt;- function(x = 10){
+  floars &lt;- seq(1, x, 1)
+  goats &lt;- seq(1, x, 1)
+  preferences &lt;- sample(floars, x, replace = TRUE)
+  occupied &lt;- rep(0, x)
+  for (goat in goats) {
+    # A goat make is preference
+    preference &lt;- preferences[goat] 
+    
+    # create a temporary vector
+    occupied_temp &lt;- occupied
+    
+    # Place holder to say that those cannot be choose
+    occupied_temp[floars &lt; preference] &lt;- 2 
+    
+    # Find the first empty floor
+    first_empty_floar &lt;- which(occupied_temp == 0)[1]
+    
+    # place the goat on the floor
+    occupied[first_empty_floar] &lt;- 1
+  }
+  
+  return(sum(occupied == 0))
+}</code></pre>
+</div>
+<div id="simulating-the-scenario" class="section level3">
+<h3><strong>Simulare lo scenario</strong></h3>
+<p>Una volta scritta la funzione, simulare moltissimi scenari diventa facilissimo. Basta chiamarla <em>n</em> volte, dove <em>n</em> è il numero di simulazioni che vogliamo. In questo modo moltiplichiamo gli scenari senza fatica e otteniamo tanti dati da cui trarre conclusioni.</p>
+<pre class="r"><code>simulations &lt;- 1e+06
+number_goat_floar &lt;- 10
+
+goat_on_roof &lt;- replicate(simulations, count_got_on_roof(x=number_goat_floar))
+probability &lt;- sum(goat_on_roof == 0) / length(goat_on_roof) 
+probability</code></pre>
+<pre><code>## [1] 0.23585</code></pre>
+<p>Il risultato indica che la probabilità che nessuna capra finisca sul tetto è del 24%.</p>
+</div>
+<div id="visual-representation" class="section level3">
+<h3><strong>Rappresentazione visiva</strong></h3>
+<p>La simulazione ha un vantaggio rispetto ai metodi numerici tradizionali. Non solo stima la probabilità che nessuna capra finisca sul tetto, ma permette anche di calcolare facilmente quante capre ci finiscono in media. Bastano questi semplici passaggi:</p>
+<pre class="r"><code>mean(goat_on_roof)</code></pre>
+<pre><code>## [1] 1.329256</code></pre>
+<p>Possiamo visualizzare la distribuzione con <strong><code>ggplot</code></strong>:</p>
+<pre class="r"><code>tibble(goat_on_roof = as.factor(goat_on_roof)) %&gt;% 
+    group_by(goat_on_roof) %&gt;% 
+    count(goat_on_roof, sort = TRUE) %&gt;% 
+    ggplot(aes(goat_on_roof, n))+
+    geom_col(fill = blog_violet) +
+    scale_y_continuous(labels = scales::comma) +
+    labs(x= &quot;# of Goat on the roof&quot;, y= &quot;Number of positive simulation&quot;)</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/visualization-1.png" width="672" /></p>
+<p>Un altro grande vantaggio della simulazione è la flessibilità. Possiamo cambiare facilmente il numero di capre e di piani e osservare che cosa succede. Le simulazioni mostrano una cosa curiosa: anche se il rapporto tra piani e capre resta costante, aumentando i numeri diventa più probabile che qualche capra finisca sul tetto. Fa pensare: anche quando le risorse sembrano sufficienti, il semplice numero di individui coinvolti può creare carenze se manca una collaborazione efficace. Succede anche nella realtà: pure con risorse abbondanti, senza cooperazione molti possono restare senza ciò di cui hanno bisogno. Ecco perché collaborare, soprattutto nei grandi gruppi, è importante per distribuire le risorse in modo equo.</p>
+<pre class="r"><code>multi_sim &lt;- function(number_goat_floar){
+    goat_on_roof &lt;- replicate(1e+05, count_got_on_roof(x=number_goat_floar))
+    res &lt;- tibble(goat_on_roof = as.factor(goat_on_roof),
+                  number_goat_floar = as.factor(number_goat_floar))
+    return(res)
+}
+
+multi_goat &lt;- map(seq(10, 100, 10), multi_sim)
+multi_goat &lt;- reduce(multi_goat, bind_rows) 
+
+multi_goat %&gt;% 
+    group_by(goat_on_roof, number_goat_floar) %&gt;% 
+    count(sort = TRUE) %&gt;% 
+    ggplot(aes(goat_on_roof, n, fill = number_goat_floar))+
+    geom_col(position = position_dodge()) +
+    scale_y_continuous(labels = scales::comma)  +
+    scale_fill_blog() +
+    labs(x = &quot;# of goat on the roof&quot;, y = &quot;Number of positive simulation&quot;,
+         fill = &quot;# of goats \n and floors&quot;)</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-3-1.png" width="672" /></p>
+</div>
+<div id="the-exact-answer" class="section level3">
+<h3><strong>La risposta esatta</strong></h3>
+<p>Questo enigma ha una formula. È il classico <em>problema del parcheggio</em>, con le capre al posto delle auto e i piani al posto dei parcheggi. Con <span class="math inline">\(n\)</span> capre e <span class="math inline">\(n\)</span> piani, la probabilità che nessuna finisca sul tetto è</p>
+<p><span class="math display">\[
+P_n = \frac{(n+1)^{n-1}}{n^n}
+\]</span></p>
+<p>Per le nostre dieci capre vale <span class="math inline">\(11^9 / 10^{10} \approx 23.6\%\)</span>, che è quello che ha trovato la simulazione.</p>
+</div>
+<div id="conclusion" class="section level3">
+<h3><strong>Conclusione</strong></h3>
+<p>L'enigma della torre delle capre mostra a che cosa serve la simulazione. Non ci è servito conoscere la formula per avere la risposta: abbiamo ripetuto lo scenario tante volte e contato. La formula poi conferma il risultato, e la simulazione ci dà anche cose che quella formula non dice, per esempio quante capre finiscono di solito sul tetto.</p>
+</div>
+</div>
+<div id="watch-the-goats-climb" class="section level2">
+<h2>Guarda le capre salire</h2>
+<p>Questa è un'animazione di quello che abbiamo fatto: ogni capra va al suo piano preferito e sale finché non ne trova uno libero, oppure finisce sul tetto.</p>
+<p>{{% goat-tower %}}</p>
+</div>
+</div>

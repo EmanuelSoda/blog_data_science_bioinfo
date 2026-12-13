@@ -1,0 +1,272 @@
+<figure class="gt">
+  <p class="gt-prob">Probabilità che ogni capra trovi un piano: <strong class="gt-pct">?</strong></p>
+  <p class="gt-pick"><label>Capre <select name="goats" autocomplete="off"></select></label> <label>Piani <select name="floors" autocomplete="off"></select></label> <label>Torri <select name="towers" autocomplete="off"></select></label></p>
+  <div class="gt-stage">
+  <div class="gt-side">
+    <div class="gt-gauge">
+      <div class="gt-scale" aria-hidden="true"><span>100</span><span>75</span><span>50</span><span>25</span><span>0</span></div>
+      <div class="gt-meter" role="meter" aria-label="Probabilità che ogni capra trovi un piano" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i><b></b></div>
+    </div>
+  </div>
+  <svg viewBox="44 0 360 390" role="img" aria-label="Una torre che le capre salgono finché non trovano un piano libero"></svg>
+  <div class="gt-done" role="img" aria-label="Nessuna torre ancora completata"></div>
+  </div>
+  <div class="gt-chart"><span>Capre sul<br>tetto</span><div class="gt-yaxis" aria-hidden="true"><span></span><span>0</span></div><div class="gt-bars" role="img"></div></div>
+  <div class="gt-ctl">
+    <button type="button" data-a="play">Avvia</button>
+    <button type="button" data-a="step">Passo</button>
+    <button type="button" data-a="reset">Azzera</button>
+  </div>
+  <div class="gt-ctl gt-speed">
+    <button type="button" data-a="slower" aria-label="Più lento">−</button>
+    <output aria-live="polite">Velocità 1×</output>
+    <button type="button" data-a="faster" aria-label="Più veloce">+</button>
+  </div>
+  <p class="gt-say">Dieci capre aspettano. Premi Avvia o Passo.</p>
+  <p class="gt-key">Le barre contano le torri completate. Ogni torretta è una torre finita, con in cima le capre rimaste sul tetto. Verde: nessuna. Arancione: fino alla media<span class="gt-mean"></span>. Rosso: sopra la media.</p>
+</figure>
+<style>
+.gt { margin: 32px 0; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); font-family: var(--sans); text-align: center; }
+.gt svg { display: block; width: 100%; max-width: 420px; margin: auto; background: #bfe3f2; border-radius: 12px; }
+.gt .wall { fill: #cfc8ba; }
+.gt .joint { stroke: #9a9283; stroke-width: 1.5; fill: none; }
+.gt .room { fill: #f7e6bd; stroke: #6f675a; stroke-width: 2; }
+.gt .room.on { fill: #ffd45c; }
+.gt .ladder { stroke: #8a5a2b; stroke-width: 2.5; fill: none; }
+.gt .edge { fill: #aaa294; stroke: #6f675a; stroke-width: 1.5; }
+.gt .grass { fill: #5f9e4b; }
+.gt .flag { fill: #c0392b; }
+.gt text { fill: #14161f; font-size: 13px; text-anchor: middle; dominant-baseline: central; }
+.gt .goat { transition: transform .2s ease; }
+.gt .goat text:first-child { font-size: 22px; }
+.gt .goat text + text { font-size: 11px; font-weight: 700; }
+.gt-pick { margin: 0 0 12px; font-size: .9375rem; }
+.gt-pick label { margin: 0 8px; white-space: nowrap; }
+.gt-pick select { min-height: 36px; margin-left: 6px; padding: 0 8px; border: 2px solid var(--accent); border-radius: 8px; background: var(--card); color: var(--text); font: 600 .9375rem var(--sans); }
+.gt-prob { margin: 0 0 6px; font-weight: 600; }
+.gt-stage { display: flex; justify-content: center; gap: 12px; }
+.gt-stage svg { flex: 0 1 420px; min-width: 0; height: auto; align-self: flex-start; margin: 0; }
+.gt-side { display: flex; flex-direction: column; flex: 0 0 5.5rem; }
+/* equal spacers: the gauge shares the vertical middle of the 390-unit drawing */
+.gt-side::before { content: ""; flex: 32 0 0; }
+.gt-side::after { content: ""; flex: 32 0 0; }
+.gt-gauge { display: flex; flex: 326 0 0; justify-content: center; gap: 8px; }
+.gt-pct { display: inline-block; min-width: 5.2ch; text-align: left; font-size: 1.5rem; color: var(--accent); vertical-align: baseline; }
+@media (max-width: 599px) { .gt-gauge { gap: 5px; } .gt-stage .gt-meter { width: 18px; } .gt-stage { gap: 8px; flex-wrap: wrap; } .gt-stage .gt-side { flex-basis: 3rem; } .gt-stage svg { flex: 1 1 0; } .gt-stage .gt-done { flex-basis: 100%; grid-template-columns: repeat(10, 1fr); } }
+.gt-scale { display: flex; flex-direction: column; justify-content: space-between; text-align: right; font-size: .75rem; line-height: 1; color: var(--muted); }
+.gt-meter { position: relative; width: 28px; border: 2px solid var(--muted); border-radius: 6px; background: repeating-linear-gradient(0deg, transparent 0 calc(10% - 1px), var(--line) calc(10% - 1px) 10%); }
+.gt-meter i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: var(--accent); opacity: .55; transition: height .3s ease; }
+.gt-meter b { position: absolute; left: -6px; right: -6px; bottom: 0; height: 4px; margin-bottom: -2px; border-radius: 2px; background: var(--text); transition: bottom .3s ease; }
+@media (prefers-reduced-motion: reduce) { .gt-meter i, .gt-meter b { transition: none; } }
+.gt-say { min-height: 1.4em; line-height: 1.4; margin: 10px 0 0; font-size: .9375rem; }
+.gt-bars { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+.gt-bars div { display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; height: 96px; font-size: .75rem; line-height: 18px; color: var(--muted); }
+.gt-bars i { display: block; background: var(--accent); }
+.gt-chart { display: flex; align-items: flex-end; gap: 10px; margin: 32px 0 16px; }
+.gt-chart > span { width: 6.5em; text-align: right; font-size: .8125rem; line-height: 1.3; font-weight: 600; margin-bottom: 54px; transform: translateY(50%); }
+.gt-chart .gt-bars { flex: 1; }
+.gt-say:empty { display: none; }
+.gt-done { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; flex: 0 0 5.5rem; align-content: start; }
+.gt-done div { display: flex; flex-direction: column; align-items: center; font-size: .6875rem; line-height: 12px; color: var(--text); }
+.gt-done i { width: 11px; height: 8px; background: #aaa294; clip-path: polygon(0 0, 27% 0, 27% 30%, 36% 30%, 36% 0, 64% 0, 64% 30%, 73% 30%, 73% 0, 100% 0, 100% 100%, 0 100%); }
+.gt-done .ok i { background: #5f9e4b; }
+.gt-done .mid i { background: #f59e0b; }
+.gt-done .high i { background: #e0392f; }
+.gt-key { margin: 8px 0 0; font-size: .75rem; line-height: 1.4; color: var(--muted); }
+.gt-ctl { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.gt-speed { align-items: center; margin-top: 8px; font-size: .9375rem; }
+.gt-speed output { min-width: 7.5em; }
+.gt .gt-speed button { min-width: 44px; font-size: 1.25rem; }
+.gt button:disabled { opacity: .4; cursor: default; }
+.gt button { min-width: 88px; min-height: 44px; border: 2px solid var(--accent); border-radius: 999px; background: none; color: var(--accent); font: 600 .9375rem var(--sans); cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .gt .goat { transition: none; } }
+/* a filled button for the main action; 44px dropdowns; the figure sits centred under its sentence */
+.gt button[data-a=play] { background: var(--accent); color: var(--card); }
+.gt button:focus-visible, .gt select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.gt-pick select { min-height: 44px; }
+.gt .gt-pct { display: block; min-width: 0; text-align: center; }
+.gt-yaxis { display: flex; flex-direction: column; justify-content: space-between; align-self: flex-end; margin-bottom: 18px; min-width: 2.5em; text-align: right; font-size: .6875rem; line-height: 1; color: var(--muted); }
+.gt-yaxis { height: 72px; }
+@media (max-width: 599px) { .gt text, .gt .goat text + text { font-size: 16px; } .gt .goat text:first-child { font-size: 22px; } .gt .goat text + text { paint-order: stroke; stroke: #fff; stroke-width: 3px; } }
+</style>
+<script>
+(function () {
+  var root = document.querySelector('.gt'), svg = root.querySelector('svg'), goatPick = root.querySelector('[name=goats]'), floorPick = root.querySelector('[name=floors]'), towerPick = root.querySelector('[name=towers]');
+  var say = root.querySelector('.gt-say'), bars = root.querySelector('.gt-bars'), shelf = root.querySelector('.gt-done');
+  var NS = 'http://www.w3.org/2000/svg', timer = null, G = 10, F = 10, H, taken, next, goat, roof, rooms, goats;
+  var tally, live, done; // live = chance for the tower being climbed, null between towers // tally.count[goats on roof]; done = towers animated in this run
+  function el(tag, attrs, parent, text) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    return (parent || svg).appendChild(e);
+  }
+  function rowY(f) { return 380 - (f - .5) * H; }
+  // F floors always fill the same 300 units, so the gauge stays level with the drawing
+  function build() {
+    H = 300 / F; rooms = {}; svg.textContent = '';
+    el('path', { 'class': 'grass', d: 'M44 378Q134 368 224 378T404 374V390H44Z' });
+    // parapet the stranded goats stand on, with a flag
+    el('path', { 'class': 'edge', d: 'M112 80V54H130V66H152V54H174V66H196V54H218V66H240V54H262V66H284V54H306V66H310V54H328V80Z' });
+    el('path', { 'class': 'joint', d: 'M320 54V14' });
+    el('path', { 'class': 'flag', d: 'M320 14L346 21L320 29Z' });
+    var thin = Math.min(1, H / 14);
+    for (var f = 1; f <= F; f++) {
+      var y = rowY(f), top = y - H / 2, low = y + H / 2, shift = f % 2 ? 0 : 14, rung = H * 7 / 30;
+      el('rect', { 'class': 'wall', x: 120, y: top, width: 200, height: H });
+      el('path', { 'class': 'joint', style: 'stroke-width:' + 1.5 * thin, d: 'M120 ' + low + 'H320M' + (180 + shift) + ' ' + top + 'v' + H + 'M' + (270 + shift) + ' ' + top + 'v' + H });
+      el('path', { 'class': 'ladder', style: 'stroke-width:' + 2.5 * thin, d: 'M140 ' + top + 'v' + H + 'M162 ' + top + 'v' + H + 'M140 ' + (y - rung) + 'h22M140 ' + (y + rung) + 'h22' });
+      rooms[f] = el('path', { 'class': 'room', style: 'stroke-width:' + 2 * thin, d: 'M196 ' + low + 'V' + y + 'C196 ' + (low - H * 7 / 6) + ' 250 ' + (low - H * 7 / 6) + ' 250 ' + y + 'V' + low + 'Z' });
+      if (f === 1 || f % (F / 10) === 0) el('text', { x: 105, y: y }, null, f);
+    }
+    goats = el('g', {});
+    bars.textContent = '';
+    for (var b = 0; b < 10; b++) bars.appendChild(document.createElement('div'));
+  }
+  // at most 100 towers are animated: with 1,000 each one stands for 10, the other 9 are counted unseen
+  function shown() { return Math.min(+towerPick.value, 100); }
+  function record(left) { tally.towers++; tally.count[left] = (tally.count[left] || 0) + 1; }
+  function finish(left) {
+    live = null;
+    record(left);
+    for (var k = 1; k < +towerPick.value / shown(); k++) record(quickTower());
+    done++; chart(); shrink(left);
+  }
+  // the mean moves as towers finish, so every small tower is coloured again
+  function paint() {
+    var sum = 0;
+    tally.count.forEach(function (c, k) { sum += c * k; });
+    var mean = tally.towers ? sum / tally.towers : 0;
+    [].forEach.call(shelf.children, function (m) { var k = +m.dataset.left; m.className = !k ? 'ok' : k > mean ? 'high' : 'mid'; });
+    root.querySelector('.gt-mean').textContent = shelf.children.length ? ' (' + mean.toFixed(1) + ' capre)' : '';
+  }
+  // the finished tower flies from the drawing to its small copy on the side
+  function shrink(left) {
+    var mini = document.createElement('div');
+    mini.dataset.left = left;
+    mini.innerHTML = '<b>' + left + '</b><i></i>';
+    shelf.appendChild(mini);
+    paint();
+    shelf.setAttribute('aria-label', done + ' torri completate, ' + shelf.querySelectorAll('.ok').length + ' con ogni capra a un piano');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !mini.animate) return;
+    var a = svg.getBoundingClientRect(), b = mini.getBoundingClientRect();
+    mini.animate([{ transform: 'translate(' + (a.left + a.width / 2 - b.left - b.width / 2) + 'px,' + (a.top + a.height / 2 - b.top - b.height / 2) + 'px) scale(8)', opacity: .4 }, { transform: 'none', opacity: 1 }], 350);
+  }
+  function place(g, x, y) { g.style.transform = 'translate(' + x + 'px,' + y + 'px)'; }
+  function preference() { return 1 + Math.floor(Math.random() * F); }
+  function newTower() { for (var f in rooms) rooms[f].classList.remove('on'); goats.textContent = ''; taken = {}; next = 1; goat = null; roof = 0; }
+  // same rule as count_got_on_roof() above: first free floor at or above the preference
+  function quickTower() {
+    var used = {}, left = 0;
+    for (var g = 0; g < G; g++) { var f = preference(); while (used[f]) f++; if (f > F) left++; else used[f] = true; }
+    return left;
+  }
+  // exact chance that the goats still waiting all find a floor, given the floors already taken:
+  // they do iff, for every floor j, no more of them prefer j or higher than there are free floors from j up
+  function chance(left) {
+    var ways = [1], free = 0, inv = [1], f, s, c, p;
+    for (c = 1; c <= left; c++) inv[c] = inv[c - 1] / c;
+    for (f = F; f >= 1; f--) {
+      if (!taken[f]) free++;
+      var nxt = [];
+      for (s = 0; s <= Math.min(free, left); s++) {
+        var sum = 0;
+        for (c = 0; c <= s; c++) sum += (ways[s - c] || 0) * inv[c];
+        nxt[s] = sum;
+      }
+      ways = nxt;
+    }
+    p = ways[left] || 0;
+    for (c = 1; c <= left; c++) p *= c / F;
+    return p;
+  }
+  function chart() {
+    var r = tally, towers = r.towers + (live === null ? 0 : 1), pct = towers ? 100 * ((r.count[0] || 0) + (live || 0)) / towers : 0;
+    // first column is the smallest count seen (0 unless goats outnumber floors), then W per column
+    var seen = Object.keys(r.count).map(Number), low = seen.length ? Math.min.apply(null, seen) : 0;
+    var W = Math.max(1, Math.ceil(((seen.length ? Math.max.apply(null, seen) : 0) - low) / 9));
+    var bins = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    seen.forEach(function (k) { bins[Math.ceil((k - low) / W)] += r.count[k]; });
+    var max = Math.max.apply(null, bins);
+    [].forEach.call(bars.children, function (col, b) {
+      var label = !b || W === 1 ? low + b : '≤' + (low + b * W);
+      col.innerHTML = '<i style="height:' + (max ? 72 * bins[b] / max : 0) + 'px"></i>' + label;
+    });
+    root.querySelector('.gt-yaxis span').textContent = max ? max.toLocaleString('it-IT') : '';
+    bars.setAttribute('aria-label', r.towers ? r.towers.toLocaleString('it-IT') + ' torri contate per capre rimaste sul tetto; ' + (r.count[0] || 0).toLocaleString('it-IT') + ' senza nessuna.' : 'Torri contate per capre rimaste sul tetto. Ancora nessuna.');
+    root.querySelector('.gt-pct').textContent = towers ? pct.toFixed(1) + '%' : '?';
+    var meter = root.querySelector('.gt-meter');
+    meter.setAttribute('aria-valuenow', pct.toFixed(1));
+    meter.firstChild.style.height = meter.lastChild.style.bottom = pct + '%';
+  }
+  function tick() {
+    if (!goat && next > G) { newTower(); say.textContent = 'Arriva un nuovo gregge.'; return; }
+    if (!goat) {
+      var g = el('g', { 'class': 'goat' }, goats), pref = preference();
+      el('text', { x: 0, y: 0 }, g, '🐐'); el('text', { x: 17, y: 6 }, g, next);
+      goat = { n: next, at: pref, el: g };
+      place(g, 62, rowY(pref));
+      say.textContent = 'La capra ' + next + ' vuole il piano ' + pref + '.';
+      return;
+    }
+    if (goat.at <= F && !taken[goat.at]) {
+      taken[goat.at] = true; rooms[goat.at].classList.add('on');
+      // above ten floors the rooms are too small for a goat: the lit window marks it
+      if (F > 10) goats.removeChild(goat.el); else place(goat.el, 218, rowY(goat.at) + 2);
+      say.textContent = 'Il piano ' + goat.at + ' è libero: la capra ' + goat.n + ' si sistema.';
+    } else if (goat.at <= F) {
+      place(goat.el, 151, rowY(goat.at));
+      say.textContent = 'Il piano ' + goat.at + ' è occupato: la capra ' + goat.n + ' sale.';
+      goat.at++; return;
+    } else {
+      // shortcut: past 30 stranded goats they overlap; shrink them if that ever matters
+      place(goat.el, 126 + (roof % 10) * 20, 43 - (Math.floor(roof / 10) % 3) * 16); roof++;
+      say.textContent = 'Niente più piani: la capra ' + goat.n + ' resta sul tetto.';
+    }
+    goat = null;
+    if (++next <= G) { live = roof ? 0 : chance(G - next + 1); chart(); }
+    else {
+      finish(roof);
+      say.textContent += roof ? ' Torre completata: ' + roof + ' sul tetto.' : ' Torre completata: ogni capra ha trovato un piano!';
+    }
+  }
+  function stop() { clearTimeout(timer); timer = null; root.querySelector('[data-a=play]').textContent = 'Avvia'; say.setAttribute('aria-live', 'polite'); }
+  function fresh() { stop(); tally = { towers: 0, count: [] }; done = 0; live = null; shelf.textContent = ''; root.querySelector('.gt-mean').textContent = ''; newTower(); chart(); say.textContent = G + ' capre aspettano davanti a una torre di ' + F + ' piani. Premi Avvia o Passo.'; }
+  function advance() {
+    tick();
+    if (!goat && next > G && done >= shown()) { stop(); say.textContent += shown() > 1 ? ' Tutte le ' + (+towerPick.value).toLocaleString('it-IT') + ' torri completate.' : ''; }
+  }
+  var speed = 1; // read by loop() before each move, so a change applies while playing
+  function setSpeed(s) {
+    speed = Math.min(64, Math.max(.25, s));
+    root.querySelector('.gt-speed output').textContent = 'Velocità ' + speed + '×';
+    root.querySelector('[data-a=slower]').disabled = speed === .25;
+    root.querySelector('[data-a=faster]').disabled = speed === 64;
+  }
+  // constant pace: only the speed buttons change it
+  function loop() {
+    var delay = 3500 / Math.max(G, F) / speed, moves = 1;
+    if (delay < 20) { moves = Math.round(20 / delay); delay = 20; }
+    while (moves-- && timer) { advance(); if (!goat && next > G) break; }
+    if (timer) timer = setTimeout(loop, delay);
+  }
+  root.addEventListener('click', function (e) {
+    var a = e.target.getAttribute('data-a');
+    if (a === 'play') {
+      if (timer) return stop();
+      if (done >= shown()) fresh();
+      say.setAttribute('aria-live', 'off'); e.target.textContent = 'Pausa';
+      timer = setTimeout(loop, 0);
+    } else if (a === 'step') { stop(); if (done >= shown()) fresh(); advance(); }
+    else if (a === 'slower') setSpeed(speed / 2);
+    else if (a === 'faster') setSpeed(speed * 2);
+    else if (a === 'reset') { towerPick.value = 10; setSpeed(1); setSize(10, 10); }
+  });
+  for (var n = 10; n <= 100; n += 10) { goatPick.add(new Option(n, n)); floorPick.add(new Option(n, n)); }
+  [1, 10, 100, 1000].forEach(function (n) { towerPick.add(new Option(n.toLocaleString('it-IT'), n)); });
+  towerPick.value = 10;
+  function setSize(g, f) { G = goatPick.value = g; F = floorPick.value = f; build(); fresh(); }
+  root.querySelector('.gt-pick').addEventListener('change', function () { setSize(+goatPick.value, +floorPick.value); });
+  setSize(10, 10);
+})();
+</script>

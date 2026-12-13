@@ -1,0 +1,180 @@
+<figure class="mr">
+  <p class="mr-title">Quale metodo trova la verità?</p>
+  <p class="mr-sub">In questo parco giochi l'HDL <strong>non ha effetto</strong> sul rischio, quindi la risposta giusta è 0.</p>
+  <div class="mr-pick">
+    <label><span>Confondimento</span><output></output><input type="range" name="conf" min="0" max="1" step="0.1" autocomplete="off"></label>
+    <label><span>Varianti pleiotropiche</span><output></output><input type="range" name="pleio" min="0" max="20" step="2" autocomplete="off"></label>
+  </div>
+  <p class="mr-verdict" aria-live="polite"></p>
+  <p class="mr-axis" aria-hidden="true">Effetto della variante sul rischio</p>
+  <svg role="img" aria-label="Grafico a dispersione dell'effetto di ogni variante sull'HDL contro l'effetto sul rischio, con una retta per metodo. La tabella sotto riporta la stima di ogni metodo."></svg>
+  <p class="mr-axis mr-axis-x" aria-hidden="true">Effetto della variante sull'HDL</p>
+  <p class="mr-legend"><span><i class="dot"></i>Variante valida</span><span><i class="dot bad"></i>Variante pleiotropica</span></p>
+  <table class="mr-res">
+    <thead><tr><th>Metodo</th><th>Questa coorte</th><th>Errore tipico</th></tr></thead>
+    <tbody>
+      <tr><th><svg class="key" viewBox="0 0 28 8" aria-hidden="true"><line class="obs" x1="2" y1="4" x2="26" y2="4"/></svg>Osservazionale</th><td></td><td></td></tr>
+      <tr><th><svg class="key" viewBox="0 0 28 8" aria-hidden="true"><line class="ivw" x1="2" y1="4" x2="26" y2="4"/></svg>IVW</th><td></td><td></td></tr>
+      <tr><th><svg class="key" viewBox="0 0 28 8" aria-hidden="true"><line class="egg" x1="2" y1="4" x2="26" y2="4"/></svg>MR-Egger</th><td></td><td></td></tr>
+      <tr><th><svg class="key" viewBox="0 0 28 8" aria-hidden="true"><line class="med" x1="2" y1="4" x2="26" y2="4"/></svg>Mediana pesata</th><td></td><td></td></tr>
+    </tbody>
+  </table>
+  <div class="mr-ctl"><button type="button" class="main" data-a="draw">Nuova coorte</button><button type="button" data-a="reset">Azzera</button></div>
+  <details class="mr-help">
+    <summary>Come leggerlo</summary>
+    <p>Ogni segno è una variante genetica. Più è a destra, più alza l'HDL. Più è in basso, meno rischio hanno i suoi portatori.</p>
+    <p>Ogni retta è la risposta di un metodo, e la sua pendenza è la stima. Una retta piatta dice che l'HDL non ha effetto, che qui è la verità. Una retta in discesa dice «l'HDL protegge».</p>
+    <p>L'errore tipico è la distanza media da 0 su 300 coorti simulate con le stesse impostazioni. Più è piccolo, meglio è.</p>
+  </details>
+</figure>
+<style>
+.mr { --obs: #a8327f; --ivw: #b45309; --egg: #0f766e; --med: var(--text); --bad: #d02f27;
+      margin: 32px 0; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); font-family: var(--sans); text-align: left; }
+@media (prefers-color-scheme: dark) { .mr { --obs: #f08cc5; --ivw: #fbbf24; --egg: #2dd4bf; --bad: #ff6b61; } }
+.mr p { margin: 0; text-align: left; }
+.mr p.mr-title { font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
+.mr p.mr-sub { margin-top: 4px; font-size: .9375rem; color: var(--muted); }
+.mr-sub strong { color: var(--text); }
+.mr-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 24px; margin: 16px 0; padding: 12px 16px; border-radius: 12px; background: var(--bg); }
+.mr-pick label { display: grid; grid-template-columns: 1fr auto; align-items: center; margin: 0; font-size: .9375rem; font-weight: 600; }
+.mr-pick output { font-variant-numeric: tabular-nums; color: var(--muted); }
+.mr-pick input { grid-column: 1 / -1; width: 100%; height: 44px; margin: 0; accent-color: var(--accent); }
+.mr p.mr-verdict { min-height: 4.5em; margin-bottom: 12px; font-size: 1.0625rem; line-height: 1.5; }
+.mr p.mr-axis { font-size: .8125rem; color: var(--muted); }
+.mr p.mr-axis-x { text-align: center; }
+.mr > svg { display: block; width: 100%; margin: 4px 0; overflow: visible; }
+.mr p.mr-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; margin: 8px 0 16px; font-size: .8125rem; }
+.mr-legend i { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--accent); }
+.mr-legend i.bad { border-radius: 1px; background: var(--bad); transform: rotate(45deg); }
+.mr table.mr-res { display: table; width: 100%; margin: 0; border-collapse: collapse; font-size: .9375rem; }
+.mr-res th, .mr-res td { padding: 10px 8px; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: right; font-weight: 400; font-variant-numeric: tabular-nums; }
+.mr-res th:first-child { text-align: left; }
+.mr-res thead th { font-size: .8125rem; color: var(--muted); }
+.mr-res tr.best { background: var(--tint); }
+.mr-res tr.best th { font-weight: 700; }
+.mr-res tr.best th::after { content: "Migliore"; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--accent); color: var(--card); font-size: .75rem; font-weight: 700; }
+.mr svg.key { display: inline-block; width: 28px; height: 8px; margin: 0 8px 0 0; vertical-align: middle; }
+.mr svg line { stroke-width: 3; stroke-linecap: round; }
+.mr svg line.obs { stroke: var(--obs); stroke-dasharray: .1 7; stroke-width: 4; }
+.mr svg line.ivw { stroke: var(--ivw); stroke-dasharray: 10 7; }
+.mr svg line.egg { stroke: var(--egg); }
+.mr svg line.med { stroke: var(--med); stroke-dasharray: 10 6 .1 6; }
+.mr svg line.truth { stroke: var(--muted); stroke-width: 1.5; }
+.mr svg .box { fill: none; stroke: var(--muted); stroke-width: 1; }
+.mr svg .mark { fill: var(--accent); }
+.mr svg .mark.bad { fill: var(--bad); }
+.mr svg text { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.mr-ctl { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.mr button { min-width: 120px; min-height: 44px; margin: 0; padding: 0 20px; border: 0; border-radius: 999px; background: var(--tint); color: var(--text); font: 600 .9375rem var(--sans); cursor: pointer; }
+.mr button.main { background: var(--accent); color: var(--card); }
+.mr button:focus-visible, .mr input:focus-visible, .mr summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.mr-help { margin-top: 12px; font-size: .875rem; line-height: 1.5; }
+.mr-help summary { display: flex; align-items: center; gap: 6px; min-height: 44px; color: var(--accent); font-weight: 600; cursor: pointer; }
+.mr-help summary::after { content: "›"; }
+.mr-help[open] summary::after { transform: rotate(90deg); }
+.mr .mr-help p { margin-bottom: 8px; }
+</style>
+<script>
+(function () {
+  var root = document.querySelector('.mr');
+  var q = function (s) { return root.querySelector(s); };
+  var svg = q(':scope > svg'), last, conf = q('[name=conf]'), pleio = q('[name=pleio]');
+  var J = 30, N = 100000, variants, NAMES = ['L\'osservazionale', 'L\'IVW', 'MR-Egger', 'La mediana pesata'];
+  function normal(rand) { return Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand()); }
+  function cohort(rand) {
+    var v = [];
+    for (var j = 0; j < J; j++) v.push({ g: 0.04 + 0.06 * rand(), maf: 0.1 + 0.4 * rand(), a: 0.02 + 0.03 * rand(), ex: normal(rand), ey: normal(rand) });
+    return v;
+  }
+  // the four estimates, with the same model as the code above (summary statistics are drawn directly)
+  function estimate(vs, c, k) {
+    var varG = 0, leak = 0, sw = 0, sx = 0, sy = 0, sxx = 0, sxy = 0, r = [];
+    vs.forEach(function (v, j) {
+      var h = 2 * v.maf * (1 - v.maf), se = Math.sqrt((c * c + 1) / (N * h));
+      v.bad = j < k;
+      v.x = v.g + se * v.ex;
+      v.y = (v.bad ? -v.a : 0) + se * v.ey;
+      varG += h * v.g * v.g;
+      if (v.bad) leak += h * v.g * v.a;
+      var w = 1 / (se * se);
+      sw += w; sx += w * v.x; sy += w * v.y; sxx += w * v.x * v.x; sxy += w * v.x * v.y;
+      r.push({ ratio: v.y / v.x, w: w * v.x * v.x });
+    });
+    var egg = (sw * sxy - sx * sy) / (sw * sxx - sx * sx);
+    r.sort(function (a, b) { return a.ratio - b.ratio; });
+    var total = 0, seen = 0, med, prev;
+    r.forEach(function (o) { total += o.w; });
+    for (var i = 0; i < r.length && med === undefined; i++) {
+      var at = (seen + r[i].w / 2) / total;
+      if (at >= 0.5) med = prev === undefined ? r[i].ratio : prev.ratio + (r[i].ratio - prev.ratio) * (0.5 - prev.at) / (at - prev.at);
+      prev = { at: at, ratio: r[i].ratio }; seen += r[i].w;
+    }
+    return { b: [-(c * c + leak) / (varG + c * c + 1), sxy / sxx, egg, med], icpt: (sy - egg * sx) / sw };
+  }
+  // average distance from the truth (0) over many cohorts; seeded, so the same settings give the same answer
+  function typicalMiss(c, k) {
+    var s = 1, rand = function () { s = (s * 16807) % 2147483647; return s / 2147483647; }, sum = [0, 0, 0, 0];
+    for (var n = 0; n < 300; n++) estimate(cohort(rand), c, k).b.forEach(function (b, i) { sum[i] += Math.abs(b) / 300; });
+    return sum;
+  }
+  function verdict(best, miss, c, k) {
+    var name = NAMES[best], by = ' Il suo errore tipico è ' + miss[best].toFixed(2) + '.';
+    if (c === 0) return 'Senza confondimento non c\'è niente da correggere: i semplici dati osservazionali vanno bene. ' + name + ' è il più vicino.' + by;
+    if (miss[best] > 0.1) return 'Qui non ci si può fidare di nessun metodo. ' + name + ' è il più vicino, ma sbaglia ancora di ' + miss[best].toFixed(2) + ' quando la verità è 0.';
+    if (best === 0) return 'Qui il confondimento è debole, quindi i semplici dati osservazionali vanno più vicino.' + by + ' Nella realtà non sapresti che il confondimento è debole.';
+    if (k === 0) return name + ' qui è il migliore: tutte le varianti sono valide, quindi può usarle tutte.' + by;
+    return name + ' qui è il migliore: regge meglio le ' + k + ' varianti pleiotropiche.' + by;
+  }
+  // one cohort: the random parts stay fixed while the sliders move
+  function draw() { variants = cohort(Math.random); update(); }
+  function update() {
+    var c = +conf.value, k = +pleio.value;
+    conf.previousElementSibling.textContent = c.toFixed(1);
+    pleio.previousElementSibling.textContent = k;
+    var now = estimate(variants, c, k), miss = typicalMiss(c, k), best = miss.indexOf(Math.min.apply(null, miss));
+    root.querySelectorAll('.mr-res tbody tr').forEach(function (row, i) {
+      var b = now.b[i];
+      row.cells[1].textContent = (b >= 0 ? '+' : '−') + Math.abs(b).toFixed(2);
+      row.cells[2].textContent = miss[i].toFixed(2);
+      row.className = i === best && miss[best] <= 0.1 ? 'best' : '';
+    });
+    q('.mr-verdict').textContent = verdict(best, miss, c, k);
+    plot(now.b, now.icpt);
+  }
+  function plot(b, icpt) {
+    last = [b, icpt];
+    // drawn at the width it is shown, so text and marks keep their size on a phone
+    var W = Math.round(svg.getBoundingClientRect().width) || 600, H = Math.round(Math.min(380, Math.max(260, W * 0.62)));
+    var XMAX = 0.12, L = 46, R = W - 12, TOP = 4, BOT = H - 24, YHI = 0.025, YLO = -0.085;
+    var px = function (x) { return L + x / XMAX * (R - L); }, py = function (y) { return TOP + (YHI - y) / (YHI - YLO) * (BOT - TOP); };
+    var line = function (cls, a, m) { return '<line class="' + cls + '" x1="' + px(0) + '" y1="' + py(a) + '" x2="' + px(XMAX) + '" y2="' + py(a + m * XMAX) + '"/>'; };
+    var text = function (x, y, anchor, s) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '">' + s + '</text>'; };
+    var mark = function (v) {
+      var x = px(v.x), y = py(v.y);
+      return v.bad ? '<path class="mark bad" d="M' + x + ' ' + (y - 5) + 'l5 5l-5 5l-5-5z"/>' : '<circle class="mark" cx="' + x + '" cy="' + y + '" r="3.5"/>';
+    };
+    var ticks = '';
+    [0.02, 0, -0.02, -0.04, -0.06, -0.08].forEach(function (y) {
+      ticks += text(L - 8, py(y) + 4, 'end', (y > 0 ? '+' : y < 0 ? '−' : '') + (y ? Math.abs(y).toFixed(2) : '0'));
+    });
+    [0, 0.02, 0.04, 0.06, 0.08, 0.1, 0.12].forEach(function (x, i) {
+      if (W > 420 || i % 2 === 0) ticks += text(px(x), BOT + 18, 'middle', x ? x.toFixed(2) : '0');
+    });
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('height', H);
+    svg.innerHTML = '<clipPath id="mr-clip"><rect x="' + L + '" y="' + TOP + '" width="' + (R - L) + '" height="' + (BOT - TOP) + '"/></clipPath>'
+      + '<rect class="box" x="' + L + '" y="' + TOP + '" width="' + (R - L) + '" height="' + (BOT - TOP) + '" rx="6"/>' + ticks
+      + '<g clip-path="url(#mr-clip)">' + line('truth', 0, 0) + variants.map(mark).join('')
+      + line('obs', 0, b[0]) + line('ivw', 0, b[1]) + line('egg', icpt, b[2]) + line('med', 0, b[3]) + '</g>'
+      + text(L + 8, py(0) - 8, 'start', 'truth: 0');
+  }
+  function reset() { conf.value = 0.7; pleio.value = 0; draw(); }
+  root.addEventListener('input', update);
+  root.addEventListener('click', function (e) {
+    var a = e.target.getAttribute('data-a');
+    if (a === 'draw') draw(); else if (a === 'reset') reset();
+  });
+  reset();
+  if (window.ResizeObserver) new ResizeObserver(function () { plot(last[0], last[1]); }).observe(root);
+})();
+</script>

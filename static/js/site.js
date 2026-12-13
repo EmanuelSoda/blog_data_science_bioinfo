@@ -1,3 +1,6 @@
+// interface words in the page's language
+function say(en, it) { return document.documentElement.lang.indexOf('it') === 0 ? it : en; }
+
 // Small extras for the blog: glass refraction, post tools and topic filters.
 (function () {
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -14,7 +17,7 @@
     var bar = add('div', 'progress', document.body);
     var up = add('button', 'to-top', document.body, '↑');
     up.type = 'button';
-    up.setAttribute('aria-label', 'Back to top');
+    up.setAttribute('aria-label', say('Back to top', 'Torna su'));
     up.onclick = function () { scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' }); };
     var scrolled = function () {
       var room = document.documentElement.scrollHeight - innerHeight;
@@ -29,13 +32,13 @@
       box.className = 'code';
       pre.parentNode.insertBefore(box, pre);
       box.appendChild(pre);
-      var copy = add('button', 'copy', box, 'Copy');
+      var copy = add('button', 'copy', box, say('Copy', 'Copia'));
       copy.type = 'button';
       copy.onclick = function () {
         navigator.clipboard.writeText(pre.innerText).then(
-          function () { copy.textContent = 'Copied'; },
-          function () { copy.textContent = 'Press Cmd+C'; });
-        setTimeout(function () { copy.textContent = 'Copy'; }, 1600);
+          function () { copy.textContent = say('Copied', 'Copiato'); },
+          function () { copy.textContent = say('Press Cmd+C', 'Premi Cmd+C'); });
+        setTimeout(function () { copy.textContent = say('Copy', 'Copia'); }, 1600);
       };
     });
   }

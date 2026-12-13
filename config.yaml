@@ -1,5 +1,46 @@
 baseurl: /
 languageCode: en-us
+defaultContentLanguage: en
+languages:
+  en:
+    weight: 1
+  it:
+    weight: 2
+    languageCode: it-IT
+    menu:
+      main:
+        - name: Emanuel
+          url: /it/authors/emanuel-soda/
+          weight: 1
+        - name: Maria Rosaria
+          url: /it/authors/maria-rosaria-nucera/
+          weight: 2
+        - name: Info
+          weight: 3
+          url: /it/about/
+        - name: GitHub
+          weight: 4
+          url: https://github.com/EmanuelSoda/
+    params:
+      description: Appunti di data science e bioinformatica.
+      headline: "Data science e bioinformatica, spiegate dalle basi"
+      introAuthors:
+        - name: "Emanuel Soda"
+          text: "Ciao, sono Emanuel! 👋 Appassionato di scienza 🔬, viaggiatore ✈️ e buona forchetta 🍝."
+          pros: "tutto ciò che sopravvive alla peer review diventa un articolo in R o Python 🐍."
+          cons: "ordinerò il piatto che non so pronunciare, la chiamerò raccolta dati 📊 e farò il bis 😋."
+          postsLabel: "Articoli"
+          postsLink: "authors/emanuel-soda/"
+          githubLabel: "GitHub"
+          githubLink: "https://github.com/EmanuelSoda/"
+        - name: "Maria Rosaria Nucera"
+          text: "Ciao, sono Maria Rosaria! 👋 Bioinformatica 🧬 attualmente in esilio a Melbourne 🦘 e sopravvissuta a un dottorato 🎓."
+          pros: "appassionata di trascrittomica 🧫 e ora di farmacogenomica 💊."
+          cons: "probabilmente perderò tempo dietro alla mia prossima cotta 💘 e presto trascurerò questo blog (scusate 🙈)."
+          postsLabel: "Articoli"
+          postsLink: "authors/maria-rosaria-nucera/"
+          githubLabel: "GitHub"
+          githubLink: "https://github.com/MariaRosariaNucera/"
 title: Emanuel Soda & Maria Rosaria Nucera
 theme: hugo-lithium
 ignoreFiles:

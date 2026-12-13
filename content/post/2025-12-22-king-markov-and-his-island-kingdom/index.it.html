@@ -1,0 +1,177 @@
+---
+title: "Il buon re Markov e il suo regno di isole"
+author: "Emanuel Soda"
+date: "2025-12-22"
+slug: "king-markov-and-his-island-kingdom"
+authors:
+- Emanuel Soda
+description: "L'algoritmo di Metropolis, spiegato e simulato con un re in giro per dieci isole."
+image: "vis-3.png"
+categories: []
+tags: []
+---
+
+
+
+<div id="introduction" class="section level1">
+<h1>Introduzione</h1>
+<p>Molti problemi di statistica e data science hanno lo stesso collo di bottiglia: <em>conosciamo la forma di una distribuzione che ci interessa, ma non possiamo campionarla direttamente</em>. La distribuzione può essere nota solo a meno di una costante, vivere in uno spazio ad alta dimensione o nascere implicitamente da un modello complesso. È proprio la situazione in cui si usano i metodi Markov Chain Monte Carlo (<strong>MCMC</strong>).</p>
+<p>L'idea centrale dell'MCMC è ingannevolmente semplice. Invece di estrarre campioni indipendenti, costruiamo un processo casuale che si muove localmente in uno spazio di stati possibili. Se le regole di questi spostamenti sono scelte con cura, la frazione di tempo passata in ogni stato, sul lungo periodo, coincide con la distribuzione che vogliamo. La correttezza globale emerge dalla casualità locale.</p>
+<p>Per rendere concreta questa intuizione conviene dimenticare un momento le equazioni e pensare a una storia. Quella che segue è una parabola su un regno di isole, un pianificatore riluttante e una regola di viaggio stranamente efficace. Alla fine la logica dell'MCMC, e in particolare dell'<strong><em>algoritmo di Metropolis</em></strong>, dovrebbe sembrare naturale più che misteriosa.</p>
+</div>
+<div id="the-island-kingdom" class="section level1">
+<h1>Il regno delle isole</h1>
+<blockquote>
+<p>Il buon re Markov governava un regno insolito: un arcipelago di dieci isole disposte in un anello perfetto. Ogni isola era collegata solo alle due vicine. Attraversare il mare aperto in mezzo all'anello era vietato. Il re, come molti suoi sudditi, credeva che lì vivessero mostri marini.</p>
+<p>Le isole non erano uguali. L'isola 1 era la più piccola. L'isola 2 aveva circa il doppio della popolazione. L'isola 3 il triplo dell'isola 1, e così via fino all'isola 10, popolosa dieci volte la più piccola. La numerazione delle isole indicava direttamente le loro popolazioni relative.</p>
+<p>Il re aveva un obbligo verso il suo popolo. Doveva visitare regolarmente ogni isola, e tutti erano d'accordo su una regola equa: <strong><em>il re deve visitare le isole in proporzione alla loro popolazione</em></strong>. L'isola 10 deve vederlo dieci volte più spesso dell'isola 1.</p>
+<p>C'era però un problema. Re Markov odiava i programmi. Si rifiutava di pianificare i viaggi in anticipo o di tenere un registro delle visite passate. Voleva una regola da seguire settimana dopo settimana, usando solo informazioni locali, che garantisse comunque l'equità sul lungo periodo.</p>
+</blockquote>
+<pre><code>## (-89.98199256454937, 89.98199256454937)</code></pre>
+<pre><code>## (-89.98199256454937, 89.98199256454937)</code></pre>
+<pre><code>## (np.float64(-89.98199256454937), np.float64(89.98199256454937), np.float64(-89.98199256454937), np.float64(89.98199256454937))</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/Island-1.png" width="960" /></p>
+</div>
+<div id="the-constraint" class="section level1">
+<h1>Il vincolo</h1>
+<p>Due vincoli definivano il problema. Primo, il re poteva spostarsi solo sulle <strong>isole vicine</strong>. Qualsiasi soluzione con salti da una parte all'altra dell'arcipelago era inaccettabile.</p>
+<p>Secondo, la regola doveva essere <strong>senza memoria</strong>. Il re non avrebbe tenuto il conto di quante volte aveva visitato ogni isola. La decisione di ogni settimana doveva dipendere solo da dove si trovava e da che cosa aveva accanto.</p>
+<p>In termini moderni, al <strong><em>re serviva un processo di Markov</em></strong> il cui comportamento sul lungo periodo corrispondesse a una distribuzione obiettivo.</p>
+</div>
+<div id="mr-metropolis-proposal" class="section level1">
+<h1>La proposta del signor Metropolis</h1>
+<p>Ogni settimana il re fa così:</p>
+<ol style="list-style-type: decimal">
+<li><p>Lancia una moneta non truccata. Testa: valuta di andare in senso orario. Croce: in senso antiorario. La destinazione indicata è l'isola proposta.</p></li>
+<li><p>Confronta le popolazioni con dei gettoni. Conta tante conchiglie quanta è la popolazione dell'isola proposta e tanti sassi quanta è la popolazione dell'isola in cui si trova.</p></li>
+<li><p>Decide se partire.</p>
+<ul>
+<li><p>Se ci sono più conchiglie che sassi, parte sempre.</p></li>
+<li><p>Se ci sono meno conchiglie che sassi, scarta un numero di sassi pari al numero di conchiglie, mescola conchiglie e sassi in un sacchetto e ne estrae uno a caso.</p></li>
+<li><p>Se esce una conchiglia, parte. Altrimenti resta dov'è un'altra settimana.</p></li>
+</ul></li>
+</ol>
+<p>Nessuna pianificazione globale. Nessuna contabilità. Solo una regola locale applicata tante volte.</p>
+</div>
+<div id="simulating-the-kings-travels" class="section level1">
+<h1>Simuliamo i viaggi del re</h1>
+<p>Simuliamo gli spostamenti del re per <span class="math inline">\(10\)</span> settimane, partendo dall'isola <span class="math inline">\(1\)</span></p>
+<pre class="python"><code>num_weels = 10
+positions = np.zeros(num_weels, dtype=int)
+current_position = 0
+def simulate(num_weels, current_position, positions):
+    for i in range(0, num_weels):
+        positions[i] = current_position
+        proposal = current_position + np.random.choice([-1, 1])
+        if proposal &lt; 0:
+            proposal = 9
+        
+        elif proposal &gt; 9:
+            proposal = 0
+        prob_move = (proposal + 1) / (current_position + 1)
+        
+        if np.random.rand() &lt; prob_move:
+            current_position = proposal
+    return positions
+
+positions = simulate(num_weels, current_position, positions)
+unique, counts = np.unique(positions, return_counts=True)
+frame = pd.DataFrame({&quot;island&quot;: unique + 1, &quot;weeks&quot;: counts})
+frame</code></pre>
+<pre><code>##    island  weeks
+## 0       1      2
+## 1       2      2
+## 2       3      1
+## 3       9      2
+## 4      10      3</code></pre>
+</div>
+<div id="what-happens-in-the-long-run" class="section level1">
+<h1>Che cosa succede sul lungo periodo</h1>
+<p>Se facciamo girare la simulazione per <span class="math inline">\(1.000.000\)</span> di settimane e coloriamo le isole in base al numero di settimane di visita, emerge una struttura chiara: le isole più grandi attirano il re più spesso.</p>
+<p>Ogni voce di counts registra quante settimane il re ha passato su ciascuna isola.</p>
+<pre class="python"><code>num_weels = 1_000_000
+current_position = 0
+positions = np.zeros(num_weels, dtype=int)
+positions = simulate(num_weels, current_position, positions)
+unique, counts = np.unique(positions, return_counts=True)
+frame = pd.DataFrame({&quot;island&quot;: unique + 1, &quot;weeks&quot;: counts})
+frame</code></pre>
+<pre><code>##    island   weeks
+## 0       1   18106
+## 1       2   35823
+## 2       3   53812
+## 3       4   72027
+## 4       5   90178
+## 5       6  109112
+## 6       7  127684
+## 7       8  145911
+## 8       9  164143
+## 9      10  183204</code></pre>
+<pre class="python"><code># --- colors from counts ---
+cmap = plt.cm.viridis
+norm = mpl.colors.Normalize(vmin=float(np.min(counts)), vmax=float(np.max(counts)))
+# --- plot ---
+fig, ax = plt.subplots(figsize=(10, 10))
+for i, ((x, y), r, c) in enumerate(zip(centers, radii, counts), start=1):
+    ax.add_patch(Circle((x, y), r, facecolor=cmap(norm(c)), edgecolor=&quot;black&quot;, linewidth=2, alpha=0.85))
+
+    # label just outside on the right
+    lx = x + r + label_offset
+    ly = y
+    ax.text(lx, ly, str(i), ha=&quot;left&quot;, va=&quot;center&quot;, fontsize=12)
+
+# colorbar
+sm = mpl.cm.ScalarMappable(norm=norm, cmap=cmap)
+sm.set_array([])
+cbar = fig.colorbar(sm, ax=ax, fraction=0.046, pad=0.04)
+cbar.set_label(&quot;Weeks spent on island&quot;)
+
+max_extent = ring_radius + radii.max() + pad
+ax.set_xlim(-max_extent, max_extent)</code></pre>
+<pre><code>## (-89.98199256454937, 89.98199256454937)</code></pre>
+<pre class="python"><code>ax.set_ylim(-max_extent, max_extent)</code></pre>
+<pre><code>## (-89.98199256454937, 89.98199256454937)</code></pre>
+<pre class="python"><code>ax.set_aspect(&quot;equal&quot;)
+ax.axis(&quot;off&quot;)</code></pre>
+<pre><code>## (np.float64(-89.98199256454937), np.float64(89.98199256454937), np.float64(-89.98199256454937), np.float64(89.98199256454937))</code></pre>
+<pre class="python"><code>plt.show()</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/vis-3.png" width="960" /></p>
+<pre class="python"><code>max_week = 1000
+df = pd.DataFrame({&quot;island&quot;: positions[0:max_week] + 1, &quot;weeks&quot;: range(max_week)})
+plt.figure()
+plt.step(df[&quot;weeks&quot;], df[&quot;island&quot;], where=&quot;post&quot;)
+plt.xlabel(&quot;Weeks&quot;)
+plt.ylabel(&quot;Island&quot;)
+
+# one tick per island
+islands = sorted(df[&quot;island&quot;].unique())
+plt.yticks(islands)</code></pre>
+<pre><code>## ([&lt;matplotlib.axis.YTick object at 0x150ad66b0&gt;, &lt;matplotlib.axis.YTick object at 0x150ad5840&gt;, &lt;matplotlib.axis.YTick object at 0x150af3130&gt;, &lt;matplotlib.axis.YTick object at 0x150d11a80&gt;, &lt;matplotlib.axis.YTick object at 0x150d10dc0&gt;, &lt;matplotlib.axis.YTick object at 0x150af2bc0&gt;, &lt;matplotlib.axis.YTick object at 0x150d10e20&gt;, &lt;matplotlib.axis.YTick object at 0x150d12d10&gt;, &lt;matplotlib.axis.YTick object at 0x150d13970&gt;, &lt;matplotlib.axis.YTick object at 0x150d34610&gt;], [Text(0, 1, &#39;1&#39;), Text(0, 2, &#39;2&#39;), Text(0, 3, &#39;3&#39;), Text(0, 4, &#39;4&#39;), Text(0, 5, &#39;5&#39;), Text(0, 6, &#39;6&#39;), Text(0, 7, &#39;7&#39;), Text(0, 8, &#39;8&#39;), Text(0, 9, &#39;9&#39;), Text(0, 10, &#39;10&#39;)])</code></pre>
+<pre class="python"><code>plt.title(&quot;Island visited over time&quot;)
+plt.show()</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-1-5.png" width="672" />
+Pur prendendo solo decisioni locali e casuali, il <strong><em>re passa su ogni isola un tempo proporzionale alla sua popolazione</em></strong>. Con simulazioni più lunghe la proporzione diventa esatta.</p>
+</div>
+<div id="why-this-works" class="section level1">
+<h1>Perché funziona</h1>
+<p>La regola proposta dal signor Metropolis impone una condizione di equilibrio. Per ogni coppia di isole vicine, la frequenza con cui il re passa dall'isola A alla B è pareggiata da quella con cui passa dalla B alla A, una volta tenuto conto delle popolazioni.</p>
+<p>In linguaggio moderno, i viaggi del re formano una catena di Markov la cui distribuzione stazionaria è proporzionale alla popolazione delle isole. La regola di accettazione garantisce questa proprietà senza che il re debba mai conoscere esplicitamente tutta la distribuzione.</p>
+<p>È l'essenza dell'algoritmo di Metropolis: costruisce un comportamento globale corretto usando solo confronti locali e il caso.</p>
+</div>
+<div id="the-bigger-picture" class="section level1">
+<h1>Il quadro più ampio</h1>
+<p>Il regno delle isole è un esempio giocattolo, ma la logica si estende. Sostituisci le isole con i valori di un parametro, le popolazioni con probabilità non normalizzate e la passeggiata del re con una traiettoria in uno spazio ad alta dimensione. La stessa idea permette di campionare distribuzioni a posteriori nell'inferenza bayesiana, paesaggi di energia in fisica e modelli complessi nel machine learning.</p>
+<p>L'MCMC non elimina la difficoltà. Sostituisce un campionamento intrattabile con una casualità controllata. Il prezzo è la correlazione tra i campioni. Il premio è l'accesso a distribuzioni che altrimenti non potremmo toccare.</p>
+</div>
+<div id="closing-thought" class="section level1">
+<h1>Un pensiero finale</h1>
+<p>A prima vista il viaggio di re Markov sembra caotico. Certe settimane parte, altre resta. A volte torna di continuo sulla stessa isola, mentre altre vengono ignorate a lungo. Se lo osservassi per poco, il suo comportamento ti sembrerebbe arbitrario, perfino ingiusto.</p>
+<p>Ma il caso inganna. Ciò che appare disordinato su scala locale può essere profondamente strutturato se lo si guarda nel tempo. La regola del re non contiene memoria, previsioni né grandi piani, eppure produce equilibrio. L'equità non emerge in un singolo passo, ma dall'accumulo di tanti passi imperfetti.</p>
+<p>Questa è la lezione silenziosa dell'MCMC, e forse della vita in generale. Spesso vogliamo certezze, programmi e garanzie. In realtà il progresso è spesso stocastico. Fai piccoli passi in base a ciò che hai davanti, decidi con informazioni incomplete e accetti che alcune mosse vengano rifiutate. Visto da vicino, il percorso sembra rumoroso.</p>
+<p>Fidarsi del processo non significa credere che i risultati siano casuali. Significa capire che l'ordine può nascere dall'incertezza, che la costanza conta più del controllo e che una struttura di lungo periodo può emergere dall'imprevedibilità di breve periodo. La vita può sembrare una passeggiata aleatoria, ma se le regole che segui sono buone, stai campionando da qualcosa di sensato fin dall'inizio.</p>
+</div>
+<div id="watch-the-king-travel" class="section level1">
+<h1>Guarda il re in viaggio</h1>
+<p>Questa è un'animazione di quello che abbiamo fatto: ogni settimana il re lancia una moneta, confronta le due isole e parte oppure resta.</p>
+{{< king-walk >}}
+</div>

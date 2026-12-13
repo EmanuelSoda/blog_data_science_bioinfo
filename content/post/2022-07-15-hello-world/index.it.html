@@ -1,0 +1,94 @@
+---
+title: "Hello World"
+author: Emanuel Michele Soda
+date: '2022-07-15'
+slug: hello-world
+authors:
+- Emanuel Soda
+description: "Un breve saluto: chi sono, a che cosa serve questo blog e da dove iniziare."
+categories: []
+tags: []
+---
+
+
+
+<p>Ciao! 👋 Sono Emanuel, dottorando in Data Analytics and Decision Sciences al Politecnico di Milano. Mi appassionano la <strong>data science</strong> e la <strong>bioinformatica</strong>, ma anche viaggiare ✈️ e mangiare bene 🍝.</p>
+<div class="float">
+<img src="/images/hello/wave.svg" alt="Hello, World!" />
+<div class="figcaption">Hello, World!</div>
+</div>
+<div id="why-this-blog" class="section level1">
+<h1>Perché questo blog?</h1>
+<p>Certe idee a prima vista sembrano difficili. Molto spesso non lo sono: sono solo state presentate male, con un muro di simboli e nessun disegno. Qui parleremo di data science e bioinformatica e proveremo a spiegare quelle idee <strong>in modo semplice</strong>.</p>
+<p>La ricetta è sempre la stessa:</p>
+<ol style="list-style-type: decimal">
+<li><strong>Parti da un'immagine</strong> che riesci a tenere in testa: un re che visita le isole, un mucchio di terra da spostare, dieci capre e una torre.</li>
+<li><strong>Costruisci una piccola versione in codice</strong>, in R o Python, che puoi eseguire anche tu.</li>
+<li><strong>Controlla che cosa fa davvero</strong>, compresi i punti in cui si rompe.</li>
+</ol>
+</div>
+<div id="the-first-analysis" class="section level1">
+<h1>La prima analisi</h1>
+<p>Il primo programma di ogni programmatore stampa <em>Hello World</em>. Il primo istinto di ogni data scientist è contare qualcosa. Facciamo entrambe le cose.</p>
+<pre class="r"><code>library(tidyverse)
+source(&quot;../../../R/blog_theme.R&quot;)   # the blog&#39;s colours and fonts
+
+greeting &lt;- &quot;Hello World&quot;
+print(greeting)</code></pre>
+<pre><code>## [1] &quot;Hello World&quot;</code></pre>
+<pre class="r"><code># split into single characters, drop the space, count each letter
+counts &lt;- tibble(letter = str_split(greeting, &quot;&quot;)[[1]]) %&gt;% 
+  filter(letter != &quot; &quot;) %&gt;% 
+  count(letter)
+
+ggplot(counts, aes(fct_reorder(letter, n, .desc = TRUE), n, fill = n == max(n))) +
+  geom_col(show.legend = FALSE) +
+  scale_fill_manual(values = c(&quot;#8a8fa3&quot;, &quot;#4a3fd6&quot;)) +
+  labs(x = NULL, y = &quot;times&quot;) +
+  theme_blog(base_size = 16)</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-2-1.png" width="768" /></p>
+<p>Vince la <strong>l</strong>, con 3 apparizioni su 10 lettere. Dimensione del campione: un saluto. Per favore, non citatelo.</p>
+<div class="callout">
+<p><strong>🔍 L'unica parte seria</strong></p>
+<p>Questa è già la forma di quasi tutte le analisi che troverai qui: si prende qualcosa di grezzo, lo si taglia a pezzi, si conta, si disegna e poi ci si chiede quanto ci si possa davvero fidare del disegno.</p>
+</div>
+</div>
+<div id="where-to-go-next" class="section level1">
+<h1>Dove andare adesso</h1>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Se ti va…</th>
+<th>Prova</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>👑 una storia</td>
+<td><a href="/it/2025/12/22/king-markov-and-his-island-kingdom/">Il buon re Markov e il suo regno di isole</a></td>
+</tr>
+<tr class="even">
+<td>🐐 un enigma</td>
+<td><a href="/it/2024/01/04/unraveling-the-mystery-of-the-goat-tower-a-probabilistic-approach/">La torre delle capre</a></td>
+</tr>
+<tr class="odd">
+<td>⛰️ spostare terra</td>
+<td><a href="/it/2026/06/16/optimal-transport-from-monge-to-single-cells/">Il trasporto ottimale, da Monge alle singole cellule</a></td>
+</tr>
+<tr class="even">
+<td>🧬 geni e cuori</td>
+<td><a href="/it/2026/12/12/mendelian-randomisation-good-cholesterol/">La randomizzazione mendeliana e il colesterolo buono</a></td>
+</tr>
+<tr class="odd">
+<td>🛼 ruote</td>
+<td><a href="/it/2022/08/03/vehicle-speed-on-different-grounds/">La velocità dei mezzi su terreni diversi</a></td>
+</tr>
+</tbody>
+</table>
+<p>Condivido questo blog con <strong>Maria Rosaria Nucera</strong>, quindi aspettati due voci.</p>
+<p>Accomodati. Il primo è servito. 🍝</p>
+</div>

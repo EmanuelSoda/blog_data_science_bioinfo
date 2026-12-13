@@ -17,13 +17,13 @@
       <h1 class="article-title">{{ .Title }}</h1>
       {{ with .Description }}<p class="lede">{{ . }}</p>{{ end }}
       {{ if eq .Section "post" }}
-      <p class="byline">{{ range .Params.authors }}<a href="{{ print "authors/" (urlize .) "/" | relURL }}">{{ . }}</a> · {{ end }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time> · {{ .ReadingTime }} min read</p>
+      <p class="byline">{{ range .Params.authors }}<a href="{{ print "authors/" (urlize .) "/" | relLangURL }}">{{ . }}</a> · {{ end }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ time.Format ":date_medium" .Date }}</time> · {{ i18n "read" .ReadingTime }}</p>
       {{ end }}
     </header>
 
     {{ if $hasToc }}
     <details class="toc toc-inline">
-      <summary>On this page</summary>
+      <summary>{{ i18n "toc" }}</summary>
       <ul>{{ range $toc }}<li class="l{{ .level }}"><a href="#{{ .id }}">{{ .text | safeHTML }}</a></li>{{ end }}</ul>
     </details>
     {{ end }}
@@ -33,16 +33,16 @@
       {{ .Content }}
     </div>
     {{ if eq .Section "post" }}
-    <nav class="pager" aria-label="More posts">
-      {{ with .PrevInSection }}<a href="{{ .RelPermalink }}"><small>← Older post</small>{{ .Title }}</a>{{ end }}
-      {{ with .NextInSection }}<a href="{{ .RelPermalink }}"><small>Newer post →</small>{{ .Title }}</a>{{ end }}
+    <nav class="pager" aria-label="{{ i18n "more" }}">
+      {{ with .PrevInSection }}<a href="{{ .RelPermalink }}"><small>{{ i18n "older" }}</small>{{ .Title }}</a>{{ end }}
+      {{ with .NextInSection }}<a href="{{ .RelPermalink }}"><small>{{ i18n "newer" }}</small>{{ .Title }}</a>{{ end }}
     </nav>
     {{ end }}
   </article>
 
   {{ if $hasToc }}
-  <nav class="toc toc-side" aria-label="On this page">
-    <p>On this page</p>
+  <nav class="toc toc-side" aria-label="{{ i18n "toc" }}">
+    <p>{{ i18n "toc" }}</p>
     <ul>{{ range $toc }}<li class="l{{ .level }}"><a href="#{{ .id }}">{{ .text | safeHTML }}</a></li>{{ end }}</ul>
   </nav>
   {{ end }}

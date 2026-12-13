@@ -1,0 +1,220 @@
+---
+title: "Spostare montagne: il trasporto ottimale da Monge alle singole cellule"
+author: "Emanuel Soda"
+date: "2026-06-16"
+slug: "optimal-transport-from-monge-to-single-cells"
+authors:
+- Emanuel Soda
+description: "Sinkhorn da zero in Python, poi usato per inferire il destino delle cellule da due istantanee simulate."
+image: "coupling_vis-5.png"
+categories: []
+tags:
+- trasporto ottimale
+- singola cellula
+- sinkhorn
+editor_options:
+  chunk_output_type: console
+---
+
+
+
+<div id="introduction" class="section level1">
+<h1>Introduzione</h1>
+<p>Un numero sorprendente di domande in data science si riduce alla stessa operazione di base: <em>confrontare due distribuzioni</em>. Quanto è diverso questo lotto da quello? Di quanto si è spostata una popolazione tra due misurazioni? Quali punti di una nuvola corrispondono a quali punti di un'altra?</p>
+<p>Gli strumenti ovvi sono spesso quelli sbagliati. Se ti do due istogrammi e ti chiedo quanto sono lontani, potresti ricorrere alla differenza tra le medie o a un confronto colonna per colonna. Ma queste misure sono cieche alla geometria. Due distribuzioni possono avere la stessa media e non sovrapporsi in nemmeno una colonna, eppure una può essere a un piccolo spostamento dall'altra mentre un'altra ancora è davvero lontana. Serve una nozione di distanza che sappia quanto <em>lavoro</em> ci vuole per trasformare una distribuzione nell'altra.</p>
+<p>Quella nozione è il <strong>trasporto ottimale</strong> (optimal transport, OT). È una di quelle idee che sembrano matematica applicata di nicchia finché non ti accorgi che sta in silenzio sotto problemi di economia, elaborazione di immagini, machine learning e, nell'esempio verso cui stiamo andando, lo studio di come le singole cellule cambiano nel tempo.</p>
+<p>Come per la <a href="/it/2025/12/22/king-markov-and-his-island-kingdom/">storia di re Markov</a>, conviene dimenticare un momento le equazioni e partire da un'immagine.</p>
+</div>
+<div id="a-parable-of-earth-and-effort" class="section level1">
+<h1>Una parabola di terra e fatica</h1>
+<blockquote>
+<p>Nel 1781 il matematico francese Gaspard Monge pensava alla terra. Più precisamente, pensava alle fortificazioni militari: come spostare un mucchio di terra scavata e usarlo per riempire una trincea, facendo il minor lavoro possibile.</p>
+<p>Immagina la terra come tanti piccoli mucchi sparsi al suolo e la trincea come tante buche da riempire. Ogni palata ha un costo: la <em>quantità</em> di terra per la <em>distanza</em> a cui devi portarla. Portare un carico pesante lontano costa molto; spingere un po' di terra in una buca vicina costa poco.</p>
+<p>La domanda di Monge era ingannevolmente semplice. Tra tutti i modi possibili di assegnare la terra alle buche, e sono inimmaginabilmente tanti, quale è il <em>più economico</em>?</p>
+</blockquote>
+<p>Questo è il <strong>problema del trasporto</strong>. I mucchi sono una distribuzione di partenza, le buche una distribuzione di arrivo, e un <em>piano di trasporto</em> è un qualsiasi schema che porta tutta la terra in tutte le buche. Il costo di un piano è il lavoro totale che richiede, e il piano ottimale è quello che lo rende minimo.</p>
+<p>In questa immagine due ingredienti fanno tutto il lavoro, e valgono ben oltre la terra:</p>
+<ol style="list-style-type: decimal">
+<li>Un <strong>costo</strong> per spostare un'unità di massa da un posto a un altro. Per Monge era la distanza; in generale può essere quello che scegliamo.</li>
+<li>Il vincolo che <strong>tutta la massa di partenza va spostata e tutte le buche vanno riempite</strong>: niente si crea, niente si distrugge.</li>
+</ol>
+<p>Tutto il resto è contabilità.</p>
+</div>
+<div id="from-monge-to-kantorovich" class="section level1">
+<h1>Da Monge a Kantorovich</h1>
+<p>Monge pretendeva che ogni granello di terra andasse in una sola destinazione: una <em>mappa</em> rigida, tutto o niente, dalle partenze agli arrivi. Questo vincolo rende il problema matematicamente scomodo: a volte una mappa così non esiste nemmeno (prova a dividere un mucchio in due buche) e l'ottimo può non essere ben definito.</p>
+<p>Negli anni Quaranta Leonid Kantorovich allentò la regola e così trasformò un problema fragile in uno bellissimo. La sua intuizione: <em>deve essere permesso dividere la massa.</em> Un singolo mucchio può mandare metà della terra in una buca e metà in un'altra. Invece di una mappa, il piano di trasporto diventa un <strong>accoppiamento</strong> (coupling): una tabella <span class="math inline">\(P\)</span> in cui la voce <span class="math inline">\(P_{ij}\)</span> registra quanta massa va dalla partenza <span class="math inline">\(i\)</span> all'arrivo <span class="math inline">\(j\)</span>.</p>
+<p>Se la distribuzione di partenza mette massa <span class="math inline">\(a_i\)</span> in ciascuna di <span class="math inline">\(n\)</span> posizioni e quella di arrivo massa <span class="math inline">\(b_j\)</span> in ciascuna di <span class="math inline">\(m\)</span> posizioni, un piano valido è qualsiasi matrice non negativa <span class="math inline">\(P\)</span> le cui righe sommano alla partenza e le cui colonne sommano all'arrivo:</p>
+<p><span class="math display">\[
+P_{ij} \geq 0, \qquad \sum_j P_{ij} = a_i, \qquad \sum_i P_{ij} = b_j.
+\]</span></p>
+<p>Il primo vincolo dice che tutto ciò che lascia la partenza <span class="math inline">\(i\)</span> somma alla massa che c'era. Il secondo che tutto ciò che arriva in <span class="math inline">\(j\)</span> riempie esattamente quella buca. Data una matrice dei costi <span class="math inline">\(C\)</span>, dove <span class="math inline">\(C_{ij}\)</span> è il prezzo per spostare un'unità da <span class="math inline">\(i\)</span> a <span class="math inline">\(j\)</span>, il costo totale di un piano è</p>
+<p><span class="math display">\[
+\langle P, C \rangle = \sum_{i,j} P_{ij}\, C_{ij}.
+\]</span></p>
+<p>Il trasporto ottimale è allora la ricerca del piano valido più economico:</p>
+<p><span class="math display">\[
+W(a, b) = \min_{P} \ \langle P, C \rangle \quad \text{subject to the constraints above.}
+\]</span></p>
+<p>Quando il costo è la distanza al quadrato, la radice quadrata di questo minimo è la <strong>distanza di Wasserstein</strong>: la misura della «quantità di lavoro» che ci mancava all'inizio. È una vera distanza tra distribuzioni e, cosa cruciale, rispetta la geometria: distribuzioni vicine nello spazio sono vicine in distanza di Wasserstein, anche se non si sovrappongono affatto.</p>
+<p>Questo è un <em>programma lineare</em>: un obiettivo lineare con vincoli lineari. Si può risolvere esattamente, ma con le dimensioni dei dati moderni, migliaia o milioni di punti, i risolutori esatti sono lenti e la soluzione è un piano duro e sparso, fastidioso da derivare. Risolviamo entrambi i problemi con una sola idea.</p>
+</div>
+<div id="making-it-computable-entropic-regularization-and-sinkhorn" class="section level1">
+<h1>Renderlo calcolabile: regolarizzazione entropica e Sinkhorn</h1>
+<p>Il trucco, reso popolare da Marco Cuturi nel 2013, è aggiungere una piccola penalità che premia i piani <em>morbidi</em> invece che netti. Sottraiamo dall'obiettivo l'entropia del piano:</p>
+<p><span class="math display">\[
+W_\varepsilon(a, b) = \min_{P} \ \langle P, C \rangle - \varepsilon \, H(P),
+\qquad H(P) = -\sum_{i,j} P_{ij}\big(\log P_{ij} - 1\big).
+\]</span></p>
+<p>L'intensità della regolarizzazione <span class="math inline">\(\varepsilon\)</span> regola un compromesso. Un <span class="math inline">\(\varepsilon\)</span> grande dà un piano sfocato che distribuisce la massa generosamente; per <span class="math inline">\(\varepsilon \to 0\)</span> ritroviamo il trasporto ottimale esatto e netto. In cambio di un po' di sfocatura otteniamo una cosa notevole: la soluzione ha una forma chiusa,</p>
+<p><span class="math display">\[
+P = \operatorname{diag}(u)\, K \, \operatorname{diag}(v), \qquad K_{ij} = e^{-C_{ij}/\varepsilon},
+\]</span></p>
+<p>e i vettori di scala incogniti <span class="math inline">\(u\)</span> e <span class="math inline">\(v\)</span> si trovano con un ciclo sorprendentemente semplice. Si alterna: riscalare le righe perché corrispondano alla partenza, poi le colonne perché corrispondano all'arrivo. Questo è tutto l'<strong>algoritmo di Sinkhorn</strong>:</p>
+<pre class="python"><code>def sinkhorn(a, b, C, reg=0.05, n_iter=2000):
+    &quot;&quot;&quot;Entropic optimal transport between distributions a and b.
+
+    a, b : 1D arrays of masses (each sums to 1)
+    C    : cost matrix, C[i, j] = cost of moving mass from i to j
+    reg  : entropic regularization strength (epsilon)
+    &quot;&quot;&quot;
+    K = np.exp(-C / reg)          # Gibbs kernel
+    u = np.ones_like(a)
+    v = np.ones_like(b)
+    for _ in range(n_iter):
+        u = a / (K @ v)           # rescale rows to match the source
+        v = b / (K.T @ u)         # rescale columns to match the target
+    return u[:, None] * K * v[None, :]</code></pre>
+<p>Il risolutore è tutto qui. Nessuna libreria di programmazione lineare, nessuna matrice dei vincoli: solo un kernel e pochi prodotti matrice-vettore, ripetuti finché le marginali si assestano. È anche completamente derivabile, ed è per questo che è diventato un cavallo da tiro delle moderne pipeline di machine learning.</p>
+<p>Guardiamolo lavorare sull'immagine originale di Monge. Mettiamo un mucchio di «terra» a sinistra di una retta e una trincea di «buche» a destra, con la distanza al quadrato come costo.</p>
+<pre class="python"><code>x = np.arange(10)
+a = np.exp(-0.5 * ((x - 2) / 1.0) ** 2); a /= a.sum()   # source piles
+b = np.exp(-0.5 * ((x - 7) / 1.5) ** 2); b /= b.sum()   # target holes
+
+C = (x[:, None] - x[None, :]) ** 2      # squared-distance cost
+C = C / C.max()                         # normalise so reg is interpretable
+
+P = sinkhorn(a, b, C, reg=0.01)
+
+print(&quot;max row-marginal error:&quot;, np.abs(P.sum(1) - a).max())</code></pre>
+<pre><code>## max row-marginal error: 2.7755575615628914e-17</code></pre>
+<pre class="python"><code>print(&quot;transport cost &lt;P, C&gt; :&quot;, round(float((P * C).sum()), 4))</code></pre>
+<pre><code>## transport cost &lt;P, C&gt; : 0.2953</code></pre>
+<p>Il piano rispetta quasi esattamente entrambe le marginali. Visualizzare partenza e arrivo, matrice dei costi e piano risultante rende concreta la logica:</p>
+<pre class="python"><code>fig, axes = plt.subplots(1, 3, figsize=(15, 4))
+
+axes[0].bar(x - 0.15, a, width=0.3, label=&quot;source (piles)&quot;)
+axes[0].bar(x + 0.15, b, width=0.3, label=&quot;target (holes)&quot;)
+axes[0].set_title(&quot;Two distributions on a line&quot;)
+axes[0].set_xlabel(&quot;position&quot;); axes[0].legend()
+
+im = axes[1].imshow(C, origin=&quot;lower&quot;, cmap=&quot;magma&quot;)
+axes[1].set_title(&quot;Cost matrix  $C_{ij}$&quot;)
+axes[1].set_xlabel(&quot;target j&quot;); axes[1].set_ylabel(&quot;source i&quot;)
+fig.colorbar(im, ax=axes[1], fraction=0.046)</code></pre>
+<pre><code>## &lt;matplotlib.colorbar.Colorbar object at 0x7f9809046f10&gt;</code></pre>
+<pre class="python"><code>im2 = axes[2].imshow(P, origin=&quot;lower&quot;, cmap=&quot;viridis&quot;)
+axes[2].set_title(&quot;Optimal transport plan  $P_{ij}$&quot;)
+axes[2].set_xlabel(&quot;target j&quot;); axes[2].set_ylabel(&quot;source i&quot;)
+fig.colorbar(im2, ax=axes[2], fraction=0.046)</code></pre>
+<pre><code>## &lt;matplotlib.colorbar.Colorbar object at 0x7f9808e16390&gt;</code></pre>
+<pre class="python"><code>fig.tight_layout()
+plt.show()</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/toy_vis-1.png" alt="" width="1440" /></p>
+<p>La banda diagonale brillante nel piano di trasporto racconta la storia: la massa a sinistra viene portata verso destra nelle buche libere più vicine, mai più lontano del necessario. È il trasporto ottimale in una riga: <em>sposta il meno possibile, il più vicino possibile.</em></p>
+</div>
+<div id="why-single-cells-need-optimal-transport" class="section level1">
+<h1>Perché le singole cellule hanno bisogno del trasporto ottimale</h1>
+<p>Ora arriva il bello. Il sequenziamento dell'RNA a singola cellula misura il profilo di espressione genica di ogni cellula: ogni cellula diventa un punto in uno spazio ad altissima dimensione, un asse per gene (abbiamo conosciuto le insidie di quello spazio nella <a href="/it/2023/05/28/the-curse-of-dimensionality/">maledizione della dimensionalità</a>). Supponiamo di voler studiare un processo di sviluppo: cellule staminali che maturano in tipi specializzati, per esempio, o una popolazione che risponde a un farmaco nel corso di alcuni giorni.</p>
+<p>Ecco la crudele fregatura di questa tecnologia. <strong>Misurare una cellula la distrugge.</strong> Per leggerne il trascrittoma dobbiamo aprirla. Quindi, quando campioniamo la popolazione al giorno 0 e di nuovo al giorno 4, non stiamo seguendo le <em>stesse</em> cellule nel tempo: stiamo guardando due istantanee completamente diverse, senza etichette che dicano quale cellula del giorno 4 discende da quale del giorno 0. La corrispondenza che più vorremmo è proprio ciò che l'esperimento non può darci.</p>
+<p>Questo è esattamente un problema di trasporto. Abbiamo una distribuzione di cellule al tempo <span class="math inline">\(t_0\)</span> e un'altra al tempo <span class="math inline">\(t_1\)</span>, e vogliamo l'accoppiamento più plausibile tra le due. Se le cellule tendono a cambiare espressione gradualmente, un'ipotesi biologica ragionevole, allora l'accoppiamento <em>più economico</em> rispetto a un costo basato sulla distanza è una buona stima delle vere relazioni antenato-discendente. È l'idea centrale di <strong>Waddington-OT</strong> (Schiebinger et al., <em>Cell</em>, 2019), che ricostruisce le traiettorie di sviluppo concatenando piani di trasporto ottimale tra istanti consecutivi.</p>
+</div>
+<div id="a-toy-bifurcation" class="section level1">
+<h1>Una biforcazione giocattolo</h1>
+<p>Simuliamone una versione pulita. Al tempo <span class="math inline">\(t_0\)</span> abbiamo una popolazione di cellule progenitrici, raggruppate ma un po' sparse lungo un asse di espressione. Al tempo <span class="math inline">\(t_1\)</span> la popolazione si è <strong>biforcata</strong> in due linee distinte, un destino superiore e uno inferiore. Siccome controlliamo la simulazione, conosciamo la verità; l'algoritmo no.</p>
+<pre class="python"><code>n0 = n1 = 200
+half = n1 // 2
+
+# t0: progenitors near x = 0, with spread along the y (fate) axis
+X0 = np.column_stack([rng.normal(0, 0.3, n0),
+                      rng.normal(0, 1.2, n0)])
+
+# t1: two mature lineages at x ~ 4, separated along y
+upper = np.column_stack([rng.normal(4, 0.3, half),
+                         rng.normal(2.5, 0.4, half)])
+lower = np.column_stack([rng.normal(4, 0.3, n1 - half),
+                         rng.normal(-2.5, 0.4, n1 - half)])
+X1 = np.vstack([upper, lower])
+
+fate_upper = np.r_[np.ones(half), np.zeros(n1 - half)]   # ground-truth label</code></pre>
+<pre class="python"><code>fig, ax = plt.subplots(figsize=(7, 6))
+ax.scatter(X0[:, 0], X0[:, 1], s=20, alpha=0.6, label=&quot;$t_0$ progenitors&quot;)
+ax.scatter(X1[:, 0], X1[:, 1], s=20, alpha=0.6, label=&quot;$t_1$ lineages&quot;)
+ax.set_xlabel(&quot;expression axis 1&quot;); ax.set_ylabel(&quot;expression axis 2&quot;)
+ax.set_title(&quot;Two snapshots of a bifurcating population&quot;)
+ax.legend()
+plt.show()</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/sim_vis-3.png" alt="" width="672" /></p>
+<p>Non osserviamo mai una freccia da un progenitore a un discendente. Abbiamo solo le due nuvole. Ora chiediamo al trasporto ottimale il modo più economico di spostare la nuvola <span class="math inline">\(t_0\)</span> sulla nuvola <span class="math inline">\(t_1\)</span>, usando come costo la distanza al quadrato nello spazio di espressione.</p>
+<pre class="python"><code>C = np.sum((X0[:, None, :] - X1[None, :, :]) ** 2, axis=2)  # pairwise sq. dist.
+C = C / C.max()
+
+a = np.full(n0, 1 / n0)
+b = np.full(n1, 1 / n1)
+
+P = sinkhorn(a, b, C, reg=0.02)
+print(&quot;Wasserstein-type cost &lt;P, C&gt;:&quot;, round(float((P * C).sum()), 4))</code></pre>
+<pre><code>## Wasserstein-type cost &lt;P, C&gt;: 0.2367</code></pre>
+<p>Il piano <span class="math inline">\(P\)</span> accoppia antenati e discendenti. Possiamo disegnarlo direttamente: una linea tenue da ogni progenitore a ogni discendente a cui manda massa, con opacità proporzionale alla quantità.</p>
+<pre class="python"><code>fig, ax = plt.subplots(figsize=(7, 6))
+thr = P.max() * 0.05
+for i in range(n0):
+    for j in range(n1):
+        if P[i, j] &gt; thr:
+            ax.plot([X0[i, 0], X1[j, 0]], [X0[i, 1], X1[j, 1]],
+                    color=&quot;gray&quot;, lw=0.4, alpha=min(1.0, P[i, j] / P.max()))
+ax.scatter(X0[:, 0], X0[:, 1], s=15, label=&quot;$t_0$&quot;)
+ax.scatter(X1[:, 0], X1[:, 1], s=15, label=&quot;$t_1$&quot;)
+ax.set_xlabel(&quot;expression axis 1&quot;); ax.set_ylabel(&quot;expression axis 2&quot;)
+ax.set_title(&quot;The optimal coupling between time points&quot;)
+ax.legend()
+plt.show()</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/coupling_vis-5.png" alt="" width="672" /></p>
+<p>Nota che il piano non collega i progenitori a <em>entrambe</em> le linee indiscriminatamente. Le cellule nella parte alta della nuvola <span class="math inline">\(t_0\)</span> mandano quasi tutta la massa verso l'alto; quelle in basso verso il basso. La geometria della popolazione iniziale contiene già una propensione verso un destino o l'altro, e il trasporto ottimale la legge gratis.</p>
+</div>
+<div id="predicting-fate-before-it-happens" class="section level1">
+<h1>Prevedere il destino prima che accada</h1>
+<p>Possiamo rendere quantitativa quest'ultima osservazione. Per ogni progenitore <span class="math inline">\(i\)</span>, la riga <span class="math inline">\(P_{i,\cdot}\)</span>, una volta normalizzata, è una distribuzione di probabilità sui suoi possibili discendenti. Pesando con le etichette di destino (note) delle cellule <span class="math inline">\(t_1\)</span>, ogni progenitore riceve una probabilità prevista di diventare una cellula della <em>linea superiore</em>:</p>
+<pre class="python"><code>cond = P / P.sum(axis=1, keepdims=True)   # P(descendant j | ancestor i)
+pred_upper = cond @ fate_upper            # expected fate per progenitor
+
+corr = np.corrcoef(X0[:, 1], pred_upper)[0, 1]
+print(&quot;correlation between early position and predicted fate:&quot;, round(corr, 3))</code></pre>
+<pre><code>## correlation between early position and predicted fate: 0.855</code></pre>
+<pre class="python"><code>fig, ax = plt.subplots(figsize=(7, 6))
+sc = ax.scatter(X0[:, 0], X0[:, 1], c=pred_upper, cmap=&quot;coolwarm&quot;,
+                s=30, vmin=0, vmax=1)
+fig.colorbar(sc, ax=ax, label=&quot;predicted P(upper lineage)&quot;)</code></pre>
+<pre><code>## &lt;matplotlib.colorbar.Colorbar object at 0x7f97fc6f2f10&gt;</code></pre>
+<pre class="python"><code>ax.set_xlabel(&quot;expression axis 1&quot;); ax.set_ylabel(&quot;expression axis 2&quot;)
+ax.set_title(&quot;Each progenitor coloured by its inferred fate&quot;)
+plt.show()</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/fate_vis-7.png" alt="" width="672" /></p>
+<p>Il gradiente di colore corre pulito lungo l'asse del destino: i progenitori in alto sono previsti maturare nella linea superiore, quelli in basso nell'inferiore, e le cellule in mezzo sono davvero indecise. Abbiamo ricavato una propensione di sviluppo da due istantanee senza etichette, usando solo la geometria e il principio del minimo sforzo. Nessuna cellula è mai stata seguita: lo ha fatto per noi l'accoppiamento.</p>
+</div>
+<div id="the-bigger-picture" class="section level1">
+<h1>Il quadro più ampio</h1>
+<p>La biforcazione qui sopra è un disegnino, e le applicazioni reali aggiungono complicazioni importanti: le popolazioni crescono e muoiono, quindi le masse di partenza e arrivo non coincidono (serve il trasporto ottimale <em>sbilanciato</em>), e il costo di solito si calcola in uno spazio ridotto e non sui geni grezzi. Ma lo scheletro è esattamente quello che abbiamo costruito: definire un costo, imporre la conservazione della massa e trovare l'accoppiamento più economico.</p>
+<p>Lo stesso scheletro compare ben oltre la biologia dello sviluppo:</p>
+<ul>
+<li><strong>Integrazione di batch.</strong> Due dataset a singola cellula di esperimenti diversi si possono allineare trasportando uno sull'altro, correggendo le differenze tecniche e conservando la biologia.</li>
+<li><strong>Domain adaptation.</strong> Nel machine learning l'OT mappa la distribuzione di addestramento di un modello su una nuova distribuzione di test.</li>
+<li><strong>Confrontare qualsiasi cosa sia una distribuzione.</strong> Word embedding, palette di colori delle immagini e previsioni probabilistiche sono stati confrontati con la distanza di Wasserstein, proprio perché rispetta la geometria che le metriche più semplici ignorano.</li>
+</ul>
+</div>
+<div id="closing-thought" class="section level1">
+<h1>Un pensiero finale</h1>
+<p>Il trasporto ottimale è nato con Monge che fissava un mucchio di terra e faceva la domanda più pratica che ci sia: qual è il minimo lavoro con cui posso cavarmela? Due secoli e mezzo dopo, la stessa domanda ci permette di guardare le cellule scegliere il proprio destino senza seguirne nemmeno una.</p>
+<p>Trovo questa discendenza davvero commovente. La tecnica non finge mai di conoscere la corrispondenza nascosta che non può vedere. Assume solo che cambiare costi, che la natura sia parsimoniosa e che la storia più plausibile sia quella che richiede meno riarrangiamenti. Da quest'unica ipotesi, quasi filosofica, emerge una struttura: non perché l'abbiamo imposta, ma perché la geometria era lì da sempre, in attesa che qualcuno chiedesse quanto costerebbe muoverla.</p>
+<p>A volte gli strumenti più profondi sono quelli che semplicemente si rifiutano di lavorare più del necessario.</p>
+</div>

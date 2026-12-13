@@ -1,0 +1,34 @@
+[older]
+other = "← Articolo precedente"
+[newer]
+other = "Articolo successivo →"
+[more]
+other = "Altri articoli"
+[toc]
+other = "In questa pagina"
+[read]
+other = "{{ .Count }} min di lettura"
+[kicker]
+other = "Data science e bioinformatica"
+[startTitle]
+other = "Nuovo qui? Inizia da Hello World"
+[startText]
+other = "Conosci noi due e scegli il tuo primo articolo."
+[author]
+other = "Autore"
+[filter]
+other = "Filtra gli articoli per argomento"
+[all]
+other = "Tutti"
+[latest]
+other = "Ultimo articolo"
+[meet]
+other = "Conosci noi due"
+[pros]
+other = "Pro"
+[cons]
+other = "Contro"
+[main]
+other = "Principale"
+[theme]
+other = "Cambia modalità colore"
