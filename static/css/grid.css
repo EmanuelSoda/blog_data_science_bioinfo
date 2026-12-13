@@ -197,8 +197,8 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .nav, .start, .filters, .to-top, .toc-inline, .toc-side {
   border: 1px solid #ffffff40;
   background: transparent;
-  /* blur is only for Safari and Firefox, which cannot bend; site.js replaces it elsewhere */
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  /* Safari and Firefox cannot bend, so they get only a hint of blur; site.js replaces it elsewhere */
+  -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px);
   box-shadow: inset 0 1px 1px #ffffffcc, inset 1px 0 1px #ffffff66, inset -1px -1px 1px #ffffff80, inset 0 0 8px #ffffff33, 0 6px 20px #0000001f;
   /* a soft halo keeps words readable on clear glass */
   text-shadow: 0 0 3px var(--bg), 0 0 8px var(--bg), 0 0 12px var(--bg);
