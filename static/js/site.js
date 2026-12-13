@@ -1,0 +1,132 @@
+// Small extras for the blog: glass refraction, post tools and topic filters.
+(function () {
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function add(tag, cls, parent, text) {
+    var el = document.createElement(tag);
+    el.className = cls;
+    if (text) el.textContent = text;
+    parent.appendChild(el);
+    return el;
+  }
+
+  // posts: reading progress, back to top, copy buttons
+  if (document.querySelector('.article .post-header .byline')) {
+    var bar = add('div', 'progress', document.body);
+    var up = add('button', 'to-top', document.body, '↑');
+    up.type = 'button';
+    up.setAttribute('aria-label', 'Back to top');
+    up.onclick = function () { scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' }); };
+    var scrolled = function () {
+      var room = document.documentElement.scrollHeight - innerHeight;
+      bar.style.transform = 'scaleX(' + (room > 0 ? Math.min(scrollY / room, 1) : 0) + ')';
+      up.classList.toggle('show', scrollY > 600);
+    };
+    addEventListener('scroll', scrolled, { passive: true });
+    scrolled();
+
+    document.querySelectorAll('.article-content pre.r, .article-content pre.python').forEach(function (pre) {
+      var box = document.createElement('div');
+      box.className = 'code';
+      pre.parentNode.insertBefore(box, pre);
+      box.appendChild(pre);
+      var copy = add('button', 'copy', box, 'Copy');
+      copy.type = 'button';
+      copy.onclick = function () {
+        navigator.clipboard.writeText(pre.innerText).then(
+          function () { copy.textContent = 'Copied'; },
+          function () { copy.textContent = 'Press Cmd+C'; });
+        setTimeout(function () { copy.textContent = 'Copy'; }, 1600);
+      };
+    });
+  }
+
+  // home: topic filters
+  var filters = document.querySelector('.filters');
+  if (filters) {
+    filters.hidden = false;
+    filters.onclick = function (e) {
+      var chip = e.target.closest('button');
+      if (!chip) return;
+      var topic = chip.dataset.topic;
+      filters.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b === chip); });
+      document.querySelectorAll('.grid .card').forEach(function (card, i) {
+        card.hidden = !!topic && card.dataset.topics.split(' ').indexOf(topic) < 0;
+        card.classList.toggle('hero', !topic && i === 0);
+      });
+    };
+  }
+
+  // Liquid glass: bend what is behind the rim of each glass surface.
+  // Only Chromium can use an SVG filter as a backdrop; other browsers keep the blur from the CSS.
+  if (!navigator.userAgentData || matchMedia('(prefers-reduced-transparency: reduce)').matches) return;
+  var NS = 'http://www.w3.org/2000/svg';
+  var defs = document.createElementNS(NS, 'svg');
+  defs.setAttribute('aria-hidden', 'true');
+  defs.style.cssText = 'position:absolute;width:0;height:0';
+  document.body.appendChild(defs);
+
+  // a picture that says, pixel by pixel, how far to shift the backdrop (red = x, green = y)
+  function lens(w, h, radius, bezel) {
+    var canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    var ctx = canvas.getContext('2d'), img = ctx.createImageData(w, h);
+    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+      var dx = x + 0.5 - w / 2, dy = y + 0.5 - h / 2;
+      var qx = Math.abs(dx) - (w / 2 - radius), qy = Math.abs(dy) - (h / 2 - radius);
+      var out = Math.hypot(Math.max(qx, 0), Math.max(qy, 0));
+      var depth = radius - out - Math.min(Math.max(qx, qy), 0); // distance in from the edge
+      var push = Math.pow(Math.max(0, 1 - depth / bezel), 2);
+      var nx = qx > 0 && qy > 0 ? qx / out : (qx > qy ? 1 : 0);
+      var ny = qx > 0 && qy > 0 ? qy / out : (qx > qy ? 0 : 1);
+      var i = 4 * (y * w + x);
+      img.data[i] = 128 - 127 * push * nx * Math.sign(dx);
+      img.data[i + 1] = 128 - 127 * push * ny * Math.sign(dy);
+      img.data[i + 2] = 128;
+      img.data[i + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    return canvas.toDataURL();
+  }
+
+  document.querySelectorAll('.nav, .start, .filters, .to-top, .toc-inline, .toc-side, .btn-ghost').forEach(function (el, n) {
+    var filter = document.createElementNS(NS, 'filter');
+    filter.id = 'glass-' + n;
+    filter.setAttribute('color-interpolation-filters', 'sRGB');
+    var map = filter.appendChild(document.createElementNS(NS, 'feImage'));
+    map.setAttribute('result', 'lens');
+    // bend red, green and blue by slightly different amounts, so the rim splits light like real glass
+    [['1 0 0 0 0  0 0 0 0 0  0 0 0 0 0', 56], ['0 0 0 0 0  0 1 0 0 0  0 0 0 0 0', 54], ['0 0 0 0 0  0 0 0 0 0  0 0 1 0 0', 51]].forEach(function (c, k) {
+      var bend = filter.appendChild(document.createElementNS(NS, 'feDisplacementMap'));
+      bend.setAttribute('in', 'SourceGraphic');
+      bend.setAttribute('in2', 'lens');
+      bend.setAttribute('scale', c[1]);
+      bend.setAttribute('xChannelSelector', 'R');
+      bend.setAttribute('yChannelSelector', 'G');
+      var only = filter.appendChild(document.createElementNS(NS, 'feColorMatrix'));
+      only.setAttribute('values', c[0] + '  0 0 0 1 0');
+      only.setAttribute('result', 'colour' + k);
+    });
+    [['colour0', 'colour1', 'mixed'], ['mixed', 'colour2', '']].forEach(function (c) {
+      var blend = filter.appendChild(document.createElementNS(NS, 'feBlend'));
+      blend.setAttribute('mode', 'screen');
+      blend.setAttribute('in', c[0]);
+      blend.setAttribute('in2', c[1]);
+      if (c[2]) blend.setAttribute('result', c[2]);
+    });
+    defs.appendChild(filter);
+    new ResizeObserver(function () {
+      var w = el.offsetWidth, h = el.offsetHeight;
+      if (!w || !h) return;
+      var radius = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, w / 2, h / 2);
+      map.setAttribute('href', lens(w, h, radius, Math.min(16, h * 0.28)));
+      map.setAttribute('width', w);
+      map.setAttribute('height', h);
+      // small surfaces (the round button) get a gentler bend, or everything behind them swirls
+      var size = Math.min(1, h / 80);
+      filter.querySelectorAll('feDisplacementMap').forEach(function (bend, k) {
+        bend.setAttribute('scale', (56 - 2.5 * k) * size);
+      });
+      el.style.backdropFilter = 'url(#glass-' + n + ') blur(' + (el.classList.contains('nav') ? 3.5 : 0) + 'px) saturate(180%)';
+    }).observe(el);
+  });
+})();

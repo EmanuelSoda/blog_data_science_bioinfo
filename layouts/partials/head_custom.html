@@ -1,1 +1,13 @@
 <link rel="icon" type="image/svg+xml" href="{{ "images/logo.svg" | relURL }}">
+{{/* Link previews. PNGs in static/images/social are 1200x630 copies of the SVG covers, which social sites cannot show. */}}
+{{ $base := "" }}{{ with .File }}{{ $base = .ContentBaseName }}{{ end }}
+{{ $social := printf "images/social/%s.png" $base }}
+{{ if not (fileExists (print "static/" $social)) }}{{ $social = "images/social/site.png" }}{{ end }}
+<meta property="og:image" content="{{ $social | absURL }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:description" content="{{ .Description | default .Site.Params.description }}">
+<meta property="og:site_name" content="{{ .Site.Title }}">
+{{ if and .IsPage (eq .Section "post") }}<meta property="og:type" content="article">{{ end }}
+<meta name="twitter:card" content="summary_large_image">

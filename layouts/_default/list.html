@@ -3,31 +3,34 @@
 <main class="content" role="main">
   {{ with .Content }}<article class="article"><div class="article-content">{{ . }}</div></article>{{ end }}
   {{ $pages := .Pages }}
-  {{ if .IsHome }}{{ $pages = where .Site.RegularPages "Section" "post" }}{{ end }}
+  {{/* Hello World is pinned under the headline, so it stays out of the home grid */}}
+  {{ if .IsHome }}{{ $pages = where (where .Site.RegularPages "Section" "post") "Slug" "ne" "hello-world" }}{{ end }}
   {{ if .IsHome }}
   <header class="intro">
     <p class="kicker">Data science &amp; bioinformatics</p>
     <h1>{{ .Site.Params.headline | default "Methods explained with code, data and figures." }}</h1>
-    <div class="intro-authors">
-      {{ range .Site.Params.introAuthors }}
-      <section class="intro-author">
-        <h2>{{ .name }}</h2>
-        <p class="intro-author-text">{{ .text }}</p>
-        <p class="intro-author-text"><strong>Pros:</strong> {{ .pros }}</p>
-        <p class="intro-author-text"><strong>Cons:</strong> {{ .cons }}</p>
-        <p class="intro-author-links">
-          <a class="btn" href="{{ .postsLink | relURL }}">{{ .postsLabel }}</a>
-          <a class="btn btn-ghost" href="{{ .githubLink }}">{{ .githubLabel }}</a>
-        </p>
-      </section>
-      {{ end }}
-    </div>
+    {{ range where .Site.RegularPages "Slug" "hello-world" }}
+    <a class="start" href="{{ .RelPermalink }}">
+      <img src="{{ "images/hello/wave.svg" | relURL }}" alt="" width="600" height="300">
+      <span class="start-text">
+        <strong>New here? Start with Hello World</strong>
+        <small>Meet the two of us and pick your first post.</small>
+      </span>
+      <span class="start-chevron" aria-hidden="true"></span>
+    </a>
+    {{ end }}
   </header>
   {{ end }}
   {{ if eq .Kind "term" }}<header class="intro"><p class="kicker">Author</p><h1>{{ .Title }}</h1></header>{{ end }}
+  {{ if .IsHome }}
+  <div class="filters" role="group" aria-label="Filter posts by topic" hidden>
+    <button type="button" data-topic="" aria-pressed="true">All</button>
+    {{ range slice "R" "Python" }}<button type="button" data-topic="{{ . }}" aria-pressed="false">{{ . }}</button>{{ end }}
+  </div>
+  {{ end }}
   <div class="grid">
     {{ range $i, $p := $pages.ByDate.Reverse }}
-    <a class="card{{ if and $.IsHome (eq $i 0) }} hero{{ end }}" href="{{ .RelPermalink }}">
+    <a class="card{{ if and $.IsHome (eq $i 0) }} hero{{ end }}" href="{{ .RelPermalink }}" data-topics="{{ with $p.File }}{{ delimit (index $.Site.Params.topics .ContentBaseName | default slice) " " }}{{ end }}">
       {{ $img := "" }}{{ with .Params.image }}{{ $img = $p.Resources.GetMatch (print "index_files/figure-html/" .) }}{{ end }}
       {{ $base := "" }}{{ with $p.File }}{{ $base = .ContentBaseName }}{{ end }}{{ $cover := printf "images/covers/%s.svg" $base }}
       {{ if fileExists (print "static/" $cover) }}<img class="cover" src="{{ $cover | relURL }}" alt="">{{ else }}{{ with $img }}<img src="{{ .RelPermalink }}" alt="" loading="lazy">{{ else }}<div class="noimg" aria-hidden="true">
@@ -46,6 +49,25 @@
     </a>
     {{ end }}
   </div>
+  {{ if .IsHome }}
+  <section class="meet">
+    <h2>Meet the two of us</h2>
+    <div class="intro-authors">
+      {{ range .Site.Params.introAuthors }}
+      <section class="intro-author">
+        <h2>{{ .name }}</h2>
+        <p class="intro-author-text">{{ .text }}</p>
+        <p class="intro-author-text"><strong>Pros:</strong> {{ .pros }}</p>
+        <p class="intro-author-text"><strong>Cons:</strong> {{ .cons }}</p>
+        <p class="intro-author-links">
+          <a class="btn" href="{{ .postsLink | relURL }}">{{ .postsLabel }}</a>
+          <a class="btn btn-ghost" href="{{ .githubLink }}">{{ .githubLabel }}</a>
+        </p>
+      </section>
+      {{ end }}
+    </div>
+  </section>
+  {{ end }}
 </main>
 
 {{ partial "footer.html" . }}

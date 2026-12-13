@@ -1,0 +1,415 @@
+---
+title: "Look Before You Predict: Three Ways to Understand 1,600 Films"
+author: "Emanuel Soda"
+date: "2026-12-13"
+slug: "map-of-films"
+authors:
+- Emanuel Soda
+description: "No predictions and no exam: maps, ingredients and extreme characters, to understand what Netflix film descriptions are made of."
+categories: []
+tags:
+- netflix
+- PCA
+- NMF
+- archetypal analysis
+editor_options:
+  chunk_output_type: console
+---
+
+> **Nobody gets graded today.** The films are real, taken from a public list of Netflix titles from 2021. The maps and recipes are built from their one-line descriptions only.
+
+# Why Not Just Predict?
+
+In [the one-line critic](/2022/08/06/netflix-description-analysis/) we trained a model to guess a film's shelf. It is a fun game, but a guess is all you get. Ask the critic *why* films differ, or what they are made of, and it has nothing to say.
+
+Sometimes, more than modelling, it is nice to **understand**.
+
+![Put the critic's exam away and take out the magnifying glass.](/images/films/magnifier.svg)
+
+We will look at the same films in three ways:
+
+| Method | The question it answers |
+|---|---|
+| **PCA** | Which directions spread the films apart the most? |
+| **NMF** | What ingredients are the descriptions made of? |
+| **Archetypes** | Who are the most extreme films, and how much of each is in the others? |
+
+None of them will be told which shelf a film is on. We only peek at the shelves afterwards, to see what they noticed.
+
+# The Films and Their Words
+
+```{r include=FALSE}
+# keep package notes and warnings out of the story
+knitr::opts_chunk$set(warning = FALSE, message = FALSE)
+```
+
+```{r}
+library(tidyverse)
+library(tidymodels)
+library(textrecipes)
+library(yaap)   # archetypal analysis
+
+# the colours and fonts shared by the blog's charts
+source("../../../R/blog_theme.R")
+theme_set(theme_blog(base_size = 16))
+shelves <- c("Documentaries", "Children & Family Movies", "Horror Movies")
+
+# one row per film from our three shelves; a few films sit on two of them
+films <- read_csv("../../../Data/tuesdata.csv", show_col_types = FALSE) %>% 
+  filter(type == "Movie") %>% 
+  select(title, description, listed_in) %>% 
+  separate_rows(listed_in, sep = ", ") %>% 
+  filter(listed_in %in% shelves) %>% 
+  group_by(title, description) %>% 
+  summarise(shelf = paste(sort(listed_in), collapse = " + "), .groups = "drop")
+
+# description -> words -> drop "the", "and"... -> keep 1,000 words -> tf-idf
+words_recipe <- recipe(~ description, films) %>% 
+  step_tokenize(description) %>% 
+  step_stopwords(description) %>% 
+  step_tokenfilter(description, max_tokens = 1000) %>% 
+  step_tfidf(description)
+
+words <- words_recipe %>% prep() %>% bake(NULL) %>% as.matrix()
+colnames(words) <- sub("tfidf_description_", "", colnames(words))
+
+dim(words)
+```
+
+We have `r scales::comma(nrow(words))` films and `r scales::comma(ncol(words))` words. Each number in the table says how much a word matters for a film: it is **tf-idf**, which gives rare words more weight. The critic post [works through a tiny example](/2022/08/06/netflix-description-analysis/#words-into-numbers).
+
+So every film is a point in a space with a thousand directions. Nobody can picture that. All three methods are ways of summing it up.
+
+# A Map: PCA
+
+**Principal Component Analysis (PCA)** looks for the direction along which the films differ the most, then the next one, and so on. Keep the first two and you have a flat map.
+
+Think of a shadow. A teapot has three dimensions, its shadow has two, and if you turn the lamp well you can still tell it is a teapot.
+
+![PCA turns the lamp until the shadow tells you the most.](/images/films/shadow.svg)
+
+```{r}
+# scale. = TRUE puts every word on the same footing
+pca <- prcomp(words, scale. = TRUE)
+
+# share of all the variety that each direction keeps
+variety <- pca$sdev^2 / sum(pca$sdev^2)
+
+palette_shelf <- c("Documentaries" = "#e0392f", 
+                   "Children & Family Movies" = "#4a3fd6",
+                   "Horror Movies" = "#2a9d8f")
+
+# the line to show when the mouse is over a dot
+films$card <- paste0("<b>", films$title, "</b><br>",
+                     gsub("\n", "<br>", str_wrap(films$description, 45)))
+
+map <- films %>% 
+  mutate(PC1 = pca$x[, 1], PC2 = pca$x[, 2],
+         hover = paste0(card, "<br><i>", shelf, "</i>")) %>% 
+  filter(shelf %in% shelves) %>% 
+  ggplot(aes(PC1, PC2, colour = shelf, text = hover)) +
+  geom_point(size = 2, alpha = 0.6) +
+  scale_colour_manual(values = palette_shelf) +
+  labs(colour = NULL) +
+  theme(text = element_text(size = 13))
+```
+
+**Hover over a dot to read its line.**
+
+```{r fig.height=6, fig.width=8}
+plotly::ggplotly(map, tooltip = "text") %>% 
+  plotly::layout(legend = list(orientation = "h", y = 1.12)) %>% 
+  plotly::config(displayModeBar = FALSE)
+```
+
+Three arms, one per shelf, and PCA never heard of shelves.
+
+Now the honest part. These two directions keep only `r scales::percent(sum(variety[1:2]), 0.1)` of the variety between films. It is a very thin shadow. Words are like that: there are a thousand of them and each film uses a handful. The map shows the loudest differences, not all of them.
+
+## What Do the Directions Mean?
+
+Every word gets a weight, called a **loading**: how hard it pushes a film along a direction. The strongest words at each end give the direction its name.
+
+```{r fig.height=8, fig.width=9}
+# the eight strongest words at each end of the two directions
+loadings <- as_tibble(pca$rotation[, 1:2], rownames = "word") %>% 
+  pivot_longer(-word, names_to = "direction", values_to = "loading") %>% 
+  group_by(direction, loading > 0) %>% 
+  slice_max(abs(loading), n = 8, with_ties = FALSE) %>% 
+  ungroup()
+
+ggplot(loadings, aes(loading, tidytext::reorder_within(word, loading, direction))) +
+  geom_col(aes(fill = loading > 0), show.legend = FALSE) +
+  facet_wrap(~ direction, scales = "free_y") +
+  tidytext::scale_y_reordered() +
+  scale_fill_manual(values = c("#e0392f", "#2a9d8f")) +
+  labs(x = "Loading", y = NULL)
+```
+
+Read them like a compass. On **PC1**, *santa* and friends are at one end and *documentary* and *interviews* at the other: made-up adventures against real life. On **PC2**, you travel from *haunted* to the *north pole*. 
+
+# Ingredients: NMF
+
+PCA's weights can be negative, so a film can have "minus some Christmas". That is hard to picture. **Non-negative Matrix Factorisation (NMF)** only allows adding. It looks for a few **ingredients**, each a list of words, and writes every film as some amount of each. Like a soup.
+
+![Ingredients only ever go into the pot, never out.](/images/films/soup.svg)
+
+The `recipes` package we already use has this as a single step, [`step_nnmf_sparse()`](https://recipes.tidymodels.org/reference/step_nnmf_sparse.html). We add it to the same word preparation as before.
+
+## Why Not Three? There Are Three Shelves
+
+That is the first thing to try. Three shelves, three ingredients.
+
+```{r}
+# words -> three ingredients; all the numbers stay positive
+three <- words_recipe %>% 
+  step_nnmf_sparse(all_predictors(), num_comp = 3, seed = 1) %>% 
+  prep()
+
+# the top words of each ingredient
+tidy(three, number = 5) %>% 
+  group_by(component) %>% 
+  slice_max(value, n = 6, with_ties = FALSE) %>% 
+  summarise(`top words` = paste(sub("tfidf_description_", "", terms), 
+                                collapse = ", ")) %>% 
+  knitr::kable()
+
+# which ingredient is the biggest one for each film, shelf by shelf
+taste <- as.matrix(bake(three, NULL))
+biggest <- colnames(taste)[max.col(taste)]
+two_in_one <- table(films$shelf, biggest)[shelves, ]
+knitr::kable(two_in_one)
+
+# the ingredient most family films end up in
+family_pot <- names(which.max(two_in_one["Children & Family Movies", ]))
+in_family_pot <- two_in_one[, family_pot] / rowSums(two_in_one)
+```
+
+The documentaries get an ingredient mostly to themselves. But `r scales::percent(in_family_pot[["Children & Family Movies"]], 1)` of the family films and `r scales::percent(in_family_pot[["Horror Movies"]], 1)` of the horror films land in the **same pot**, the one that says *new, young, family, home*. 
+
+NMF was never told about shelves. It looks for groups of words that rebuild the descriptions well, and a haunted house and a family holiday are written with many of the same words. Three ingredients are three themes, not necessarily our three classes.
+
+## Six Ingredients
+
+So we stop asking for shelves and ask for themes. There is no right number. We take six and read the top words of each.
+
+```{r}
+soup <- words_recipe %>% 
+  step_nnmf_sparse(all_predictors(), num_comp = 6, seed = 1) %>% 
+  prep()
+```
+
+```{r}
+# names we chose after reading the words
+ingredient <- c("Family and home", "Life stories", "Documentary talk",
+                "Interviews and footage", "Society and history",
+                "Odds and ends")
+```
+
+```{r fig.height=6, fig.width=10}
+# the words in each ingredient, and how much each one weighs
+tidy(soup, number = 5) %>% 
+  mutate(ingredient = ingredient[parse_number(component)],
+         word = sub("tfidf_description_", "", terms),
+         weight = value) %>% 
+  group_by(ingredient) %>% 
+  slice_max(weight, n = 7, with_ties = FALSE) %>% 
+  ungroup() %>% 
+  ggplot(aes(weight, tidytext::reorder_within(word, weight, ingredient))) +
+  # each ingredient keeps the same colour in every chart
+  geom_col(aes(fill = ingredient), show.legend = FALSE) +
+  scale_fill_blog() +
+  facet_wrap(~ ingredient, scales = "free", ncol = 3) +
+  tidytext::scale_y_reordered() +
+  labs(x = NULL, y = NULL) +
+  theme(axis.text.x = element_blank(), text = element_text(size = 13))
+```
+
+The names on top are ours, not the computer's. NMF only hands over lists of words, and reading them is our job. Five are easy enough to name. One is a muddle, and that is normal: a muddle like it turned up with every number of ingredients we tried. 
+
+Now any film can be written as a recipe. Here are five.
+
+```{r fig.height=4, fig.width=9}
+# each film's amounts, turned into shares of 100%
+amounts <- as.matrix(bake(soup, NULL))
+shares <- amounts / pmax(rowSums(amounts), 1e-12)
+colnames(shares) <- ingredient
+
+tasted <- c("Tucker and Dale vs. Evil", "Fred Claus", "The Conjuring",
+            "Insidious", "David Attenborough: A Life on Our Planet")
+stopifnot(all(tasted %in% films$title))
+
+as_tibble(shares[match(tasted, films$title), ]) %>% 
+  mutate(film = tasted) %>% 
+  pivot_longer(-film, names_to = "ingredient", values_to = "share") %>% 
+  ggplot(aes(share, film, fill = ingredient)) +
+  geom_col(width = 0.7, colour = "white") +
+  scale_x_continuous(labels = scales::percent) +
+  scale_fill_blog() +
+  labs(x = NULL, y = NULL, fill = NULL) +
+  guides(fill = guide_legend(ncol = 3)) +
+  theme(legend.position = "top", text = element_text(size = 13))
+```
+
+*Fred Claus* is about three quarters "family and home". *Tucker and Dale vs. Evil* is half "family and home" and more than a third "life stories". *The Conjuring* surprises: a third "family and home", a third "life stories", and nothing that says horror, because no ingredient is about horror. NMF counts words and does not hear the creaking floor. *Insidious*, with its haunted house and its family moving, comes out mostly "family and home". *A Life on Our Planet* is the clean one: a man telling the story of his life is two thirds "life stories".
+
+## A Map of the Recipes: UMAP
+
+Every film is now six numbers, one per ingredient. Still too many to draw. **UMAP** squeezes them into two, trying to keep neighbours as neighbours: films with a similar recipe should end up close together. Unlike PCA, it cares about who is near whom, not about straight directions.
+
+```{r}
+# six shares per film -> two map coordinates
+mixmap <- recipe(~ ., as_tibble(shares)) %>% 
+  embed::step_umap(all_predictors(), num_comp = 2, neighbors = 30, 
+                   min_dist = 0.3, seed = c(1, 2)) %>% 
+  prep() %>% 
+  bake(NULL)
+
+# the two biggest ingredients of each film, for the hover card
+top_two <- apply(shares, 1, function(x) {
+  i <- order(x, decreasing = TRUE)[1:2]
+  paste0(round(100 * x[i]), "% ", ingredient[i], collapse = ", ")
+})
+
+spots <- films %>% 
+  mutate(x = mixmap$UMAP1, y = mixmap$UMAP2,
+         biggest = ingredient[max.col(shares)],
+         hover = paste0(card, "<br><i>", top_two, "</i>"))
+```
+
+Each colour is the biggest ingredient of a film. **Hover to read its line and its two main ingredients.**
+
+```{r fig.height=7, fig.width=8}
+p_umap <- ggplot(spots, aes(x, y, colour = biggest, text = hover)) +
+  geom_point(size = 1.5, alpha = 0.7) +
+  scale_colour_blog() +
+  labs(x = "UMAP 1", y = "UMAP 2", colour = NULL) +
+  # UMAP coordinates have no units, so no numbers on the axes
+  theme(text = element_text(size = 13),
+        axis.text = element_blank(), axis.ticks = element_blank())
+
+plotly::ggplotly(p_umap, tooltip = "text") %>% 
+  plotly::layout(legend = list(orientation = "h", y = -0.15)) %>% 
+  plotly::config(displayModeBar = FALSE)
+```
+
+And now we peek: the same map, one panel per shelf.
+
+```{r fig.height=4, fig.width=10}
+spots %>% 
+  filter(shelf %in% shelves) %>% 
+  ggplot(aes(x, y)) +
+  geom_point(data = select(spots, x, y), colour = "grey85", size = 0.8) +
+  geom_point(aes(colour = shelf), size = 0.8, show.legend = FALSE) +
+  scale_colour_manual(values = palette_shelf) +
+  facet_wrap(~ shelf) +
+  labs(x = NULL, y = NULL) +
+  theme(axis.text = element_blank(), axis.ticks = element_blank())
+```
+
+Documentaries gather on the left and towards the bottom. Family and horror films share the right-hand side, the same overlap we saw with three ingredients. A warning for reading UMAP: trust who is next to whom, not how far apart two islands are.
+
+# Extreme Characters: Archetypes
+
+**Archetypal analysis** takes a different road. Instead of lists of words, it looks for a few extreme, "pure" films, the *archetypes*. Every other film is then a mix of them, like describing a person as half pirate and half librarian.
+
+![Three strong characters, and everyone else is somewhere in between.](/images/films/corners.svg)
+
+Once again it is a single recipe step, [`step_archetypes()`](https://cran.r-project.org/web/packages/yaap/vignettes/tidymodels.html) from the `yaap` package. It works on the first ten PCA directions, which are easier to handle than a thousand words.
+
+```{r}
+# words -> ten PCA directions -> three archetypes
+extremes <- words_recipe %>% 
+  step_normalize(all_predictors()) %>% 
+  step_pca(all_predictors(), num_comp = 10) %>% 
+  step_archetypes(
+    all_predictors(), num_comp = 3, seed = 1,
+    # with these data the default solver stops after three steps, so use nnls
+    fit_method = "nnls",
+    # try five sets of three random films as starting corners, keep the best
+    options = list(init = "random", nrep = 5, max_iter = 1000)
+  ) %>% 
+  prep()
+
+# each film's recipe: three positive shares that add up to 1
+A <- as.matrix(bake(extremes, NULL))
+
+
+# only now do we peek: which shelf is most at home in each corner?
+one_shelf <- films$shelf %in% shelves
+mix <- rowsum(A[one_shelf, ], films$shelf[one_shelf]) / 
+  as.vector(table(films$shelf[one_shelf]))
+corner_name <- rownames(mix)[apply(mix, 2, which.max)]
+stopifnot(!anyDuplicated(corner_name))
+
+recipes <- A[, match(shelves, corner_name)]
+colnames(recipes) <- shelves
+
+# for each shelf: how often is its own flavour the biggest one?
+at_home <- sapply(shelves, function(s) 
+  mean(shelves[max.col(recipes[films$shelf == s, ])] == s))
+```
+
+The three corners turned out to be a documentary corner, a family corner and a horror corner, without anybody asking for that. The biggest share matches the shelf for `r scales::percent(at_home[["Documentaries"]], 1)` of the documentaries, `r scales::percent(at_home[["Horror Movies"]], 1)` of the horror films and `r scales::percent(at_home[["Children & Family Movies"]], 1)` of the family films.
+
+With three corners, every film fits inside a triangle. The closer a dot is to a corner, the purer its flavour. **Hover to read its line and recipe.**
+
+```{r fig.height=6, fig.width=8}
+# put the three pure flavours on the corners of a triangle
+corners <- rbind(c(0, 0), c(1, 0), c(0.5, sqrt(3) / 2))
+dots <- recipes %*% corners
+
+triangle <- films %>% 
+  mutate(x = dots[, 1], y = dots[, 2],
+         hover = paste0(card, "<br><i>",
+                        round(100 * recipes[, 1]), "% documentary, ",
+                        round(100 * recipes[, 2]), "% family, ",
+                        round(100 * recipes[, 3]), "% horror</i>")) %>% 
+  filter(shelf %in% shelves) %>% 
+  ggplot(aes(x, y)) +
+  annotate("polygon", x = corners[, 1], y = corners[, 2], 
+           fill = NA, colour = "grey60") +
+  geom_point(aes(colour = shelf, text = hover), size = 2, alpha = 0.6) +
+  annotate("text", x = c(0.06, 0.94, 0.5), y = c(-0.05, -0.05, 0.91),
+           label = c("pure documentary", "pure family", "pure horror")) +
+  scale_colour_manual(values = palette_shelf) +
+  coord_equal() +
+  labs(colour = NULL) +
+  theme_void()
+
+plotly::ggplotly(triangle, tooltip = "text") %>% 
+  plotly::layout(legend = list(orientation = "h", y = 1.1)) %>% 
+  plotly::config(displayModeBar = FALSE)
+```
+
+## Films With Two Homes
+
+Here is a nice test. A few films are on **two** of our shelves. If the recipes mean anything, they should be mixtures. None of these films helped to name the corners.
+
+```{r}
+two_homes <- which(!one_shelf)
+
+tibble(film = films$title[two_homes], shelves = films$shelf[two_homes],
+       documentary = recipes[two_homes, 1], family = recipes[two_homes, 2],
+       horror = recipes[two_homes, 3]) %>% 
+  mutate(across(where(is.numeric), ~ scales::percent(.x, 1))) %>% 
+  knitr::kable()
+```
+
+Most come out as mixtures. *The Devil and Father Amorth*, a documentary about an exorcism, splits almost evenly between documentary and horror, which is just right. Not all land so neatly: *El Viaje: Márama y Rombai* comes out as almost pure documentary.
+
+::: {.callout}
+**🪤 The pure-corner trap**
+
+A recipe of "90% horror" does not mean a film is 90% scary. It means its words sit close to the most horror-like words in this collection. Add other films and the corners move.
+:::
+
+# So, What Did We Learn?
+
+| Method | What you get | Nice for | Watch out |
+|---|---|---|---|
+| PCA | a map | seeing who sits near whom | a thin shadow of the whole |
+| NMF | ingredients | naming themes | you choose how many, and the names |
+| Archetypes | pure characters and mixtures | "how much of each is in here?" | corners depend on the collection and on where you start |
+
+A model that predicts gives you an answer. These give you something to look at, argue about and be surprised by. Try hovering around the triangle on your next film night: the dots in the middle are often the most interesting ones.

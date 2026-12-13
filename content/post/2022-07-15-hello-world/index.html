@@ -5,12 +5,90 @@ date: '2022-07-15'
 slug: hello-world
 authors:
 - Emanuel Soda
-description: "A short introduction to the blog and its author."
+description: "A short hello: who I am, what this blog is for, and where to start."
 categories: []
 tags: []
-draft: true
 ---
 
 
 
-<p>Hello there! I am Emanuel a PhD student in Data Analytics and Decision Sciences at the Politecnico di Mialno. I am passionate about data science and bioinformatics. In this blog, we will talk about data science and bioinformatics trying to explain in a simple way concepts that could be difficult at first sight.</p>
+<p>Hello there! 👋 I am Emanuel, a PhD student in Data Analytics and Decision Sciences at the Politecnico di Milano. I am passionate about <strong>data science</strong> and <strong>bioinformatics</strong>, and also about travelling ✈️ and eating well 🍝.</p>
+<div class="float">
+<img src="/images/hello/wave.svg" alt="Hello, World!" />
+<div class="figcaption">Hello, World!</div>
+</div>
+<div id="why-this-blog" class="section level1">
+<h1>Why This Blog?</h1>
+<p>Some ideas look difficult at first sight. Very often they are not: they were just introduced badly, with a wall of symbols and no picture. Here we will talk about data science and bioinformatics and try to explain those ideas <strong>in a simple way</strong>.</p>
+<p>The recipe is always the same:</p>
+<ol style="list-style-type: decimal">
+<li><strong>Start with a picture</strong> you can hold in your head: a king visiting islands, a pile of earth to move, ten goats and a tower.</li>
+<li><strong>Build a small version in code</strong>, in R or Python, that you can run yourself.</li>
+<li><strong>Check what it really does</strong>, including the places where it breaks.</li>
+</ol>
+</div>
+<div id="the-first-analysis" class="section level1">
+<h1>The First Analysis</h1>
+<p>Every programmer’s first program prints <em>Hello World</em>. Every data scientist’s first instinct is to count something. So let’s do both.</p>
+<pre class="r"><code>library(tidyverse)
+source(&quot;../../../R/blog_theme.R&quot;)   # the blog&#39;s colours and fonts
+
+greeting &lt;- &quot;Hello World&quot;
+print(greeting)</code></pre>
+<pre><code>## [1] &quot;Hello World&quot;</code></pre>
+<pre class="r"><code># split into single characters, drop the space, count each letter
+counts &lt;- tibble(letter = str_split(greeting, &quot;&quot;)[[1]]) %&gt;% 
+  filter(letter != &quot; &quot;) %&gt;% 
+  count(letter)
+
+ggplot(counts, aes(fct_reorder(letter, n, .desc = TRUE), n, fill = n == max(n))) +
+  geom_col(show.legend = FALSE) +
+  scale_fill_manual(values = c(&quot;#8a8fa3&quot;, &quot;#4a3fd6&quot;)) +
+  labs(x = NULL, y = &quot;times&quot;) +
+  theme_blog(base_size = 16)</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-2-1.png" width="768" /></p>
+<p>The winner is <strong>l</strong>, with 3 appearances out of 10 letters. Sample size: one greeting. Please do not cite this.</p>
+<div class="callout">
+<p><strong>🔍 The one serious bit</strong></p>
+<p>That is already the shape of almost every analysis here: take something raw, cut it into pieces, count, draw, and then ask how much you can really trust the picture.</p>
+</div>
+</div>
+<div id="where-to-go-next" class="section level1">
+<h1>Where to Go Next</h1>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>If you feel like…</th>
+<th>Try</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>👑 a story</td>
+<td><a href="/2025/12/22/king-markov-and-his-island-kingdom/">Good King Markov and his island kingdom</a></td>
+</tr>
+<tr class="even">
+<td>🐐 a riddle</td>
+<td><a href="/2024/01/04/unraveling-the-mystery-of-the-goat-tower-a-probabilistic-approach/">The Goat Tower</a></td>
+</tr>
+<tr class="odd">
+<td>⛰️ moving earth</td>
+<td><a href="/2026/06/16/optimal-transport-from-monge-to-single-cells/">Optimal transport, from Monge to single cells</a></td>
+</tr>
+<tr class="even">
+<td>🧬 genes and hearts</td>
+<td><a href="/2026/12/12/mendelian-randomisation-good-cholesterol/">Mendelian randomisation and the good cholesterol</a></td>
+</tr>
+<tr class="odd">
+<td>🛼 wheels</td>
+<td><a href="/2022/08/03/vehicle-speed-on-different-grounds/">Vehicle speed on different grounds</a></td>
+</tr>
+</tbody>
+</table>
+<p>I share this blog with <strong>Maria Rosaria Nucera</strong>, so expect two voices.</p>
+<p>Pull up a chair. The first course is served. 🍝</p>
+</div>

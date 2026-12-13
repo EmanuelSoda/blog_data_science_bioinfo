@@ -1,11 +1,11 @@
 ---
-title: "Netflix description analysis"
+title: "The One-Line Critic: Can a Computer Guess Your Film?"
 author: "Emanuel Michele Soda"
 date: "2022-08-06"
 slug: "netflix-description-analysis"
 authors:
 - Emanuel Soda
-description: "Predicting a film's category from its description with tf-idf and a linear SVM in R."
+description: "Teaching a computer to tell horror, family films and documentaries apart from a single line, in R."
 image: "unnamed-chunk-12-1.png"
 categories: []
 tags:
@@ -15,29 +15,19 @@ editor_options:
   chunk_output_type: console
 ---
 
-# Introduction
+> **The films are real, the critic is homemade.** Titles and descriptions come from a public list of Netflix titles from 2021. The critic is a small model built for this post, not anything Netflix uses.
 
-## NPL a super brief introduction
+# Friday Night
 
-In this post we are going to have a look at what is called **Natural Language Processing** also known as **NLP**. First of all let's define what is NLP. According to [Wikipedia](https://en.wikipedia.org/wiki/Natural_language_processing):
+It is Friday night. You have a blanket, a bowl of popcorn and thousands of films. Each one comes with a single line about itself. Could a computer read that line and tell you whether you are about to laugh, learn or hide behind the blanket?
 
-> ***Natural language processing** (**NLP**) is a subfield of [linguistics](https://en.wikipedia.org/wiki/Linguistics "Linguistics"), [computer science](https://en.wikipedia.org/wiki/Computer_science "Computer science"), and [artificial intelligence](https://en.wikipedia.org/wiki/Artificial_intelligence "Artificial intelligence") concerned with the interactions between computers and human language, in particular how to program computers to process and analyze large amounts of [natural language](https://en.wikipedia.org/wiki/Natural_language "Natural language") data. The goal is a computer capable of "understanding" the contents of documents, including the [contextual](https://en.wikipedia.org/wiki/Context_(language_use) "Context (language use)") nuances of the language within them. The technology can then accurately extract information and insights contained in the documents as well as categorize and organize the documents themselves.*
+![One line goes in, one category comes out.](/images/netflix/sorter.svg)
 
-In brief NPL is a set of tools able to extract information from text data.
+Let us hire one and train it. We will call it **the critic**. It has never watched a film and never will. All it can do is count words.
 
-For this very introductory tutorial we will analyse the description of **Netflix** movies[^1] and trying to predict the film category using the description. In order to perform this task we will use above all those packages:
+Teaching computers to get something out of written text is called **Natural Language Processing**, or **NLP**. Our critic is a very small example of it.
 
-[^1]: More information can be found here [Netflix Shows](https://github.com/rfordatascience/tidytuesday/tree/master/data/2021/2021-04-20)
-
--   `tidyverse` for  data manipulation
-
--   `tidymodels` for  modelling
-
--   `tidytext` for the analysis of  text data
-
--   `textrecipes` for additional text data recipes step 
-
-## Importing the packages
+We build it in R. `tidyverse` moves the data around, `tidytext` and `textrecipes` chop sentences into words, and `tidymodels` does the training.
 
 ```{r message=FALSE, warning=FALSE}
 library(tidyverse)
@@ -45,48 +35,46 @@ library(tidymodels)
 library(tidytext)
 library(textrecipes)
 library(hrbrthemes)
-theme_set(theme_light(base_size = 20))
+# the colours and fonts shared by the blog's charts
+source("../../../R/blog_theme.R")
+theme_set(theme_blog(base_size = 18))
+# keep R's warnings out of the story
+knitr::opts_chunk$set(warning = FALSE, message = FALSE)
 ```
 
-## Read data
+# Meet the Films
 
 ```{r include=FALSE}
-path <- "/Users/ieo5571/Documents/blog_data_science_bioinfo/Data/tuesdata.csv"
+path <- "../../../Data/tuesdata.csv"
 ```
 
-The data is in *.csv* in order to read it we can use the `readr::read_csv()` function and save them in the `netflix_titles` variable.
+Our films come from a public [list of Netflix titles](https://github.com/rfordatascience/tidytuesday/tree/master/data/2021/2021-04-20).
 
 ```{r}
 netflix_titles <- readr::read_csv(path)
 ```
 
-In order to have a look at the data we can use a very handy function from the `dplyr` which is `glimpse()`.
+A quick peek at what is inside:
 
 ```{r}
 dplyr::glimpse(netflix_titles)
 ```
 
-We can see that we have 7,787 rows and 12 columns. It seams also that the dataset contains also *TV Shows.* We can filter them out and select only the following columns:
-
--   `title`
-
--   `description`
-
--   `listed_in`
-
-Moreover using `tidyr::separate_rows()` we can split the word of the `description` column and create a table with a row for each word.
+There are `r format(nrow(netflix_titles), big.mark = ",")` rows, one per title, and TV shows are mixed in with the films. We keep the films, and only three things about each: the title, the one-line description and the shelves it sits on. A film can sit on several shelves, so `separate_rows()` gives it one row for each.
 
 ```{r}
 netflix_films <- 
   netflix_titles %>%  
+  # films only, no TV shows
   filter(tolower(type)  == "movie") %>% 
   select(title, description, listed_in) %>% 
+  # one row for each shelf a film sits on
   separate_rows(listed_in, sep = ", ")
 ```
 
-## Exploratory Data Analysis
+# Pick Your Shelves
 
-Let's first of all perform some **Exploratory Data Analysis** (**EDA**). A useful information could be counting the number of films by category. This can be done as follows:
+How many shelves are there, and how full is each one?
 
 ```{r}
 netflix_films %>%
@@ -101,38 +89,26 @@ netflix_films %>%
     color = "grey50",
     show.legend = FALSE
   ) +
-  scale_fill_viridis_c(option = "C") +
+  scale_fill_gradient(low = "#cfcaf7", high = blog_violet) +
   scale_size_continuous(range = c(4, 7)) +
   labs(x = "Number of films", y = NULL)
 ```
 
-We have lots of categories!!!
+Far too many for a beginner critic, and some are almost empty. A critic who has seen only a handful of examples of a shelf has little to learn from. So we give it three shelves that sound easy to tell apart:
 
-Some of the categories have lots of observations, while other very few. This is not the optimal condition for a *machine learning model*.
-
-We can follow different path here:
-
--   We can select some categories and collapse all the other into a macro category
-
--   We can select just few of them and drop all the others.
-
-For the sake of this simple tutorial we will select just some categories which are:
-
--   Horror Movies
-
--   Children & Family Movies
-
--   Documentaries
-
-In doing so we are left with 1,630.
+- **Documentaries**
+- **Children & Family Movies**
+- **Horror Movies**
 
 ```{r}
+# the three shelves our critic will learn
 category_to_select <- 
     c("Horror Movies", "Children & Family Movies",
       "Documentaries")
 
 netflix_films <- netflix_films %>%  
-  filter(listed_in %in% category_to_select)
+  filter(listed_in %in% category_to_select) %>% 
+  mutate(listed_in = factor(listed_in))
 
 netflix_films %>%  
     count(listed_in, sort = TRUE) %>% 
@@ -141,19 +117,24 @@ netflix_films %>%
     
 ```
 
-As can be seen the number of observations for each category is a bit different. We can ask ourselfs whether the dataset is balanced or not. In order to answer this question we can use the **Shannon Equitability Index which is a popular index to assess diversity. It is computed as follows:**
+That leaves `r format(nrow(netflix_films), big.mark = ",")` rows.
+
+::: {.callout}
+**🪤 The lopsided shelf trap**
+
+If almost every film were a documentary, the critic could answer "documentary" every time and look clever without reading a word.
+:::
+
+The three shelves are not the same size, so does the trap apply to us? The **Shannon Equitability Index** measures how even the shelves are:
 
 $$
-E_h=- \frac{\sum _{i=1}^{R}p_{i}\ln p_{i}}{\ln S}
+E_h=- \frac{\sum _{i=1}^{S}p_{i}\ln p_{i}}{\ln S}
 $$
 
-where:
-
--   *p~i~* is the proportion of the samples belonging to the *i*th group
-
--   *S* is the total number of groups
+Here $p_i$ is the share of films on shelf $i$ and $S$ is the number of shelves. It is 1 when all shelves are equally full and close to 0 when one shelf holds nearly everything.
 
 ```{r}
+# share of films on each shelf -> one evenness score
 shannon_index <- function(data_frame, class){
   result <- data_frame %>% 
     count({{ class }}) %>% 
@@ -163,12 +144,6 @@ shannon_index <- function(data_frame, class){
     pull(balance)
     return(result)
 }
-
-netflix_films %>%  
-    count(listed_in) %>% 
-    mutate(sum_n = sum(n)) %>% 
-    mutate(check =  - (n / sum(n) * log(n / sum(n) ))) %>% 
-    summarise(balance = sum(check)) 
 
 shannon_index_netflix <- netflix_films %>% 
   shannon_index(class = listed_in) %>%  
@@ -180,7 +155,7 @@ netflix_films  %>%
   add_count() %>% 
   ggplot(aes(film, fill = listed_in, label = n)) +
   geom_bar(position = position_fill(), color = "black") +
-  scale_fill_ipsum() +
+  scale_fill_blog() +
   scale_y_percent(n.breaks = 8) +
   labs(fill = NULL, x = NULL, y = "Percentage of film",
        title = "Number of film per category",
@@ -193,15 +168,15 @@ netflix_films  %>%
   coord_flip()  
 ```
 
-According to the **Shannon Equitability Index** the dataset is balanced. For this reason we can go on with our analysis.
+We get `r shannon_index_netflix`, close to 1, so no shelf drowns out the others. Still, documentaries are the biggest pile. Remember that for later.
 
-We are now going to count the number of words by category. Ideally words that are recurrent in a category will be very useful in the modelling part.
+# Which Words Give It Away?
 
-As can be seen from the plot the most recurrent word in a category is *documentary . As expected* it is present a lot in documentary.
-
-We can also notice that we have a problem with words like **find** and **finds**. This is a **stemming problem** but for the sake of this tutorial we will ignore this problem. If you are interested in what is stemming here the link to [the Wikipedia page](https://en.wikipedia.org/wiki/Stemming).
+Before training anyone, let us look over the critic's shoulder. Which words show up most on each shelf? We drop words like *the* and *and*, which appear everywhere and say nothing. They are called **stop words**.
 
 ```{r fig.height=10}
+# cut descriptions into words, drop stop words,
+# then keep the 15 most common on each shelf
 word_by_category <- 
   netflix_films %>% 
   unnest_tokens(word, description)  %>%
@@ -221,18 +196,23 @@ ggplot(word_by_category, aes(n, word, fill = listed_in)) +
              show.legend = FALSE) + 
   facet_wrap(vars(listed_in), scales = "free_y", ncol = 1) +
   scale_y_reordered() + 
-  scale_fill_ipsum() +
+  scale_fill_blog() +
   labs(y = NULL, x = "Number of word") +
   theme(text = element_text(size = 18)) +
   scale_size_continuous(range = c(3, 10))
 
 ```
 
-## Unsupervised Analysis
+Documentaries practically confess: many of them simply say *documentary*. The other two shelves are subtler.
 
-Finally we can start to model our data. The first step is to split our data in training and testing set, in addition in we will create some resampling folds to perform the cross validation.
+You may spot near-twins such as *find* and *finds*. Cutting words down to a common root is called [stemming](https://en.wikipedia.org/wiki/Stemming). We let the twins be.
+
+# Words into Numbers
+
+First we lock some films away. The critic learns from the **training** films only, and the **test** films are its final exam. We also cut the training films into ten slices, called **folds**, to rehearse with.
 
 ```{r}
+# a seed makes the random split the same every time
 set.seed(123)
 films_split <- initial_split(netflix_films, strata =  listed_in)
 
@@ -240,40 +220,34 @@ films_train <- training(films_split)
 films_test <- testing(films_split)
 
 set.seed(42)
+# ten slices of the training films, for rehearsals
 films_folds <- vfold_cv(films_train, strata = listed_in)
 ```
 
-From now on we will only work on the training `films_train` and `films_test`will be used just to assess the quality of our model on new data at the end on the analysis.
+The critic cannot read, but it can count. Imagine three tiny descriptions, after removing the stop words:
 
-A first type of analysis that we can make is performing a Principal Component Analysis. PCA is an unsupervised modelling analysis in which the original space generated by the predictors is transformed into another space in which the variance is maximized along the axis. On top of this PCA has another very interesting properties, the first PC is the one with the highest explained variance, the second PC is the second with the highest explained variance and so on.
+| Film | Words left |
+|---|---|
+| A | haunted, house |
+| B | haunted, school |
+| C | funny, dog |
 
-But, in order to use PCA we have to transform the word in a numerical matrix. A very effective way to do that is using **tf-idf**.
-
-In a very simple way **tf** e **idf.** The $tf$ part is defined as follow:
-
-$$
-{tf_{i,j}} ={\frac {n_{i,j}}{|d_{j}|}}
-$$
-
--   $n_{i,j}$ is the number of occurrence of the term $i$ in the document $j$
-
--   $|d_{j}|$ is the dimension of the document expressed in number of terms
-
-While the $idf$ parte is comuted as follow:
-
-$${idf_{i}} =\log _{10}{\frac {|D|}{|\{d:i\in d\}|}}$$
-
--   $|D|$ is the number of document in the collection
-
--   $|d_{j}|$ is the number of the document that contains the $i$ document
-
-In the end $tf-idf$ is computed as:
+For film A, *haunted* and *house* each make up half of the description. That share is the **term frequency**, $tf$. But *haunted* also appears in film B, while *house* appears nowhere else, so *house* tells us more about A. The **inverse document frequency** rewards rare words:
 
 $$
-\mathrm {(tf{\mbox{-}}idf)_{i,j}} =\mathrm {tf_{i,j}} \times \mathrm {idf_{i}} .
+idf_i = \ln\left(1 + \frac{\text{number of films}}{\text{films containing word } i}\right)
 $$
 
-As can be seen this matrix is very sparse and this is typical of text data.
+Multiply the two and you get **tf-idf**:
+
+![The scales of tf-idf: the rarer word is the heavier one.](/images/netflix/weights.svg)
+
+| Word in film A | $tf$ | $idf$ | tf-idf |
+|---|---|---|---|
+| haunted | 0.5 | $\ln(1 + 3/2) = 0.92$ | 0.46 |
+| house | 0.5 | $\ln(1 + 3/1) = 1.39$ | 0.69 |
+
+Do this for every word and every film and you get an enormous table made almost entirely of zeros, because each description uses only a few words.
 
 ```{r include=FALSE}
 data <- recipe(listed_in ~ description, films_train) %>% 
@@ -290,105 +264,32 @@ data[100:105, 1:5]  %>%
     
 ```
 
-```{r}
-films_rep_pca <- 
-  recipe(listed_in ~ description, films_train) %>% 
-  step_tokenize(description, options = list(lowercase = TRUE)) %>%
-  step_stopwords(all_predictors()) %>% 
-  step_tokenfilter(all_predictors()) %>% 
-  step_tfidf(all_predictors())  %>% 
-  step_normalize(all_numeric_predictors())  %>% 
-  step_pca(all_numeric_predictors(), num_comp = 10) 
-  
+::: {.callout}
+**🗺️ Looking instead of guessing**
 
-films_juice_pca <- 
-  films_rep_pca %>% 
-  prep() %>% 
-  juice()
-```
+Sometimes it is nicer to understand films than to sort them. What these numbers look like when nobody is grading, with maps and film recipes, has [its own story](/2026/12/13/map-of-films/).
+:::
 
-Looking at the **PCA** we can see that the first component divides quite well the Documentary and the Children & Family Movies while the second component divides Horror movies from the other two category.
+# Training the Critic
 
-```{r}
-p <- films_juice_pca %>% 
-  ggplot(aes(PC01, PC02, fill = listed_in)) +
-  geom_point(shape = 21, size = 8) +
-  scale_fill_ipsum(guide = 
-                       guide_legend(title = NULL, 
-                                    override.aes =
-                                        list(size = 10))) +
-  labs(x = "Principal component 1 (PC01)", 
-       y = "Principal component 2 (PC02)") +
-  theme(legend.position = "top",
-        text = element_text(size = 15)) 
-plotly::ggplotly(p)
-```
+Time for lessons. We turn every description into tf-idf numbers, keeping the 1,000 most common words, and hand them to a **linear support vector machine (SVM)**. Picture it drawing straight fences between the shelves, as far from the films as it can manage. It tends to do well with text.
 
-```{r}
-films_juice_pca %>% 
-  pivot_longer(PC01:PC02) %>% 
-  mutate(name = 
-           if_else(name == "PC01", 
-                   "Principal component 1\n(PC01)",
-                   "Principal component 2\n(PC02)")) %>% 
-  ggplot(aes(name, value)) +
-  geom_violin(aes(fill = listed_in), 
-              position = position_dodge(0.8), alpha = 0.8) +
-  geom_boxplot(aes(color = listed_in),  show.legend = FALSE,
-               position = position_dodge(0.8), width = 0.1) +
-  scale_fill_ipsum() +
-  labs(fill = NULL, x = NULL, y = NULL) +
-  theme(legend.position = "top")  +
-  scale_color_manual(values = rep("black", 3))
-```
-
-From the PCA we can obtain other information. Each principal component is a linear combination of the original columns. We can extract for each PC the word by which it is created by looking at the loading.
-
-```{r fig.height=14}
-pca_loading <- 
-  tidy(films_rep_pca %>% prep(), number = 6, type = "coef") %>% 
-  filter(component %in% paste0("PC", 1:2)) %>% 
-  mutate(terms = str_remove(terms, "tfidf_description_"))  %>% 
-  mutate(sign = if_else(value > 0, "Positive", "Negative")) 
-
-pca_loading %>%  
-  mutate(label = if_else(abs(value) > 0.25, 
-                         round(value, 1), NULL)) %>% 
-  group_by(component) %>% 
-  slice_max(n = 25, order_by = abs(value)) %>% 
-  mutate(terms = reorder_within(terms, value, component)) %>% 
-  ggplot(aes(x = value, y = terms, fill = sign)) +
-  geom_segment(aes(xend = 0, yend = terms), color = "grey50") +
-  geom_point(aes(size = abs(value)), shape = 21, 
-             color = "grey50", show.legend = FALSE) +
-  geom_text(aes(label = label), size = 2.5) +
-  facet_wrap(vars(component), scales = "free_y", ncol = 1) + 
-  scale_fill_manual(values = c("#de2d26", "#31a354")) +
-  labs(x = "Loading", y = NULL, 
-       title = "Top 25 word by component") +
-  scale_size_continuous(range = c(2, 10)) +
-  scale_y_reordered()  + 
-  theme(text = element_text(size = 15))
-```
-
-## Modelling
-
-Using the `recipes` a simple preprocessing recipe can be created. Then a model in this case a we are using linear support vector machine which works very well with text is created.
-
-```{r}
+```{r results='hide'}
+# the same word preparation, this time for the critic
 films_rep <- 
   recipe(listed_in ~ ., films_train) %>% 
   update_role(title, new_role = "ID") %>%
   step_tokenize(description, options = list(lowercase = TRUE)) %>%
   step_stopwords(all_predictors()) %>% 
-  step_tokenfilter(all_predictors()) %>% 
+  step_tokenfilter(all_predictors(), max_tokens = 1000) %>% 
   step_tfidf(all_predictors()) %>% 
   step_normalize(all_predictors())
   
 films_rep
 ```
 
-```{r}
+```{r results='hide'}
+# cost: how much a wrongly placed film is penalised
 svm_spec <- svm_linear(cost = 0.5) %>%
   set_engine("kernlab") %>%
   set_mode("classification")
@@ -396,9 +297,9 @@ svm_spec <- svm_linear(cost = 0.5) %>%
 svm_spec
 ```
 
-In order to train the model on our dataset we can take advantage of the `tidymodel` ecosystem and create a `workflow object` which can be seen as a place to store both preprocessing step and a model.
+A **workflow** keeps the word preparation and the model together, so they always travel as a pair. Then the rehearsal: train on nine folds, test on the tenth, and repeat until each fold has had its turn. This is **cross-validation**.
 
-```{r echo=TRUE}
+```{r echo=TRUE, results='hide'}
 films_wf <- workflow() %>%
   add_recipe(films_rep) 
 films_wf
@@ -406,6 +307,7 @@ films_wf
 doParallel::registerDoParallel(cores = 8)
 
 set.seed(1234)
+# the ten rehearsals
 sv_film_res <- films_wf %>% 
   add_model(svm_spec) %>%
   fit_resamples(
@@ -416,12 +318,10 @@ sv_film_res <- films_wf %>%
 ```
 
 ```{r include=FALSE}
-saveRDS(sv_film_res, "/Users/ieo5571/Documents/blog_data_science_bioinfo/Data/sv_film_res.RData")
+saveRDS(sv_film_res, "../../../Data/sv_film_res.RData")
 ```
 
-The accuracy achieved by this simple model is $68\%$ which is not extraordinary but is anyway good enough considering the little effort we have put. Moreover, if we create an empty model we obtain only an accuracy of $48\%$ .
-
-What is very good is that this model achieves a very high *specificity* which means that we have very low *false positive.* Which means that most of the time if for example it says "Documentary" it is actually a Documentary.
+Is the result any good? To know that, we need someone to beat. Meet the **lazy critic**, who ignores the description and always shouts the biggest shelf.
 
 ```{r}
 # NUll model
@@ -431,7 +331,8 @@ model_null <- null_model() %>%
   set_mode("classification")
 
 set.seed(1234)
-workflow() %>% 
+# the lazy critic: same rehearsals, no reading
+null_res <- workflow() %>% 
     add_recipe(films_rep) %>%
     add_model(model_null) %>%  
     fit_resamples(
@@ -440,7 +341,10 @@ workflow() %>%
         control = control_grid(save_pred = TRUE, verbose = TRUE)
     )  %>%  
     collect_metrics()
+null_res
 ```
+
+The lazy critic is right `r cv_lazy <- null_res$mean[null_res$.metric == "accuracy"]; scales::percent(cv_lazy, 1)` of the time. Ours:
 
 ```{r}
 sv_film_res_metrics <-
@@ -459,41 +363,40 @@ sv_film_res_metrics %>%
                 width=.2, size = 2)  +
   geom_point(shape = 21, show.legend = FALSE,
              size = 10)  +
-  scale_y_continuous(labels = 
-                         paste0(seq(0.5, 1, 0.015) * 100, "%"), 
-                     breaks = seq(0.5, 1, 0.015)) +
+  scale_y_continuous(labels = scales::percent) +
   labs(y = "10 folds cross validated value", x = NULL)  +
-  scale_fill_manual(values = c("#f9b4ab", "#264e70",
-                               "#679186", "#fdebd3"))
+  scale_fill_blog()
 ```
 
-Using the `vip` package we can compute what are the features that influence the most our prediction. As we could expect *documentary* is the most important word but other word seems to be very useful in the classification. Examples are:
+Our critic is right `r m <- collect_metrics(sv_film_res); scales::percent(m$mean[m$.metric == "accuracy"], 1)` of the time. No Oscar, but far better than shouting.
 
--   ***evil***
+![Reading one line is worth almost thirty points.](/images/netflix/lazy.svg)
 
--   ***Christmas***
+The other numbers in the chart, averaged over the three shelves, are these:
 
--   ***magic***
+- **Sensitivity:** of the films that really are on a shelf, how many the critic puts there.
+- **Specificity:** of the films that are not on a shelf, how many it keeps off.
+- **ROC AUC:** how well it ranks the right films above the wrong ones, where 0.5 is a coin toss.
+
+# What Does the Critic Listen To?
+
+Here is a neat trick. Shuffle one word's column, so it turns into nonsense, and see how much worse the critic gets. The more it suffers, the more it was relying on that word.
 
 ```{r fig.height=10}
 library(vip)
-films_train %>%  mutate(listed_in = factor(listed_in)) 
-
-films_train$listed_in %>%  unique()
-
-films_train$listed_in <- 
-    fct_relevel(films_train$listed_in , 
-                ref = "Children & Family Movies")
-
 set.seed(345)
+# shuffle each word three times and measure the damage
 films_imp <- films_wf %>%
   add_model(svm_spec) %>%
   fit(films_train) %>%
   extract_fit_parsnip() %>%
   vi(
-    method = "permute", nsim = 10,
+    method = "permute", nsim = 3, parallel = TRUE,
     target = "listed_in", metric = "accuracy",
-    pred_wrapper = kernlab::predict, 
+    pred_wrapper = function(object, newdata) {
+      newdata <- dplyr::select(newdata, -any_of(c("title", "listed_in")))
+      predict(object, new_data = newdata)$.pred_class
+    }, 
     train = juice(films_rep %>%  prep())
   )
 
@@ -510,22 +413,25 @@ films_imp %>%
   geom_point(size = 3) +
   theme(legend.position = "top") +
   labs(y = NULL, color = "Feature importance") + 
-  scale_color_viridis_c(option = "C")  +
+  scale_color_gradient(low = "#b6b0f2", high = blog_violet)  +
   guides(color = guide_colourbar(barwidth = 20, 
                                  title.position = "top")) 
 ```
 
-We can finally test out model on the test set and see if we overfitted or not.
+At the top are words that give a shelf away at once: *animated*, *spooky*, *demons*. With a thousand words to lean on, no single one carries much, because when one is scrambled others cover for it. Take the exact order lightly, too: each word was shuffled only three times and many are neck and neck.
+
+# The Exam
+
+Out come the test films the critic has never seen.
 
 ```{r}
+# train on all training films, then sit the exam once
 films_final <- films_wf %>%
   add_model(svm_spec) %>%
   last_fit(films_split, 
            metrics = metric_set(roc_auc, accuracy, 
                                 sens, spec))
 ```
-
-Looking at the metrics and the confusion matrix it seams that we do not overfitted to much.
 
 ```{r}
 collect_metrics(films_final) %>% 
@@ -541,42 +447,69 @@ collect_metrics(films_final) %>%
                color = "grey50") +
     geom_point(shape = 21, show.legend = FALSE,
                size = 10)  +
-    scale_y_continuous(labels = paste0(seq(0.5, 1, 0.015) *100, 
-                                     "%"), 
-                       breaks = seq(0.5, 1, 0.015)) +
+    scale_y_continuous(labels = scales::percent) +
     labs(y = NULL, x = NULL)  +
-    scale_fill_manual(values = c("#f9b4ab", "#264e70", 
-                               "#679186", "#fdebd3"))
+    scale_fill_blog()
 ```
+
+It scores `r t <- collect_metrics(films_final); scales::percent(t$.estimate[t$.metric == "accuracy"], 1)`, as good as in its rehearsals. So it did not simply memorise the training films.
+
+One number hides a lot, though. Where exactly does it go wrong? Read each row of this grid from the film's true shelf across to what the critic said.
 
 ```{r fig.height=10, fig.width=10}
+# count what each film was and what the critic said
 mat <- collect_predictions(films_final) %>% 
   janitor::clean_names()   %>%
-  conf_mat(pred_class, listed_in)   
+  conf_mat(listed_in, pred_class)   
 
 mat$table %>% 
-  data.frame()  %>% 
-  mutate(Prediction = 
-             str_replace(Prediction, 
-                         pattern = " & Family Movies",
-                         "\n& Family \nMovies"),
-         Truth = 
-             str_replace(Truth, 
-                         pattern = " & Family Movies",
-                         "\n& Family \nMovies")) %>% 
-  
-  ggplot(aes(Prediction, Truth, fill = Freq))  +
-  geom_bin2d(bins = 100, color = "black") +
-  geom_text(aes(label = Freq), size = 10) +
-  scale_fill_continuous(type = "viridis")  +
-  labs(x = "Predicted class", y = "True class", 
-       fill = "Frequency") +
-  theme(legend.position = "top") +
+  data.frame() %>% 
+  mutate(across(c(Prediction, Truth),
+                ~ fct_recode(.x, Family = "Children & Family Movies",
+                             Horror = "Horror Movies"))) %>% 
+  ggplot(aes(Prediction, Truth, fill = Freq)) +
+  geom_tile(colour = "white", linewidth = 2) +
+  geom_text(aes(label = Freq, colour = Freq > 80), size = 9,
+            fontface = "bold", show.legend = FALSE) +
+  scale_colour_manual(values = c("#171a2b", "white")) +
+  scale_fill_gradient(low = "#eceaff", high = blog_violet, guide = "none") +
+  labs(title = "Documentaries are easy, horror is hard",
+       subtitle = "Test films: what they are vs what the model said",
+       x = "The model said", y = "It really is") +
   coord_fixed() +
-  guides(fill = guide_colourbar(barwidth = 15), 
-         text  = element_text(size = 10)) 
+  theme(panel.grid = element_blank())
 ```
 
-# End
+`r tab <- mat$table; hit <- diag(tab) / colSums(tab); names(hit) <- colnames(tab); ""`The critic gets `r scales::percent(hit[["Documentaries"]], 1)` of the documentaries right, `r scales::percent(hit[["Children & Family Movies"]], 1)` of the family films and `r scales::percent(hit[["Horror Movies"]], 1)` of the horror films. Of the `r sum(tab[, "Horror Movies"])` horror films in the exam, `r tab["Children & Family Movies", "Horror Movies"]` are taken for family films and `r tab["Documentaries", "Horror Movies"]` for documentaries. A haunted house and a family house use the same word, and our critic cannot hear the creepy music.
 
-We have made through this analysis. In doing so, we have learnt that text data are very sparse, but linear models like PCA and linear SVM work very well with those type of data.
+![The report card. Horror is still bottom of the class.](/images/netflix/report.svg)
+
+::: {.callout}
+**🪤 The one-score trap**
+
+An overall score of `r scales::percent(t$.estimate[t$.metric == "accuracy"], 1)` sounds fine. It hides a critic that still misses one horror film in three. Always open the report card shelf by shelf before trusting a single number.
+:::
+
+# Why Is Horror Still the Hardest?
+
+Let us play detective. Three clues are waiting.
+
+```{r}
+# which of horror's favourite words are favourites elsewhere too?
+favourite <- word_by_category %>% 
+  mutate(word = sub("___.*", "", as.character(word)))
+is_horror <- favourite$listed_in == "Horror Movies"
+borrowed <- intersect(favourite$word[is_horror], favourite$word[!is_horror])
+```
+
+**Clue 1: the smallest shelf.** The critic studied only `r sum(films_train$listed_in == "Horror Movies")` horror films, against `r sum(films_train$listed_in == "Children & Family Movies")` family films and `r sum(films_train$listed_in == "Documentaries")` documentaries. It has simply seen less horror.
+
+**Clue 2: borrowed words.** Of horror's `r sum(is_horror)` favourite words, `r length(borrowed)` are favourites on another shelf too: *`r paste(sort(borrowed), collapse = ", ")`*. A documentary often says *documentary*. Horror has no password like that. It starts with a young family in a new home, exactly like a film for children. The difference is what happens next, and one line rarely says.
+
+**Clue 3: the size of the dictionary.** An earlier version of this critic knew only the 100 most common words, and it found about one horror film in four. Giving it 1,000, with room for *spooky* and *demons*, took it to two in three. That was the big fix. What is left is harder: counting words forgets their order and their mood, and horror lives in the mood.
+
+# The Credits
+
+One line of text and some counting already beat the lazy critic by a wide margin. But the critic is only as good as the clues. Documentaries announce themselves. Horror films like to keep a secret.
+
+So on Friday night, trust the critic about the documentary. Keep the blanket ready for everything else.

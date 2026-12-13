@@ -5,6 +5,7 @@ theme: hugo-lithium
 ignoreFiles:
   - \.Rmd$
   - \.Rmarkdown$
+  - \.qmd$
   - _cache$
   - \.knit\.md$
   - \.utf8\.md$
@@ -29,6 +30,19 @@ menu:
       weight: 4
       url: https://github.com/EmanuelSoda/
 params:
+  # Topics for the home page filters: post folder name, then its topics.
+  # A post that is not listed only shows under "All".
+  topics:
+    2022-08-03-vehicle-speed-on-different-grounds: [R]
+    2022-08-06-netflix-description-analysis: [R]
+    2023-05-28-the-curse-of-dimensionality: [R]
+    2024-01-04-solving-the-tribonacci-riddle-finding-2024-in-the-sequence: [Python]
+    2024-01-04-unraveling-the-mystery-of-the-goat-tower-a-probabilistic-approach: [R]
+    2024-01-07-can-you-fold-all-your-socks: [R]
+    2025-12-22-king-markov-and-his-island-kingdom: [R, Python]
+    2026-06-16-optimal-transport-from-monge-to-single-cells: [Python]
+    2026-12-12-mendelian-randomisation-hdl: [Python]
+    2026-12-13-map-of-films: [R]
   MathJaxCDN: https://cdnjs.cloudflare.com/ajax/libs
   MathJaxVersion: 3.2.2
   description: Notes on data science and bioinformatics.
@@ -38,17 +52,17 @@ params:
       text: "Hi, I'm Emanuel! 👋 Science fan 🔬, traveller ✈️ and keen eater 🍝."
       pros: "whatever survives peer review becomes a post in R or Python 🐍."
       cons: "I'll order the dish I can't pronounce, call it data collection 📊 and go back for seconds 😋."
-      postsLabel: "Emanuel’s posts"
+      postsLabel: "Posts"
       postsLink: "authors/emanuel-soda/"
-      githubLabel: "Emanuel’s GitHub"
+      githubLabel: "GitHub"
       githubLink: "https://github.com/EmanuelSoda/"
     - name: "Maria Rosaria Nucera"
       text: "Hi, I'm Maria Rosaria! 👋 Bioinformatician 🧬 currently exiled in Melbourne 🦘 and PhD survivor 🎓."
       pros: "passionate about transcriptomics 🧫 and now into pharmacogenomics 💊."
       cons: "I'll probably waste time chasing my next crush 💘 and neglect this blog soon (sorry 🙈)."
-      postsLabel: "Maria Rosaria’s posts"
+      postsLabel: "Posts"
       postsLink: "authors/maria-rosaria-nucera/"
-      githubLabel: "Maria Rosaria’s GitHub"
+      githubLabel: "GitHub"
       githubLink: "https://github.com/MariaRosariaNucera/"
   favicon: favicon.ico
   highlightjsCDN: https://cdnjs.cloudflare.com/ajax/libs

@@ -5,10 +5,70 @@ date: '2022-07-15'
 slug: hello-world
 authors:
 - Emanuel Soda
-description: "A short introduction to the blog and its author."
+description: "A short hello: who I am, what this blog is for, and where to start."
 categories: []
 tags: []
-draft: true
 ---
-Hello there! I am Emanuel a PhD student in Data Analytics and Decision Sciences at the Politecnico di Mialno. I am passionate about data science and bioinformatics. In this blog, we will talk about data science and bioinformatics trying to explain in a simple way concepts that could be difficult at first sight. 
 
+Hello there! 👋 I am Emanuel, a PhD student in Data Analytics and Decision Sciences at the Politecnico di Milano. I am passionate about **data science** and **bioinformatics**, and also about travelling ✈️ and eating well 🍝.
+
+![Hello, World!](/images/hello/wave.svg)
+
+# Why This Blog?
+
+Some ideas look difficult at first sight. Very often they are not: they were just introduced badly, with a wall of symbols and no picture. Here we will talk about data science and bioinformatics and try to explain those ideas **in a simple way**.
+
+The recipe is always the same:
+
+1. **Start with a picture** you can hold in your head: a king visiting islands, a pile of earth to move, ten goats and a tower.
+2. **Build a small version in code**, in R or Python, that you can run yourself.
+3. **Check what it really does**, including the places where it breaks.
+
+# The First Analysis
+
+Every programmer's first program prints *Hello World*. Every data scientist's first instinct is to count something. So let's do both.
+
+```{r include=FALSE}
+knitr::opts_chunk$set(warning = FALSE, message = FALSE)
+```
+
+```{r fig.height=3.5, fig.width=8}
+library(tidyverse)
+source("../../../R/blog_theme.R")   # the blog's colours and fonts
+
+greeting <- "Hello World"
+print(greeting)
+
+# split into single characters, drop the space, count each letter
+counts <- tibble(letter = str_split(greeting, "")[[1]]) %>% 
+  filter(letter != " ") %>% 
+  count(letter)
+
+ggplot(counts, aes(fct_reorder(letter, n, .desc = TRUE), n, fill = n == max(n))) +
+  geom_col(show.legend = FALSE) +
+  scale_fill_manual(values = c("#8a8fa3", "#4a3fd6")) +
+  labs(x = NULL, y = "times") +
+  theme_blog(base_size = 16)
+```
+
+The winner is **l**, with `r max(counts$n)` appearances out of `r sum(counts$n)` letters. Sample size: one greeting. Please do not cite this.
+
+::: {.callout}
+**🔍 The one serious bit**
+
+That is already the shape of almost every analysis here: take something raw, cut it into pieces, count, draw, and then ask how much you can really trust the picture.
+:::
+
+# Where to Go Next
+
+| If you feel like... | Try |
+|---|---|
+| 👑 a story | [Good King Markov and his island kingdom](/2025/12/22/king-markov-and-his-island-kingdom/) |
+| 🐐 a riddle | [The Goat Tower](/2024/01/04/unraveling-the-mystery-of-the-goat-tower-a-probabilistic-approach/) |
+| ⛰️ moving earth | [Optimal transport, from Monge to single cells](/2026/06/16/optimal-transport-from-monge-to-single-cells/) |
+| 🧬 genes and hearts | [Mendelian randomisation and the good cholesterol](/2026/12/12/mendelian-randomisation-good-cholesterol/) |
+| 🛼 wheels | [Vehicle speed on different grounds](/2022/08/03/vehicle-speed-on-different-grounds/) |
+
+I share this blog with **Maria Rosaria Nucera**, so expect two voices.
+
+Pull up a chair. The first course is served. 🍝

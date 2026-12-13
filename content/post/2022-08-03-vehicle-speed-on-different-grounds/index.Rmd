@@ -14,6 +14,7 @@ tags: []
 # Import libraries
 ```{r,warning=FALSE,message=FALSE}
 library("tidyverse")
+source("../../../R/blog_theme.R")
 ```
 
 # Import data
@@ -34,7 +35,7 @@ Their speed is computed on 5 different grounds:
 
 The aim of the analysis is to observe the distribution of the speed of each vehicle to assess which one is faster.
 ```{r,message=FALSE}
-frac<-readxl::read_excel("/Users/MariaRosariaNucera/Desktop/blog_data_science_bioinfo/Data/speed.xlsx")
+frac<-readxl::read_excel("../../../Data/speed.xlsx")
 ```
 
 # Pivot dataframe
@@ -71,16 +72,13 @@ ggplot(frac, aes(x = vehicle, y = speed)) +
   coord_flip() +
   ylim(0, 50) +
   labs(color = "Ground", x = NULL, y = "Speed") +
-  scale_fill_gradient(low = "white", high = "black") +
+  scale_fill_gradient(low = "#eceaff", high = blog_violet) +
   scale_colour_manual(
     values =
-      c(
-        "royalblue", "#FAB95B", "#827397", "darkgreen",
-        "#AF6B58"
-      ),
+      c("#3b82c4", "#e9a100", "#8a8fa3", "#2a9d8f", "#e0392f"),
     limits = c("wet", "sandy", "rock", "hill", "flat")
   ) +
-  theme_light() +
+  theme_blog() +
   guides(colour = guide_legend(override.aes = list(size = 5)))
 ```
 

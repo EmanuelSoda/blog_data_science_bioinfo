@@ -28,9 +28,16 @@
     </details>
     {{ end }}
 
-    <div class="article-content">
+    {{/* plots get a violet frame, except in posts Maria co-wrote */}}
+    <div class="article-content{{ if not (in (.Params.authors | default slice) "Maria Rosaria Nucera") }} framed{{ end }}">
       {{ .Content }}
     </div>
+    {{ if eq .Section "post" }}
+    <nav class="pager" aria-label="More posts">
+      {{ with .PrevInSection }}<a href="{{ .RelPermalink }}"><small>← Older post</small>{{ .Title }}</a>{{ end }}
+      {{ with .NextInSection }}<a href="{{ .RelPermalink }}"><small>Newer post →</small>{{ .Title }}</a>{{ end }}
+    </nav>
+    {{ end }}
   </article>
 
   {{ if $hasToc }}

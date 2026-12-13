@@ -17,13 +17,18 @@ editor_options:
 
 ```{r include=FALSE}
 library(tidyverse)
-library(keras)
+knitr::opts_chunk$set(warning = FALSE, message = FALSE)
 library(tidymodels)
-theme_set(theme_light(base_size = 15))
+source("../../../R/blog_theme.R")
+theme_set(theme_blog())
 n_data_points <- 2000
 ```
 
 # Introduction
+
+A handwritten 7 looks simple. For a computer it is 784 numbers, one for every pixel. Nobody can picture 784 directions, so we ask for a favour: flatten them onto a page and keep similar digits close together.
+
+![From 784 numbers per digit to just two.](/images/digits/squeeze.svg)
 
 In the complex world of data analysis, the 'curse of dimensionality' often looms large, presenting unique challenges and opportunities. This blog post delves into the intricacies of this phenomenon, employing the widely-used MNIST dataset to illustrate how dimensionality reduction techniques can unveil patterns and insights hidden in high-dimensional data.
 
@@ -46,19 +51,19 @@ extract_value <- function(index) {
 
 # Using the MNIST Dataset
 
-We begin our journey with the MNIST dataset, a simple yet powerful collection of handwritten digits. To make our analysis manageable, we'll focus on a subset of 5,000 records. Our R environment is set up with essential libraries like tidyverse, keras, and tidymodels, ensuring a smooth analytical process.
+We begin our journey with the MNIST dataset, a simple yet powerful collection of handwritten digits. To make our analysis manageable, we'll focus on a subset of 2,000 records. Our R environment is set up with essential libraries like tidyverse, keras, and tidymodels, ensuring a smooth analytical process.
 
 ```{r}
-keras::use_condaenv("r-keras")
-mnist <- keras::dataset_mnist()
-mnist_data_original <- mnist$train$x
-mnist_label <- as.character(mnist$train$y)[1:n_data_points]
+reticulate::use_condaenv("r-keras")
+mnist <- reticulate::import("keras")$datasets$mnist$load_data()
+mnist_data_original <- mnist[[1]][[1]]
+mnist_label <- as.character(mnist[[1]][[2]])[1:n_data_points]
 
-mnist_data <- keras::array_reshape(mnist_data_original,
+mnist_data <- reticulate::array_reshape(mnist_data_original,
                                    c(nrow(mnist_data_original), 784))
 mnist_data <- mnist_data / 255
 
-# Subset the data taking only the first 10000
+# Subset the data taking only the first 2000
 mnist_data <- mnist_data[1:n_data_points, 1:ncol(mnist_data)]
 
 ```
@@ -66,12 +71,6 @@ mnist_data <- mnist_data[1:n_data_points, 1:ncol(mnist_data)]
 # Visualizing High-Dimensional Data
 
 Visual representation plays a crucial role in understanding high-dimensional data. Using ggplot, we extract and plot 12 random digits from the MNIST dataset. This visual exploration is our first step in grasping the complexity of the data we're dealing with.
-
--   **PCA Analysis:** We start with PCA, projecting our data onto a plane defined by the first two principal components. This transformation provides insights into the inherent structure of the data.
-
--   **UMAP Exploration:** Next, UMAP takes us further, offering a nuanced view that respects the manifold structure of the data.
-
--   **MDS Comparison:** Finally, MDS, including both classical and Sammon mapping, gives us another angle to understand our dataset's underlying geometry.
 
 ```{r}
 list_rbind(map(sample.int(n = 2000, size = 12), extract_value)) %>% 
@@ -90,7 +89,7 @@ PCA Analysis: We start with PCA, projecting our data onto a plane defined by the
 
 UMAP Exploration: Next, UMAP takes us further, offering a nuanced view that respects the manifold structure of the data.
 
-MDS Comparison: Finally, MDS, including both classical and Sammon mapping, gives us another angle to understand our dataset's underlying geometry.
+MDS Comparison: Finally, MDS, including both non-metric and Sammon mapping, gives us another angle to understand our dataset's underlying geometry.
 
 ```{r}
 order <- as.character(0:9)
@@ -104,7 +103,7 @@ mnist_pca_tibble <- broom::augment(mnist_pca) %>%
 plot_pca <- ggplot(mnist_pca_tibble, aes(PC1, PC2, color = label)) +
   #geom_point(size = 2, alpha = 0.7) + 
   geom_text(aes(label = label), size = 7, show.legend = FALSE) + 
-  ggsci::scale_color_rickandmorty() 
+  scale_colour_blog() 
 
 
 
@@ -120,13 +119,13 @@ mnist_umap_tibble <- as_tibble(mnist_umap) %>%
 
 plot_umap <- ggplot(mnist_umap_tibble, aes(UMAP1, UMAP2, color = label)) +
   geom_text(aes(label = label), size = 7, show.legend = FALSE) +
-  ggsci::scale_color_rickandmorty() 
+  scale_colour_blog() 
 plot_umap
 
 
 plotly::ggplotly(ggplot(mnist_umap_tibble, aes(UMAP1, UMAP2, color = label, label = label_with_order)) +
   geom_point(size = 7, show.legend = FALSE) +
-  ggsci::scale_color_rickandmorty() )
+  scale_colour_blog() )
   
 
 # MDS
@@ -140,7 +139,7 @@ mds_sammon <-  as_tibble(MASS::sammon(mnist_data_distance)$points)  %>%
     mutate(label = factor(mnist_label, levels = order))  
 
 ggplot(mds_sammon, aes(MDS1, MDS2, color = label)) +
-    geom_point(size = 2, alpha = 0.7) + ggsci::scale_color_rickandmorty() 
+    geom_point(size = 2, alpha = 0.7) + scale_colour_blog() 
 
 patchwork::wrap_plots(plot_pca, plot_umap) +
   patchwork::plot_layout(guides = 'collect')
@@ -204,10 +203,10 @@ mnist_distances %>%
        title = "MNIST pairwise distances", fill = NULL, 
        caption = "Emanuel Michele Soda")  +
   scale_y_continuous(labels = scales::comma) +
-  ggsci::scale_fill_cosmic()  +
+  scale_fill_blog()  +
   theme(
-    text = element_text(family = "Palatino", size = 24), 
-    plot.title = element_text(size = 30, vjust = 0, face = "bold.italic"),
+    text = element_text(size = 22), 
+    plot.title = element_text(size = 28, face = "bold"),
     plot.caption = element_text(size = 10)
     )
 ```
@@ -224,13 +223,13 @@ mnist_data_distance <- tibble(distances = mnist_data_distance)
 
 mnist_data_distance %>%  
     ggplot(aes(distances)) +
-    geom_histogram(bins = 100, fill = "steelblue") +
+    geom_histogram(bins = 100, fill = blog_violet) +
     labs(x = paste0("Pairwise euclidean distances in ", ncol(mnist_data), 
                     " dimensions")) 
 ```
 
 # UMAP Clustering Examples
-To bring our exploration to a close, we examine specific examples of numbers obtained using UMAP clustering. This section highlights how different representations of the digit 'one' cluster together, providing a tangible example of UMAP's power in grouping similar data points.
+To bring our exploration to a close, we examine specific examples of numbers obtained using UMAP clustering. This section highlights how different representations of the digit 'one' cluster together, providing a tangible example of UMAP's power in grouping similar data points. The second set of pictures shows that some 9s and 7s are very easy to mistake for ones.
 
 ```{r}
 # mmoving from left too right we have tilted ones

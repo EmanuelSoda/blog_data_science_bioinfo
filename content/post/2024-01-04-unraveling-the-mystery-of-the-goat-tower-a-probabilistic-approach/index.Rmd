@@ -13,7 +13,8 @@ tags: []
 
 ```{r include=FALSE}
 library(tidyverse)
-theme_set(theme_bw())
+source("../../../R/blog_theme.R")
+theme_set(theme_blog())
 ```
 
 # Introduction
@@ -112,7 +113,7 @@ tibble(goat_on_roof = as.factor(goat_on_roof)) %>%
     group_by(goat_on_roof) %>% 
     count(goat_on_roof, sort = TRUE) %>% 
     ggplot(aes(goat_on_roof, n))+
-    geom_col(fill = "#488286") +
+    geom_col(fill = blog_violet) +
     scale_y_continuous(labels = scales::comma) +
     labs(x= "# of Goat on the roof", y= "Number of positive simulation")
   
@@ -137,16 +138,24 @@ multi_goat %>%
     ggplot(aes(goat_on_roof, n, fill = number_goat_floar))+
     geom_col(position = position_dodge()) +
     scale_y_continuous(labels = scales::comma)  +
-    scale_fill_brewer(palette = "Set3") +
+    scale_fill_blog() +
     labs(x = "# of goat on the roof", y = "Number of positive simulation",
          fill = "# of goats \n and floors")
 ```
 
+### **The Exact Answer**
+
+This riddle does have a formula. It is the classic *parking problem*, with goats as cars and floors as parking spaces. For $n$ goats and $n$ floors, the probability that nobody ends up on the roof is
+
+$$
+P_n = \frac{(n+1)^{n-1}}{n^n}
+$$
+
+For our ten goats this is $11^9 / 10^{10} \approx 23.6\%$, which is what the simulation found.
+
 ### **Conclusion**
 
-The Goat Tower Riddle, at its core, is a splendid demonstration of how simulation can be a powerful tool in solving probability problems, especially when traditional mathematical formulas are complex or infeasible. In this case, the riddle posed a scenario where calculating probabilities through conventional means would have been cumbersome and intricate. However, by turning to simulation, we bypassed the need for explicit formulaic solutions.
-
-Our approach, leveraging the capabilities of R programming, was to replicate the scenario numerous times. The high volume of iterations allowed us to observe the outcomes and measure probabilities based on empirical data rather than theoretical calculations. Each iteration of the simulation represented a unique unfolding of events, capturing the essence of randomness and choice inherent in the riddle.
+The Goat Tower Riddle shows what simulation is good for. We did not need to know the formula to get the answer: we replayed the scenario many times and counted. The formula then confirms the result, and the simulation also gives us things the formula above does not, such as how many goats typically end up on the roof.
 
 ## Watch the Goats Climb
 
