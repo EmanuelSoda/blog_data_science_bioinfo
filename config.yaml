@@ -35,7 +35,7 @@ params:
   headline: "Data science and bioinformatics, explained from the ground up"
   introAuthors:
     - name: "Emanuel Soda"
-      text: "Hi, I'm Emanuel! I like science, travel and food. My ideal experiment: fly somewhere new, order the dish I can't pronounce and call it data collection. The sample size is never big enough, so I always go back for seconds. Whatever survives peer review becomes a post in R or Python."
+      text: "Hi, I'm Emanuel! 👋 I like science 🔬, travel ✈️ and food 🍝. My ideal experiment: fly somewhere new, order the dish I can't pronounce and call it data collection 📊. The sample size is never big enough, so I always go back for seconds 😋. Whatever survives peer review becomes a post in R or Python 🐍."
       postsLabel: "Emanuel’s posts"
       postsLink: "authors/emanuel-soda/"
       githubLabel: "Emanuel’s GitHub"
