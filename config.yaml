@@ -106,11 +106,20 @@ params:
       githubLabel: "GitHub"
       githubLink: "https://github.com/MariaRosariaNucera/"
   favicon: favicon.ico
+  # Visit counts: put your goatcounter.com site code here to turn them on.
+  goatcounter: "emanuelsoda"
+  # Comments: enable GitHub Discussions, install github.com/apps/giscus, then paste the id from giscus.app.
+  giscus:
+    repoid: R_kgDOHqYdeg
+    category: Announcements
+    categoryid: DIC_kwDOHqYdes4DNZLu
   highlightjsCDN: https://cdnjs.cloudflare.com/ajax/libs
   highlightjsTheme: atom-one-dark
   customCSS:
     - css/grid.css
   highlightjsVersion: 11.11.1
+outputs:
+  home: [HTML, RSS, JSON]
 markup:
   defaultMarkdownHandler: goldmark
   goldmark:

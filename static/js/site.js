@@ -27,7 +27,7 @@ function say(en, it) { return document.documentElement.lang.indexOf('it') === 0 
     addEventListener('scroll', scrolled, { passive: true });
     scrolled();
 
-    document.querySelectorAll('.article-content pre.r, .article-content pre.python').forEach(function (pre) {
+    document.querySelectorAll('.article-content pre.r, .article-content pre.python, .cite pre').forEach(function (pre) {
       var box = document.createElement('div');
       box.className = 'code';
       pre.parentNode.insertBefore(box, pre);
@@ -43,20 +43,46 @@ function say(en, it) { return document.documentElement.lang.indexOf('it') === 0 
     });
   }
 
-  // home: topic filters
+  // home: topic filters and search, which narrow the same grid
   var filters = document.querySelector('.filters');
-  if (filters) {
-    filters.hidden = false;
+  var search = document.querySelector('.search');
+  if (filters && search) {
+    var topic = '', words = [], full = {}, asked = false;
+    var plain = function (t) { return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
+    var show = function () {
+      var shown = 0;
+      document.querySelectorAll('.grid .card').forEach(function (card, i) {
+        var text = plain(card.textContent + ' ' + (full[card.getAttribute('href')] || ''));
+        card.hidden = (!!topic && card.dataset.topics.split(' ').indexOf(topic) < 0) ||
+          !words.every(function (w) { return text.indexOf(w) > -1; });
+        card.classList.toggle('hero', !topic && !words.length && i === 0);
+        if (!card.hidden) shown++;
+      });
+      document.querySelector('.none').hidden = shown > 0;
+    };
+    filters.hidden = search.hidden = false;
     filters.onclick = function (e) {
       var chip = e.target.closest('button');
       if (!chip) return;
-      var topic = chip.dataset.topic;
+      topic = chip.dataset.topic;
       filters.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b === chip); });
-      document.querySelectorAll('.grid .card').forEach(function (card, i) {
-        card.hidden = !!topic && card.dataset.topics.split(' ').indexOf(topic) < 0;
-        card.classList.toggle('hero', !topic && i === 0);
-      });
+      show();
     };
+    // the posts' full text is fetched only once somebody wants to search
+    var load = function () {
+      if (asked) return;
+      asked = true;
+      fetch(search.dataset.index).then(function (r) { return r.json(); }).then(function (posts) {
+        posts.forEach(function (p) { full[p.u] = p.x; });
+        show();
+      }, function () { asked = false; }); // until then, titles and descriptions still match
+    };
+    search.addEventListener('focus', load);
+    search.addEventListener('input', function () {
+      load();
+      words = plain(search.value).split(/\s+/).filter(Boolean);
+      show();
+    });
   }
 
   // Liquid glass: bend what is behind the rim of each glass surface.

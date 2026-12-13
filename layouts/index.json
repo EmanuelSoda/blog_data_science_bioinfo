@@ -1,0 +1,6 @@
+{{- $out := slice -}}
+{{- range where .Site.RegularPages "Section" "post" -}}
+  {{- $text := .Content | replaceRE `(?s)<(script|style|svg)\b.*?</(script|style|svg)>` " " | plainify | htmlUnescape -}}
+  {{- $out = $out | append (dict "u" .RelPermalink "x" $text) -}}
+{{- end -}}
+{{- $out | jsonify -}}

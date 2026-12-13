@@ -32,3 +32,15 @@ other = "Cons"
 other = "Main"
 [theme]
 other = "Switch colour mode"
+[cite]
+other = "Cite this post"
+[source]
+other = "Source code on GitHub"
+[readNext]
+other = "Read next"
+[comments]
+other = "Comments"
+[search]
+other = "Search posts"
+[noResults]
+other = "No posts match. Try another word."

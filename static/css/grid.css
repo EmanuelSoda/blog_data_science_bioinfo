@@ -380,3 +380,15 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .lang { flex: none; margin-left: 12px; line-height: 30px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); font-size: .8125rem; font-weight: 700; text-decoration: none; }
 @media (max-width: 599px) { .lang { margin-left: 2px; padding: 0 7px; font-size: .75rem; } .nav-links li:nth-child(4) { display: none; } } /* GitHub stays in the footer and the author cards */
 @media (max-width: 374px) { .nav { margin: 0 6px; padding-left: 8px; } .nav-links { font-size: 13px; } .nav-links li { margin-right: 1px; } .nav-links a { min-width: 32px; } .theme { width: 30px; } }
+.search { display: block; box-sizing: border-box; width: 100%; max-width: 420px; min-height: 44px; margin: 0 0 12px; padding: 0 18px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--card) 72%, transparent); color: var(--text); font: 1rem var(--sans); }
+.search[hidden], .none[hidden] { display: none; }
+.none { color: var(--muted); }
+.cite { margin-top: 56px; }
+.cite summary { min-height: 44px; line-height: 44px; font-weight: 700; color: var(--accent); cursor: pointer; }
+.cite p { overflow-wrap: anywhere; }
+.cite pre { overflow-x: auto; }
+.source a { display: inline-block; min-height: 44px; line-height: 44px; }
+.next { margin-top: 40px; }
+.next h2 { margin: 0 0 16px; font-size: 1.5rem; }
+.next .pager { margin-top: 0; }
+.comments { margin-top: 40px; }

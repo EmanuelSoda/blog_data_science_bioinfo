@@ -1,0 +1,22 @@
+{{/* giscus: off until params.giscus.categoryid is set (needs GitHub Discussions and the giscus app) */}}
+{{ with .Site.Params.giscus }}{{ if .categoryid }}
+<section class="comments" aria-label="{{ i18n "comments" }}"></section>
+<script>
+(function () {
+  var root = document.documentElement;
+  var s = document.createElement('script');
+  s.src = 'https://giscus.app/client.js';
+  s.async = true;
+  s.crossOrigin = 'anonymous';
+  var set = { repo: 'EmanuelSoda/blog_data_science_bioinfo', 'repo-id': {{ .repoid }}, category: {{ .category }}, 'category-id': {{ .categoryid }},
+    mapping: 'pathname', strict: '1', 'reactions-enabled': '1', loading: 'lazy', lang: {{ $.Lang }}, theme: root.dataset.theme || 'preferred_color_scheme' };
+  Object.keys(set).forEach(function (k) { s.setAttribute('data-' + k, set[k]); });
+  document.querySelector('.comments').appendChild(s);
+  // follow the light/dark switch
+  new MutationObserver(function () {
+    var frame = document.querySelector('iframe.giscus-frame');
+    if (frame) frame.contentWindow.postMessage({ giscus: { setConfig: { theme: root.dataset.theme } } }, 'https://giscus.app');
+  }).observe(root, { attributeFilter: ['data-theme'] });
+})();
+</script>
+{{ end }}{{ end }}

@@ -12,3 +12,8 @@
 <meta property="og:site_name" content="{{ .Site.Title }}">
 {{ if and .IsPage (eq .Section "post") }}<meta property="og:type" content="article">{{ end }}
 <meta name="twitter:card" content="summary_large_image">
+{{ if .IsTranslated }}{{ range .AllTranslations }}
+<link rel="alternate" hreflang="{{ .Lang }}" href="{{ .Permalink }}">{{ if eq .Lang "en" }}
+<link rel="alternate" hreflang="x-default" href="{{ .Permalink }}">{{ end }}{{ end }}{{ end }}
+{{/* visit counts without cookies; off until params.goatcounter holds the site code */}}
+{{ with .Site.Params.goatcounter }}<script data-goatcounter="https://{{ . }}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>{{ end }}

@@ -24,6 +24,8 @@
   {{ end }}
   {{ if eq .Kind "term" }}<header class="intro"><p class="kicker">{{ i18n "author" }}</p><h1>{{ .Title }}</h1></header>{{ end }}
   {{ if .IsHome }}
+  <input type="search" class="search" hidden placeholder="{{ i18n "search" }}" aria-label="{{ i18n "search" }}" data-index="{{ "index.json" | relLangURL }}" autocomplete="off">
+  <p class="none" role="status" hidden>{{ i18n "noResults" }}</p>
   <div class="filters" role="group" aria-label="{{ i18n "filter" }}" hidden>
     <button type="button" data-topic="" aria-pressed="true">{{ i18n "all" }}</button>
     {{ range slice "R" "Python" }}<button type="button" data-topic="{{ . }}" aria-pressed="false">{{ . }}</button>{{ end }}
