@@ -1,8 +1,12 @@
 <nav class="nav" aria-label="Main">
-  <a href="{{ "/" | relURL }}" class="nav-logo"><img src="{{ "images/logo.svg" | relURL }}" width="32" height="32" alt=""><span>{{ .Site.Title }}</span></a>
+  <a href="{{ "/" | relURL }}" class="nav-logo">{{ readFile "static/images/logo.svg" | replaceRE `<svg (.*?)role="img" aria-label="[^"]*"` `<svg class="logo" width="32" height="32" aria-hidden="true" focusable="false" $1` | safeHTML }}<span>{{ .Site.Title }}</span></a>
   <ul class="nav-links">
     {{ range .Site.Menus.main }}
     <li><a href="{{ .URL }}"{{ if eq .URL $.RelPermalink }} aria-current="page"{{ end }}>{{ .Name }}</a></li>
     {{ end }}
   </ul>
+  <button type="button" class="theme" aria-label="Switch colour mode" hidden>
+    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg>
+  </button>
 </nav>

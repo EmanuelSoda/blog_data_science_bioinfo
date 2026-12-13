@@ -75,7 +75,7 @@
       var qx = Math.abs(dx) - (w / 2 - radius), qy = Math.abs(dy) - (h / 2 - radius);
       var out = Math.hypot(Math.max(qx, 0), Math.max(qy, 0));
       var depth = radius - out - Math.min(Math.max(qx, qy), 0); // distance in from the edge
-      var push = Math.pow(Math.max(0, 1 - depth / bezel), 2);
+      var push = Math.pow(Math.max(0, 1 - depth / bezel), 4);
       var nx = qx > 0 && qy > 0 ? qx / out : (qx > qy ? 1 : 0);
       var ny = qx > 0 && qy > 0 ? qy / out : (qx > qy ? 0 : 1);
       var i = 4 * (y * w + x);
@@ -95,7 +95,7 @@
     var map = filter.appendChild(document.createElementNS(NS, 'feImage'));
     map.setAttribute('result', 'lens');
     // bend red, green and blue by slightly different amounts, so the rim splits light like real glass
-    [['1 0 0 0 0  0 0 0 0 0  0 0 0 0 0', 56], ['0 0 0 0 0  0 1 0 0 0  0 0 0 0 0', 54], ['0 0 0 0 0  0 0 0 0 0  0 0 1 0 0', 51]].forEach(function (c, k) {
+    [['1 0 0 0 0  0 0 0 0 0  0 0 0 0 0', 53.75], ['0 0 0 0 0  0 1 0 0 0  0 0 0 0 0', 50], ['0 0 0 0 0  0 0 0 0 0  0 0 1 0 0', 46.25]].forEach(function (c, k) {
       var bend = filter.appendChild(document.createElementNS(NS, 'feDisplacementMap'));
       bend.setAttribute('in', 'SourceGraphic');
       bend.setAttribute('in2', 'lens');
@@ -118,15 +118,43 @@
       var w = el.offsetWidth, h = el.offsetHeight;
       if (!w || !h) return;
       var radius = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, w / 2, h / 2);
-      map.setAttribute('href', lens(w, h, radius, Math.min(16, h * 0.28)));
+      map.setAttribute('href', lens(w, h, radius, 0.6 * Math.min(w, h) / 2));
       map.setAttribute('width', w);
       map.setAttribute('height', h);
       // small surfaces (the round button) get a gentler bend, or everything behind them swirls
       var size = Math.min(1, h / 80);
       filter.querySelectorAll('feDisplacementMap').forEach(function (bend, k) {
-        bend.setAttribute('scale', (56 - 2.5 * k) * size);
+        bend.setAttribute('scale', (53.75 - 3.75 * k) * size);
       });
-      el.style.backdropFilter = 'url(#glass-' + n + ') blur(' + (el.classList.contains('nav') ? 0.6 : 0) + 'px) saturate(180%)';
+      el.style.backdropFilter = 'url(#glass-' + n + ')';
     }).observe(el);
   });
+})();
+
+// Home page only: faint numbers, equations, genes and ideas drifting up behind everything. Skipped for readers who ask for less motion.
+(function () {
+  if (!document.querySelector('.filters') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var layer = document.createElement('div');
+  layer.className = 'numbers';
+  layer.setAttribute('aria-hidden', 'true');
+  var words = [
+    '3.14', '2.718', '42', '0.05', '1.618', '2024',
+    'P(A|B)', 'y = Xβ + ε', 'μ ± 2σ', 'H₀ : μ = 0', 'p < 0.05', 'Σxᵢ / n', 'χ²', 'log₂FC', 'e^(iπ) + 1 = 0', 'R² = 0.9',
+    'TP53', 'BRCA1', 'APOE', 'EGFR', 'MYC', 'CFTR', 'FOXP2', 'ATG', 'GATTACA',
+    'DNA', 'RNA-seq', 'CRISPR', 'PCR', 'GWAS', 'single cell', 'mitosis',
+    'Bayes', 'PCA', 'UMAP', 'bootstrap', 'entropy', 'regression', 'Markov chain'
+  ];
+  words.sort(function () { return Math.random() - 0.5; }); // a different mix on every visit
+  var count = innerWidth < 600 ? 12 : 28;
+  for (var i = 0; i < count; i++) {
+    var n = layer.appendChild(document.createElement('span'));
+    var seconds = 18 + Math.random() * 22;
+    n.textContent = words[i % words.length];
+    // one column each, nudged a little, so they never bunch up
+    n.style.left = ((i + Math.random() * 0.7) * 100 / count) + '%';
+    n.style.fontSize = (13 + Math.random() * 15) + 'px';
+    n.style.animationDuration = seconds + 's';
+    n.style.animationDelay = -Math.random() * seconds + 's';
+  }
+  document.body.appendChild(layer);
 })();

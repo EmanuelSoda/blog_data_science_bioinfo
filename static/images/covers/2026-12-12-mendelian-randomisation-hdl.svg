@@ -7,8 +7,8 @@
     <path d="M55 28H85M55 92H85M55 108H85M55 172H85" stroke="#fff" stroke-width="3" opacity=".5"/>
   </g>
   <!-- the draw: two dice -->
-  <g transform="rotate(-10 175 75)"><rect x="150" y="50" width="50" height="50" rx="9" fill="#fff"/><g fill="#1f2a44"><circle cx="163" cy="63" r="5"/><circle cx="175" cy="75" r="5"/><circle cx="187" cy="87" r="5"/></g></g>
-  <g transform="rotate(12 210 130)"><rect x="185" y="105" width="50" height="50" rx="9" fill="#ffd978"/><g fill="#1f2a44"><circle cx="198" cy="118" r="5"/><circle cx="222" cy="142" r="5"/></g></g>
+  <g transform="rotate(-10 175 75)"><g class="die"><rect x="150" y="50" width="50" height="50" rx="9" fill="#fff"/><g fill="#1f2a44"><circle cx="163" cy="63" r="5"/><circle cx="175" cy="75" r="5"/><circle cx="187" cy="87" r="5"/></g></g></g>
+  <g transform="rotate(12 210 130)"><g class="die"><rect x="185" y="105" width="50" height="50" rx="9" fill="#ffd978"/><g fill="#1f2a44"><circle cx="198" cy="118" r="5"/><circle cx="222" cy="142" r="5"/></g></g></g>
   <!-- heart and question -->
   <path d="M315 160C255 120 265 60 297 60C308 60 315 70 315 78C315 70 322 60 333 60C365 60 375 120 315 160Z" fill="#e0574f"/>
   <text x="315" y="118" font-family="sans-serif" font-size="44" font-weight="700" fill="#fff" text-anchor="middle">?</text>

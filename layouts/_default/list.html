@@ -11,7 +11,8 @@
     <h1>{{ .Site.Params.headline | default "Methods explained with code, data and figures." }}</h1>
     {{ range where .Site.RegularPages "Slug" "hello-world" }}
     <a class="start" href="{{ .RelPermalink }}">
-      <img src="{{ "images/hello/wave.svg" | relURL }}" alt="" width="600" height="300">
+      {{/* inline, not <img>, so that CSS can move its parts on hover */}}
+      {{ readFile "static/images/hello/wave.svg" | replaceRE "<svg " `<svg class="start-art" aria-hidden="true" focusable="false" ` | safeHTML }}
       <span class="start-text">
         <strong>New here? Start with Hello World</strong>
         <small>Meet the two of us and pick your first post.</small>
@@ -31,9 +32,10 @@
   <div class="grid">
     {{ range $i, $p := $pages.ByDate.Reverse }}
     <a class="card{{ if and $.IsHome (eq $i 0) }} hero{{ end }}" href="{{ .RelPermalink }}" data-topics="{{ with $p.File }}{{ delimit (index $.Site.Params.topics .ContentBaseName | default slice) " " }}{{ end }}">
+      {{ if and $.IsHome (eq $i 0) }}<span class="badge">Latest post</span>{{ end }}
       {{ $img := "" }}{{ with .Params.image }}{{ $img = $p.Resources.GetMatch (print "index_files/figure-html/" .) }}{{ end }}
       {{ $base := "" }}{{ with $p.File }}{{ $base = .ContentBaseName }}{{ end }}{{ $cover := printf "images/covers/%s.svg" $base }}
-      {{ if fileExists (print "static/" $cover) }}<img class="cover" src="{{ $cover | relURL }}" alt="">{{ else }}{{ with $img }}<img src="{{ .RelPermalink }}" alt="" loading="lazy">{{ else }}<div class="noimg" aria-hidden="true">
+      {{ if fileExists (print "static/" $cover) }}{{ readFile (print "static/" $cover) | replaceRE "<svg " (printf `<svg class="cover" data-cover="%s" aria-hidden="true" focusable="false" ` $base) | safeHTML }}{{ else }}{{ with $img }}<img src="{{ .RelPermalink }}" alt="" loading="lazy">{{ else }}<div class="noimg" aria-hidden="true">
         <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" focusable="false">
           <path class="a" d="M0 170C70 170 90 45 150 45S230 170 300 170H400"/>
           <path class="b" d="M0 170H110C180 170 200 80 260 80S330 170 400 170"/>
