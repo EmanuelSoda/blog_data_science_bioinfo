@@ -115,8 +115,7 @@ params:
     categoryid: DIC_kwDOHqYdes4DNZLu
   highlightjsCDN: https://cdnjs.cloudflare.com/ajax/libs
   highlightjsTheme: atom-one-dark
-  customCSS:
-    - css/grid.css
+  # css/grid.css is built into each page by layouts/partials/head_custom.html
   highlightjsVersion: 11.11.1
 outputs:
   home: [HTML, RSS, JSON]

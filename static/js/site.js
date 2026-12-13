@@ -124,7 +124,7 @@ function say(en, it) { return document.documentElement.lang.indexOf('it') === 0 
     return canvas.toDataURL();
   }
 
-  document.querySelectorAll('.nav, .start, .filters, .to-top, .toc-inline, .toc-side, .btn-ghost').forEach(function (el, n) {
+  document.querySelectorAll('.nav, .start, .filters, .search, .to-top, .toc-inline, .toc-side, .btn-ghost').forEach(function (el, n) {
     var filter = document.createElementNS(NS, 'filter');
     filter.id = 'glass-' + n;
     filter.setAttribute('color-interpolation-filters', 'sRGB');

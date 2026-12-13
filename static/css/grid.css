@@ -194,7 +194,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
   background: radial-gradient(40vmax 34vmax at 8% 4%, #4a3fd640, transparent 70%),
               radial-gradient(38vmax 32vmax at 95% 30%, #2a9d8f33, transparent 70%),
               radial-gradient(42vmax 36vmax at 30% 100%, #d45d9e2e, transparent 70%); }
-.nav, .start, .filters, .to-top, .toc-inline, .toc-side {
+.nav, .start, .filters, .search, .to-top, .toc-inline, .toc-side {
   border: 1px solid #ffffff40;
   background: transparent;
   /* Safari and Firefox cannot bend, so they get only a hint of blur; site.js replaces it elsewhere */
@@ -205,7 +205,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 }
 .card, .intro-author { background: color-mix(in srgb, var(--card) 72%, transparent); box-shadow: inset 0 1px 1px #ffffff99, 0 4px 16px #00000014; }
 @media (prefers-color-scheme: dark) {
-  .nav, .start, .filters, .to-top, .toc-inline, .toc-side { border-color: #ffffff29; box-shadow: inset 0 1px 1px #ffffff80, inset 1px 0 1px #ffffff40, inset -1px -1px 1px #ffffff4d, inset 0 0 8px #ffffff1a, 0 6px 20px #0006; }
+  .nav, .start, .filters, .search, .to-top, .toc-inline, .toc-side { border-color: #ffffff29; box-shadow: inset 0 1px 1px #ffffff80, inset 1px 0 1px #ffffff40, inset -1px -1px 1px #ffffff4d, inset 0 0 8px #ffffff1a, 0 6px 20px #0006; }
   .card, .intro-author { box-shadow: inset 0 1px 1px #ffffff1f, 0 4px 16px #0004; }
   /* soften white figures so they do not glare */
   .article-content img, .article-content .html-widget, .card img, .card svg.cover, .start img, .start-art { filter: brightness(.88); }
@@ -252,7 +252,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 
 /* readers who ask for less transparency get solid surfaces */
 @media (prefers-reduced-transparency: reduce) {
-  .nav, .start, .filters, .to-top, .toc-inline, .toc-side, .card, .intro-author, .pager a { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .nav, .start, .filters, .search, .to-top, .toc-inline, .toc-side, .card, .intro-author, .pager a { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 /* after the rules above, so it wins on phones */
 @media (max-width: 599px) {
@@ -380,7 +380,8 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .lang { flex: none; margin-left: 12px; line-height: 30px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); font-size: .8125rem; font-weight: 700; text-decoration: none; }
 @media (max-width: 599px) { .lang { margin-left: 2px; padding: 0 7px; font-size: .75rem; } .nav-links li:nth-child(4) { display: none; } } /* GitHub stays in the footer and the author cards */
 @media (max-width: 374px) { .nav { margin: 0 6px; padding-left: 8px; } .nav-links { font-size: 13px; } .nav-links li { margin-right: 1px; } .nav-links a { min-width: 32px; } .theme { width: 30px; } }
-.search { display: block; box-sizing: border-box; width: 100%; max-width: 420px; min-height: 44px; margin: 0 0 12px; padding: 0 18px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--card) 72%, transparent); color: var(--text); font: 1rem var(--sans); }
+.search { display: block; box-sizing: border-box; width: 100%; max-width: 420px; min-height: 44px; margin: 0 0 12px; padding: 0 18px; border-width: 1px; border-style: solid; border-radius: 999px; color: var(--text); font: 600 1rem var(--sans); }
+.search::placeholder { color: var(--text); opacity: .75; }
 .search[hidden], .none[hidden] { display: none; }
 .none { color: var(--muted); }
 .cite { margin-top: 56px; }
@@ -397,3 +398,15 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .tip[hidden] { display: none; }
 @media print { .term { text-decoration: none; } .tip { display: none; } }
 .lost form { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 16px; } .lost .search { flex: 1 1 220px; margin: 0; } .lost .btn { cursor: pointer; }
+/* topic buttons on the left, search on the right; on a narrow screen the search drops underneath */
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 24px; }
+.toolbar .filters { margin: 0; }
+.toolbar .search { flex: 0 1 320px; min-height: 56px; margin: 0 0 0 auto; }
+@media (max-width: 599px) { .toolbar .search { flex-basis: 100%; min-height: 44px; } }
+/* a slimmer row, close under the headline */
+.intro:has(+ .toolbar) { margin-bottom: 14px; padding-bottom: 14px; }
+.toolbar { margin-bottom: 18px; }
+.toolbar .filters { padding: 3px; }
+.toolbar .filters button { min-height: 36px; min-width: 46px; padding: 0 13px; font-size: .875rem; }
+.toolbar .search { flex-basis: 240px; min-height: 44px; font-size: .875rem; }
+@media (max-width: 599px) { .toolbar .search { flex-basis: 100%; font-size: 1rem; } } /* under 16px, iPhone zooms into the box */

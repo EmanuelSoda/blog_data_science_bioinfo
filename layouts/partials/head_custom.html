@@ -1,4 +1,6 @@
-<script src="{{ "js/theme.js" | relURL }}"></script>
+{{/* built into the page, so nothing has to be downloaded before it can be drawn. The script must stay after the styles. */}}
+<style>{{ (resources.FromString "inline/grid.css" (readFile "static/css/grid.css") | minify).Content | safeCSS }}</style>
+<script>{{ (resources.FromString "inline/theme.js" (readFile "static/js/theme.js") | minify).Content | safeJS }}</script>
 <link rel="icon" type="image/svg+xml" href="{{ "images/logo.svg" | relURL }}">
 {{/* Link previews. PNGs in static/images/social are 1200x630 copies of the SVG covers, which social sites cannot show. */}}
 {{ $base := "" }}{{ with .File }}{{ $base = .ContentBaseName }}{{ end }}
