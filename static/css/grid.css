@@ -297,3 +297,13 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 }
 /* light pages need a little more tint under the menu, or dark headlines compete with it */
 @media (prefers-color-scheme: light) { .nav { background-color: color-mix(in srgb, var(--card) 45%, transparent); } }
+
+/* clear, not frosted: almost no tint or blur, the rim and the bend do the work */
+.nav, .start, .filters, .to-top, .toc-inline, .toc-side {
+  background: color-mix(in srgb, var(--card) 8%, transparent);
+  -webkit-backdrop-filter: blur(1px) saturate(180%); backdrop-filter: blur(1px) saturate(180%);
+}
+.nav { background: color-mix(in srgb, var(--card) 18%, transparent); }
+@media (prefers-reduced-transparency: reduce) { .nav, .start, .filters, .to-top, .toc-inline, .toc-side { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+/* Apple's rule for clear glass: dim a little behind it so the menu stays readable (dimming, not blur) */
+.nav { background: color-mix(in srgb, var(--card) 76%, transparent); text-shadow: 0 0 3px var(--card), 0 0 8px var(--card), 0 0 12px var(--card); }

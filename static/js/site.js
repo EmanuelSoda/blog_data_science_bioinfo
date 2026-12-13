@@ -126,7 +126,7 @@
       filter.querySelectorAll('feDisplacementMap').forEach(function (bend, k) {
         bend.setAttribute('scale', (56 - 2.5 * k) * size);
       });
-      el.style.backdropFilter = 'url(#glass-' + n + ') blur(' + (el.classList.contains('nav') ? 3.5 : 0) + 'px) saturate(180%)';
+      el.style.backdropFilter = 'url(#glass-' + n + ') blur(' + (el.classList.contains('nav') ? 0.6 : 0) + 'px) saturate(180%)';
     }).observe(el);
   });
 })();
