@@ -13,6 +13,8 @@
       <section class="intro-author">
         <h2>{{ .name }}</h2>
         <p class="intro-author-text">{{ .text }}</p>
+        <p class="intro-author-text"><strong>Pros:</strong> {{ .pros }}</p>
+        <p class="intro-author-text"><strong>Cons:</strong> {{ .cons }}</p>
         <p class="intro-author-links">
           <a class="btn" href="{{ .postsLink | relURL }}">{{ .postsLabel }}</a>
           <a class="btn btn-ghost" href="{{ .githubLink }}">{{ .githubLabel }}</a>

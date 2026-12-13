@@ -25,10 +25,11 @@ img { max-width: 100%; }
 .intro { margin: 8px 0 44px; padding-bottom: 36px; border-bottom: 1px solid var(--line); }
 .intro h1 { margin: 0; font-size: clamp(2rem, 6vw, 3.25rem); line-height: 1.08; }
 .intro-authors { display: grid; gap: 20px; margin-top: 22px; }
-.intro-author { min-width: 0; padding: 24px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.intro-author { display: flex; flex-direction: column; min-width: 0; padding: 24px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
 .intro-author h2 { margin: 0 0 8px; font-size: 1.375rem; }
-.intro-author-text { margin: 0; color: var(--muted); max-width: 60ch; }
-.intro-author-links { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 0; }
+.intro-author-text { margin: 0 0 8px; color: var(--muted); max-width: 60ch; }
+.intro-author-text strong { color: var(--text); }
+.intro-author-links { display: flex; flex-wrap: wrap; gap: 12px; margin: auto 0 0; padding-top: 10px; }
 .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border: 2px solid var(--accent); border-radius: 999px; background: var(--accent); color: var(--bg); font: 600 .9375rem var(--sans); text-decoration: none; }
 .btn-ghost { background: none; color: var(--accent); }
 .btn:hover { text-decoration: underline; }
