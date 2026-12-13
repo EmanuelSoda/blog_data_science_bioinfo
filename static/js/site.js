@@ -158,3 +158,12 @@
   }
   document.body.appendChild(layer);
 })();
+
+// Touch screens have no hover, so a picture plays when it scrolls into view, and again next time.
+(function () {
+  if (!matchMedia('(hover: none)').matches || !('IntersectionObserver' in window)) return;
+  var seen = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { e.target.classList.toggle('playing', e.intersectionRatio >= 0.6); });
+  }, { threshold: [0, 0.6] });
+  document.querySelectorAll('.card, .start, .nav-logo').forEach(function (el) { seen.observe(el); });
+})();

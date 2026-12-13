@@ -284,43 +284,43 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 
 /* post pictures move while the pointer (or keyboard focus) is on their card */
 @media (prefers-reduced-motion: no-preference) {
-  .start:is(:hover, :focus-visible) .wave { animation: wave-again 1.2s ease-in-out infinite; }
-  .card:is(:hover, :focus-visible) svg.cover * { animation-duration: 1.4s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+  .start:is(:hover, :focus-visible, .playing) .wave { animation: wave-again 1.2s ease-in-out infinite; }
+  .card:is(:hover, :focus-visible, .playing) svg.cover * { animation-duration: 1.4s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
 
   /* films: the three groups lean towards their corners */
-  .card:is(:hover, :focus-visible) [data-cover$="map-of-films"] circle[fill="#ff7b72"] { animation-name: lean-left; }
-  .card:is(:hover, :focus-visible) [data-cover$="map-of-films"] circle[fill="#aaa5ff"] { animation-name: lean-right; }
-  .card:is(:hover, :focus-visible) [data-cover$="map-of-films"] circle[fill="#5fd0c0"] { animation-name: lean-up; }
-  .card:is(:hover, :focus-visible) [data-cover$="map-of-films"] circle[fill="#ffd166"] { animation-name: beat; transform-box: fill-box; transform-origin: center; }
+  .card:is(:hover, :focus-visible, .playing) [data-cover$="map-of-films"] circle[fill="#ff7b72"] { animation-name: lean-left; }
+  .card:is(:hover, :focus-visible, .playing) [data-cover$="map-of-films"] circle[fill="#aaa5ff"] { animation-name: lean-right; }
+  .card:is(:hover, :focus-visible, .playing) [data-cover$="map-of-films"] circle[fill="#5fd0c0"] { animation-name: lean-up; }
+  .card:is(:hover, :focus-visible, .playing) [data-cover$="map-of-films"] circle[fill="#ffd166"] { animation-name: beat; transform-box: fill-box; transform-origin: center; }
   /* randomisation: dice roll, heart beats */
-  .card:is(:hover, :focus-visible) [data-cover$="hdl"] .die { animation-name: roll; transform-box: fill-box; transform-origin: center; }
-  .card:is(:hover, :focus-visible) [data-cover$="hdl"] path[fill="#e0574f"] { animation-name: beat; transform-box: fill-box; transform-origin: center; }
+  .card:is(:hover, :focus-visible, .playing) [data-cover$="hdl"] .die { animation-name: roll; transform-box: fill-box; transform-origin: center; }
+  .card:is(:hover, :focus-visible, .playing) [data-cover$="hdl"] path[fill="#e0574f"] { animation-name: beat; transform-box: fill-box; transform-origin: center; }
   /* optimal transport: the sand travels along its routes */
-  .card:is(:hover, :focus-visible) [data-cover$="single-cells"] path[stroke-dasharray] { animation-name: march; animation-timing-function: linear; }
-  .card:is(:hover, :focus-visible) [data-cover$="single-cells"] circle { animation-name: beat; transform-box: fill-box; transform-origin: center; }
+  .card:is(:hover, :focus-visible, .playing) [data-cover$="single-cells"] path[stroke-dasharray] { animation-name: march; animation-timing-function: linear; }
+  .card:is(:hover, :focus-visible, .playing) [data-cover$="single-cells"] circle { animation-name: beat; transform-box: fill-box; transform-origin: center; }
   /* King Markov: the crown hops between islands */
-  .card:is(:hover, :focus-visible) [data-cover$="island-kingdom"] path[fill="#f5b700"] { animation-name: island-hop; animation-duration: 3s; }
+  .card:is(:hover, :focus-visible, .playing) [data-cover$="island-kingdom"] path[fill="#f5b700"] { animation-name: island-hop; animation-duration: 3s; }
   /* goats: they jump */
-  .card:is(:hover, :focus-visible) [data-cover*="goat"] g { animation-name: jump; }
-  .card:is(:hover, :focus-visible) [data-cover*="goat"] g:nth-of-type(even) { animation-delay: .35s; }
+  .card:is(:hover, :focus-visible, .playing) [data-cover*="goat"] g { animation-name: jump; }
+  .card:is(:hover, :focus-visible, .playing) [data-cover*="goat"] g:nth-of-type(even) { animation-delay: .35s; }
   /* Tribonacci: the bars bounce one after the other */
-  .card:is(:hover, :focus-visible) [data-cover*="tribonacci"] rect:not([x="-600"]) { animation-name: stretch; transform-box: fill-box; transform-origin: bottom; }
-  .card:is(:hover, :focus-visible) [data-cover*="tribonacci"] rect:nth-of-type(even) { animation-delay: .15s; }
-  .card:is(:hover, :focus-visible) [data-cover*="tribonacci"] rect:nth-of-type(3n) { animation-delay: .3s; }
+  .card:is(:hover, :focus-visible, .playing) [data-cover*="tribonacci"] rect:not([x="-600"]) { animation-name: stretch; transform-box: fill-box; transform-origin: bottom; }
+  .card:is(:hover, :focus-visible, .playing) [data-cover*="tribonacci"] rect:nth-of-type(even) { animation-delay: .15s; }
+  .card:is(:hover, :focus-visible, .playing) [data-cover*="tribonacci"] rect:nth-of-type(3n) { animation-delay: .3s; }
   /* dimensions: the points spread and gather */
-  .card:is(:hover, :focus-visible) [data-cover*="dimensionality"] circle[fill="#ff7a70"] { animation-name: lean-left; }
-  .card:is(:hover, :focus-visible) [data-cover*="dimensionality"] circle[fill="#5eead4"] { animation-name: lean-right; }
-  .card:is(:hover, :focus-visible) [data-cover*="dimensionality"] circle[fill="#ffd166"] { animation-name: lean-up; }
+  .card:is(:hover, :focus-visible, .playing) [data-cover*="dimensionality"] circle[fill="#ff7a70"] { animation-name: lean-left; }
+  .card:is(:hover, :focus-visible, .playing) [data-cover*="dimensionality"] circle[fill="#5eead4"] { animation-name: lean-right; }
+  .card:is(:hover, :focus-visible, .playing) [data-cover*="dimensionality"] circle[fill="#ffd166"] { animation-name: lean-up; }
   /* Netflix: the clapper claps, the genres slide in */
-  .card:is(:hover, :focus-visible) [data-cover*="netflix"] .clap { animation-name: clap; transform-box: fill-box; transform-origin: left bottom; }
-  .card:is(:hover, :focus-visible) [data-cover*="netflix"] .tag { animation-name: nudge; }
-  .card:is(:hover, :focus-visible) [data-cover*="netflix"] .tag:nth-of-type(3) { animation-delay: .2s; }
-  .card:is(:hover, :focus-visible) [data-cover*="netflix"] .tag:nth-of-type(4) { animation-delay: .4s; }
+  .card:is(:hover, :focus-visible, .playing) [data-cover*="netflix"] .clap { animation-name: clap; transform-box: fill-box; transform-origin: left bottom; }
+  .card:is(:hover, :focus-visible, .playing) [data-cover*="netflix"] .tag { animation-name: nudge; }
+  .card:is(:hover, :focus-visible, .playing) [data-cover*="netflix"] .tag:nth-of-type(3) { animation-delay: .2s; }
+  .card:is(:hover, :focus-visible, .playing) [data-cover*="netflix"] .tag:nth-of-type(4) { animation-delay: .4s; }
   /* speed: everything jolts along */
-  .card:is(:hover, :focus-visible) [data-cover*="vehicle"] .v { animation-name: jolt; animation-duration: .5s; }
-  .card:is(:hover, :focus-visible) [data-cover*="vehicle"] .v2 { animation-delay: .12s; }
-  .card:is(:hover, :focus-visible) [data-cover*="vehicle"] .v3 { animation-delay: .25s; }
-  .card:is(:hover, :focus-visible) [data-cover*="vehicle"] .speed { animation-name: whoosh; animation-duration: .7s; animation-timing-function: linear; }
+  .card:is(:hover, :focus-visible, .playing) [data-cover*="vehicle"] .v { animation-name: jolt; animation-duration: .5s; }
+  .card:is(:hover, :focus-visible, .playing) [data-cover*="vehicle"] .v2 { animation-delay: .12s; }
+  .card:is(:hover, :focus-visible, .playing) [data-cover*="vehicle"] .v3 { animation-delay: .25s; }
+  .card:is(:hover, :focus-visible, .playing) [data-cover*="vehicle"] .speed { animation-name: whoosh; animation-duration: .7s; animation-timing-function: linear; }
 }
 /* translate, rotate and scale add to a shape's own transform instead of replacing it */
 @keyframes wave-again { 0%, 100% { rotate: 0deg; } 30% { rotate: 9deg; } 70% { rotate: -7deg; } }
@@ -364,9 +364,14 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 /* the logo writes itself again when pointed at or focused */
 .nav-logo .logo { flex: none; width: 32px; height: 32px; border-radius: 7px; }
 @media (prefers-reduced-motion: no-preference) {
-  .nav-logo:is(:hover, :focus-visible) .pen { stroke-dasharray: 1 2; animation: write .7s ease-in-out both; }
-  .nav-logo:is(:hover, :focus-visible) .pen.m { animation-delay: .35s; }
-  .nav-logo:is(:hover, :focus-visible) .logo { animation: tilt .9s ease-in-out; }
+  .nav-logo:is(:hover, :focus-visible, .playing) .pen { stroke-dasharray: 1 2; animation: write .7s ease-in-out both; }
+  .nav-logo:is(:hover, :focus-visible, .playing) .pen.m { animation-delay: .35s; }
+  .nav-logo:is(:hover, :focus-visible, .playing) .logo { animation: tilt .9s ease-in-out; }
 }
 @keyframes write { from { stroke-dashoffset: 1; opacity: 0; } 8% { opacity: 1; } to { stroke-dashoffset: 0; } }
 @keyframes tilt { 35% { rotate: -8deg; scale: 1.12; } 70% { rotate: 5deg; scale: 1.08; } }
+/* touch screens (static/js/site.js adds .playing on scroll): a few turns, then rest */
+@media (prefers-reduced-motion: no-preference) {
+  .card.playing svg.cover * { animation-iteration-count: 2; }
+  .start.playing .start-art .wave { animation-iteration-count: 3; }
+}
