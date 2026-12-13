@@ -72,3 +72,4 @@
 </main>
 
 {{ partial "footer.html" . }}
+{{ if eq .Section "post" }}<script src="{{ "js/glossary.js" | relURL }}" defer></script>{{ end }}

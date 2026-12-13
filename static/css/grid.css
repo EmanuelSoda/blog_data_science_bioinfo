@@ -392,3 +392,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .next h2 { margin: 0 0 16px; font-size: 1.5rem; }
 .next .pager { margin-top: 0; }
 .comments { margin-top: 40px; }
+.term { color: var(--accent); font-weight: 700; font-style: italic; text-decoration: underline dotted var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; cursor: help; }
+.tip { position: absolute; z-index: 30; box-sizing: border-box; width: max-content; max-width: min(300px, calc(100vw - 24px)); padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text); box-shadow: 0 8px 24px #0003; font: .875rem/1.45 var(--sans); }
+.tip[hidden] { display: none; }
+@media print { .term { text-decoration: none; } .tip { display: none; } }
