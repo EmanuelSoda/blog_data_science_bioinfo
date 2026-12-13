@@ -33,7 +33,19 @@ params:
   MathJaxVersion: 3.2.2
   description: Notes on data science and bioinformatics.
   headline: "Data science and bioinformatics, explained from the ground up"
-  intro: "I'm Emanuel Soda, and I use R and Python to work through ideas in statistics and machine learning, from Markov chain Monte Carlo to optimal transport for single cells. Each post shows the reasoning, most with code and figures, on a blog I share with Maria Rosaria Nucera."
+  introAuthors:
+    - name: "Emanuel Soda"
+      text: "Emanuel likes making ideas that look difficult at first sight easy to follow: statistics, machine learning and bioinformatics in R and Python, from Markov chain Monte Carlo to optimal transport for single cells."
+      postsLabel: "Emanuel’s posts"
+      postsLink: "authors/emanuel-soda/"
+      githubLabel: "Emanuel’s GitHub"
+      githubLink: "https://github.com/EmanuelSoda/"
+    - name: "Maria Rosaria Nucera"
+      text: "Maria Rosaria shares this blog with Emanuel and co-wrote the post on vehicle speed on different grounds."
+      postsLabel: "Maria Rosaria’s posts"
+      postsLink: "authors/maria-rosaria-nucera/"
+      githubLabel: "Maria Rosaria’s GitHub"
+      githubLink: "https://github.com/MariaRosariaNucera/"
   favicon: favicon.ico
   highlightjsCDN: https://cdnjs.cloudflare.com/ajax/libs
   highlightjsTheme: atom-one-dark

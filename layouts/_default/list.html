@@ -8,12 +8,18 @@
   <header class="intro">
     <p class="kicker">Data science &amp; bioinformatics</p>
     <h1>{{ .Site.Params.headline | default "Methods explained with code, data and figures." }}</h1>
-    {{ with .Site.Params.intro }}<p class="lede">{{ . }}</p>{{ end }}
-    <p class="intro-links">
-      <a class="btn" href="{{ "authors/emanuel-soda/" | relURL }}">Emanuel’s posts</a>
-      <a class="btn btn-ghost" href="https://github.com/EmanuelSoda/">Emanuel’s GitHub</a>
-      <a class="btn btn-ghost" href="https://github.com/MariaRosariaNucera/">Maria Rosaria’s GitHub</a>
-    </p>
+    <div class="intro-authors">
+      {{ range .Site.Params.introAuthors }}
+      <section class="intro-author">
+        <h2>{{ .name }}</h2>
+        <p class="intro-author-text">{{ .text }}</p>
+        <p class="intro-author-links">
+          <a class="btn" href="{{ .postsLink | relURL }}">{{ .postsLabel }}</a>
+          <a class="btn btn-ghost" href="{{ .githubLink }}">{{ .githubLabel }}</a>
+        </p>
+      </section>
+      {{ end }}
+    </div>
   </header>
   {{ end }}
   {{ if eq .Kind "term" }}<header class="intro"><p class="kicker">Author</p><h1>{{ .Title }}</h1></header>{{ end }}
