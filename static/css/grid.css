@@ -505,9 +505,9 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .ds-cheese { border-radius: 50%; background: #fff3c4; }
 .ds-ham { border-radius: 3px; background: #ee8fa0; transform: rotate(12deg); }
 .ds-pineapple { border-width: 2.5px; border-radius: 4px; background: #ffd23f; }
-@media (max-width: 599px) { .ds-list li { grid-template-columns: 28px 1fr 1fr; } .ds-name { grid-column: 2 / -1; } .ds-meter:first-of-type { grid-column: 2; } }
+@media (max-width: 599px) { .ds-list li { grid-template-columns: 28px 1fr 1fr; } .ds-name { grid-column: 2 / -1; } .ds-name + .ds-meter { grid-column: 2; } }
 .ds-list.ds-one li { grid-template-columns: 28px minmax(0, 1fr) 260px; }
-@media (max-width: 599px) { .ds-list.ds-one li { grid-template-columns: 28px 1fr; } .ds-one .ds-name { grid-column: 2; } .ds-one .ds-meter:first-of-type { grid-column: 2; } }
+@media (max-width: 599px) { .ds-list.ds-one li { grid-template-columns: 28px 1fr; } .ds-one .ds-name { grid-column: 2; } .ds-one .ds-name + .ds-meter { grid-column: 2; } }
 
 /* one value against the line it has to reach */
 .bar-scale { margin: 16px 0 24px; padding: 14px 16px; border-radius: 16px; background: var(--card); font-family: var(--sans); }
@@ -527,7 +527,7 @@ p.dots-hint, .article-content p.dots-hint { font: .85rem var(--sans); opacity: .
 
 /* a comparison list with no icons: name, then two meters */
 .ds-list.ds-plain li { grid-template-columns: minmax(0, 1fr) 150px 150px; }
-@media (max-width: 599px) { .ds-list.ds-plain li { grid-template-columns: 1fr 1fr; } .ds-plain .ds-name { grid-column: 1 / -1; } .ds-plain .ds-meter:first-of-type { grid-column: 1; } }
+@media (max-width: 599px) { .ds-list.ds-plain li { grid-template-columns: 1fr 1fr; } .ds-plain .ds-name { grid-column: 1 / -1; } .ds-plain .ds-name + .ds-meter { grid-column: 1; } }
 
 /* a picture opened large: at least 720px wide, so on a phone you can pan across it */
 .article-content img.zoomable { cursor: zoom-in; }
@@ -788,3 +788,10 @@ dialog.zoom img { border-radius: var(--r); box-shadow: 0 0 0 8px #ffffff24, 0 0 
 }
 /* the filter words stay still, like the menu words: only the glass highlight moves */
 .filters button, .filters button:active, .toolbar .filters button:active { transform: none; scale: none; }
+/* phones: like an iOS grouped list, the label sits left, its value right, and the bar runs underneath */
+@media (max-width: 599px) {
+  .ds-list li { row-gap: 8px; }
+  .ds-label { grid-column: 1; grid-row: 1; font-size: .8125rem; line-height: 1.35; }
+  .ds-num { grid-column: 2; grid-row: 1; justify-self: end; align-self: start; font-weight: 600; }
+  .ds-track { grid-column: 1 / -1; grid-row: 2; }
+}
