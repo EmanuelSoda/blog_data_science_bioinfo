@@ -42,6 +42,43 @@ function say(en, it) { return document.documentElement.lang.indexOf('it') === 0 
     return el;
   }
 
+  // one glass indicator that follows the pointer and settles back on the chosen item
+  var glide = function (box, items, rest, back) {
+    var pill = add('span', 'glide', box);
+    pill.setAttribute('aria-hidden', 'true');
+    var lit = null;
+    var go = function (el) {
+      if (lit) lit.classList.remove('lit');
+      lit = el;
+      pill.style.opacity = el ? 1 : 0;
+      if (!el) return;
+      el.classList.add('lit');
+      // liquid: the drop stretches while it travels, then wobbles back
+      var far = pill.offsetWidth && Math.abs(el.offsetLeft - (parseFloat(pill.style.translate) || 0)) > 4;
+      if (far && pill.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        pill.animate([{ scale: '1 1' }, { scale: '1.3 .82', offset: .3 }, { scale: '.94 1.08', offset: .65 }, { scale: '1.02 .98', offset: .84 }, { scale: '1 1' }], { duration: 600, easing: 'ease-out' });
+      }
+      pill.style.width = el.offsetWidth + 'px';
+      pill.style.height = el.offsetHeight + 'px';
+      pill.style.translate = el.offsetLeft + 'px ' + el.offsetTop + 'px';
+    };
+    var home = function () { go(rest()); };
+    box.classList.add('slide');
+    home();
+    requestAnimationFrame(function () { requestAnimationFrame(function () { box.classList.add('ready'); }); });
+    box.addEventListener('pointerover', function (e) { var el = e.target.closest(items); if (el) go(el); else if (back && e.target.closest(back)) home(); });
+    box.addEventListener('pointerleave', home);
+    box.addEventListener('focusin', function (e) { var el = e.target.closest(items); if (el) go(el); });
+    box.addEventListener('focusout', home);
+    box.addEventListener('click', function () { setTimeout(home); });
+    addEventListener('resize', home);
+    addEventListener('load', home);
+    document.fonts.ready.then(home);
+  };
+  // top bar: never under the logo; on a page that is not in the bar, the indicator goes away
+  var bar = document.querySelector('.nav');
+  if (bar) glide(bar, '.nav-links a, .lang, .theme', function () { return bar.querySelector('.nav-links [aria-current="page"]'); }, '.nav-logo');
+
   // posts: reading progress, back to top, copy buttons
   if (document.querySelector('.article .post-header .byline')) {
     var bar = add('div', 'progress', document.body);
@@ -95,6 +132,24 @@ function say(en, it) { return document.documentElement.lang.indexOf('it') === 0 
       if (topic || words.length) scrollTo(0, Math.min(scrollY, head.offsetTop + head.offsetHeight - 84));
     };
     filters.hidden = search.hidden = false;
+    // the same indicator, as in a segmented control
+    glide(filters, 'button', function () { return filters.querySelector('[aria-pressed="true"]'); });
+    // wide screens: room for "All" and two topics, with the edge of the next one peeking in
+    var wide = matchMedia('(min-width: 600px)');
+    var narrow = function () {
+      var last = filters.querySelectorAll('button')[2];
+      filters.style.maxWidth = wide.matches ? last.offsetLeft + last.offsetWidth + 34 + 'px' : '';
+    };
+    narrow();
+    wide.addEventListener('change', narrow);
+    document.fonts.ready.then(narrow);
+    // a plain mouse wheel scrolls the row sideways too
+    filters.addEventListener('wheel', function (e) {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      var from = filters.scrollLeft;
+      filters.scrollLeft += e.deltaY;
+      if (filters.scrollLeft !== from) e.preventDefault();
+    }, { passive: false });
     filters.onclick = function (e) {
       var chip = e.target.closest('button');
       if (!chip) return;
@@ -158,7 +213,7 @@ function say(en, it) { return document.documentElement.lang.indexOf('it') === 0 
     return canvas.toDataURL();
   }
 
-  document.querySelectorAll('.nav, .start, .filters, .search, .to-top, .toc-inline, .toc-side, .btn-ghost, .copy, dialog.zoom button').forEach(function (el, n) {
+  document.querySelectorAll('.nav, .start, .filters, .search, .to-top, .toc-inline, .toc-side, .btn-ghost, .copy, dialog.zoom button, .intro-author, .short, .footer-inner').forEach(function (el, n) {
     var filter = document.createElementNS(NS, 'filter');
     filter.id = 'glass-' + n;
     filter.setAttribute('color-interpolation-filters', 'sRGB');
@@ -235,7 +290,7 @@ function say(en, it) { return document.documentElement.lang.indexOf('it') === 0 
   var seen = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) { e.target.classList.toggle('playing', e.intersectionRatio >= 0.6); });
   }, { threshold: [0, 0.6] });
-  document.querySelectorAll('.card, .start, .nav-logo').forEach(function (el) { seen.observe(el); });
+  document.querySelectorAll('.card, .series-card, .start, .nav-logo').forEach(function (el) { seen.observe(el); });
 })();
 
 // "Guess first" boxes: pick an answer, then see the real one.

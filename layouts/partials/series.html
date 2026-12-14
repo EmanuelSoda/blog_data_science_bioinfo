@@ -6,11 +6,13 @@
     {{ range .Alphabetical }}
     {{/* the picture is named after the oldest post: its own series image, else its cover, else none */}}
     {{ $svg := printf "%s.svg" (index .Page.Pages.ByDate 0).File.ContentBaseName }}
-    {{ $img := "" }}
-    {{ range (readDir "static/images/series") }}{{ if eq .Name $svg }}{{ $img = printf "images/series/%s" $svg | relURL }}{{ end }}{{ end }}
-    {{ if not $img }}{{ range (readDir "static/images/covers") }}{{ if eq .Name $svg }}{{ $img = printf "images/covers/%s" $svg | relURL }}{{ end }}{{ end }}{{ end }}
+    {{/* drawn inline, not <img>, so that it moves like the drawings on the post cards */}}
+    {{ $base := (index .Page.Pages.ByDate 0).File.ContentBaseName }}
+    {{ $file := "" }}{{ $kind := "" }}
+    {{ range (readDir "static/images/series") }}{{ if eq .Name $svg }}{{ $file = printf "static/images/series/%s" $svg }}{{ $kind = "data-series" }}{{ end }}{{ end }}
+    {{ if not $file }}{{ range (readDir "static/images/covers") }}{{ if eq .Name $svg }}{{ $file = printf "static/images/covers/%s" $svg }}{{ $kind = "data-cover" }}{{ end }}{{ end }}{{ end }}
     <a class="series-card" href="{{ .Page.RelPermalink }}">
-      {{ with $img }}<img alt="" loading="lazy" width="240" height="120" src="{{ . }}">{{ end }}
+      {{ with $file }}{{ $attr := printf `<svg class="cover" %s="%s" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" ` $kind $base }}{{ readFile . | replaceRE "<svg " $attr | safeHTML }}{{ end }}
       <strong>{{ .Page.Title }}</strong>
       <small>{{ i18n (cond (eq .Page.Params.numbered false) "seriesPosts" "seriesParts") (len .Pages) }}</small>
     </a>

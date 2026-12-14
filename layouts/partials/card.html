@@ -1,7 +1,10 @@
-{{/* one post card; called with (dict "page" <page> "site" $.Site "badge" <optional text>) */}}
+{{/* one post card; called with (dict "page" <page> "site" $.Site "by" <optional name, else the authors>) */}}
 {{ $p := .page }}
 <a class="card{{ if .again }} again{{ end }}" href="{{ $p.RelPermalink }}" data-topics="{{ with $p.File }}{{ delimit (index $.site.Params.topics .ContentBaseName | default slice) " " }}{{ end }}">
-  {{ with .badge }}<span class="badge">{{ . }}</span>{{ end }}
+  {{/* on top: who wrote it, and which part of a series it is, without the total */}}
+  {{ $by := .by }}{{ if not $by }}{{ $names := slice }}{{ range $p.Params.authors }}{{ $n := "Emanuel" }}{{ if eq . "Maria Nucera" }}{{ $n = "Mary" }}{{ end }}{{ $names = $names | append $n }}{{ end }}{{ $by = delimit $names " & " }}{{ end }}
+  {{ $part := replaceRE " (of|di) [0-9]+$" "" (trim (partial "part.html" $p) " \n\t\r") }}
+  <span class="badges">{{ with $by }}<span class="badge">{{ i18n "by" . }}</span>{{ end }}{{ with $part }}<span class="badge part">{{ . }}</span>{{ end }}</span>
   {{ $img := "" }}{{ with $p.Params.image }}{{ $img = $p.Resources.GetMatch (print "index_files/figure-html/" .) }}{{ end }}
   {{ $base := "" }}{{ with $p.File }}{{ $base = .ContentBaseName }}{{ end }}{{ $cover := printf "images/covers/%s.svg" $base }}
   {{ if fileExists (print "static/" $cover) }}{{ readFile (print "static/" $cover) | replaceRE "<svg " (printf `<svg class="cover" data-cover="%s" aria-hidden="true" focusable="false" ` $base) | safeHTML }}{{ else }}{{ with $img }}<img src="{{ .RelPermalink }}" alt="" loading="lazy">{{ else }}<div class="noimg" aria-hidden="true">
@@ -13,11 +16,10 @@
   </div>{{ end }}{{ end }}
   <div class="card-text">
     {{ $meta := slice }}
-    {{ with trim (partial "part.html" $p) " \n\t\r" }}{{ $meta = $meta | append . }}{{ end }}
     {{ with $p.Params.tags }}{{ $meta = $meta | append (delimit . " · ") }}{{ end }}
     {{ with $meta }}<small>{{ delimit . " · " }}</small>{{ end }}
     <h2>{{ $p.Title }}</h2>
     {{ with $p.Description }}<p>{{ . }}</p>{{ end }}
-    <time>{{ with $p.Params.authors }}{{ delimit . " &amp; " | safeHTML }} · {{ end }}{{ time.Format ":date_medium" $p.Date }}</time>
+    <time>{{ time.Format ":date_medium" $p.Date }} <span class="mins">{{ i18n "read" $p.ReadingTime }}</span></time>
   </div>
 </a>

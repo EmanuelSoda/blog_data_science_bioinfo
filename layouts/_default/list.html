@@ -10,10 +10,10 @@
   {{ $featuredLinks := slice }}
   {{ if .IsHome }}
     {{ range slice "Emanuel Soda" "Maria Nucera" }}
-      {{ $first := "Emanuel" }}{{ if eq . "Maria Nucera" }}{{ $first = "Maria" }}{{ end }}
+      {{ $first := "Emanuel" }}{{ if eq . "Maria Nucera" }}{{ $first = "Mary" }}{{ end }}
       {{ range first 1 (where $pages.ByDate.Reverse "Params.authors" "intersect" (slice .)) }}
         {{ if not (in $featuredLinks .RelPermalink) }}
-          {{ $featured = $featured | append (dict "page" . "badge" (i18n "latest" $first)) }}
+          {{ $featured = $featured | append (dict "page" . "by" $first) }}
           {{ $featuredLinks = $featuredLinks | append .RelPermalink }}
         {{ end }}
       {{ end }}
@@ -37,11 +37,12 @@
     {{ end }}
   {{/* outside the header so that it can stay pinned while the page scrolls */}}
   <div class="toolbar pinned">
+    <input type="search" class="search" hidden placeholder="{{ i18n "search" }}" aria-label="{{ i18n "search" }}" data-index="{{ "index.json" | relLangURL }}" autocomplete="off">
     <div class="filters" role="group" aria-label="{{ i18n "filter" }}" hidden>
       <button type="button" data-topic="" aria-pressed="true">{{ i18n "all" }}</button>
+      {{ range slice "genetics" "ml" "stats" "puzzles" }}<button type="button" data-topic="{{ . }}" aria-pressed="false">{{ i18n (print "topic_" .) }}</button>{{ end }}
       {{ range slice "R" "Python" }}<button type="button" data-topic="{{ . }}" aria-pressed="false">{{ . }}</button>{{ end }}
     </div>
-    <input type="search" class="search" hidden placeholder="{{ i18n "search" }}" aria-label="{{ i18n "search" }}" data-index="{{ "index.json" | relLangURL }}" autocomplete="off">
   </div>
   <p class="none" role="status" hidden>{{ i18n "noResults" }}</p>
     {{/* the series menu, up here where nobody can miss it */}}
@@ -52,7 +53,7 @@
   <section aria-labelledby="latest-title">
     <h2 class="home-h" id="latest-title">{{ i18n "latestPosts" }}</h2>
     <div class="grid latest">
-      {{ range $featured }}{{ partial "card.html" (dict "page" .page "site" $.Site "badge" .badge) }}{{ end }}
+      {{ range $featured }}{{ partial "card.html" (dict "page" .page "site" $.Site "by" .by) }}{{ end }}
     </div>
   </section>
   {{ end }}

@@ -162,7 +162,6 @@ img { max-width: 100%; }
 .nav-links li { display: inline-block; margin: 0 0 0 30px; }
 .nav-links li:first-child { margin-left: 0; }
 .nav-links a { display: inline-block; min-width: 44px; line-height: 44px; padding: 0 2px; text-align: center; text-decoration: none; color: var(--text); }
-.nav-links a[aria-current="page"] { box-shadow: inset 0 -3px var(--accent); }
 .footer { margin-top: 72px; padding: 32px 0; border-top: 1px solid var(--line); }
 .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 32px; margin: 0 auto; padding: 0 var(--gutter); font-size: .9375rem; color: var(--muted); }
 .footer-inner p { margin: 0; }
@@ -284,42 +283,42 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 /* post pictures move while the pointer (or keyboard focus) is on their card */
 @media (prefers-reduced-motion: no-preference) {
   .start:is(:hover, :focus-visible, .playing) .wave { animation: wave-again 1.2s ease-in-out infinite; }
-  .card:is(:hover, :focus-visible, .playing) svg.cover * { animation-duration: 1.4s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) svg.cover * { animation-duration: 1.4s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
 
   /* films: the three groups lean towards their corners */
-  .card:is(:hover, :focus-visible, .playing) [data-cover$="map-of-films"] circle[fill="#ff7b72"] { animation-name: lean-left; }
-  .card:is(:hover, :focus-visible, .playing) [data-cover$="map-of-films"] circle[fill="#aaa5ff"] { animation-name: lean-right; }
-  .card:is(:hover, :focus-visible, .playing) [data-cover$="map-of-films"] circle[fill="#5fd0c0"] { animation-name: lean-up; }
-  .card:is(:hover, :focus-visible, .playing) [data-cover$="map-of-films"] circle[fill="#ffd166"] { animation-name: beat; transform-box: fill-box; transform-origin: center; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="map-of-films"] circle[fill="#ff7b72"] { animation-name: lean-left; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="map-of-films"] circle[fill="#aaa5ff"] { animation-name: lean-right; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="map-of-films"] circle[fill="#5fd0c0"] { animation-name: lean-up; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="map-of-films"] circle[fill="#ffd166"] { animation-name: beat; transform-box: fill-box; transform-origin: center; }
   /* randomisation: dice roll, heart beats */
-  .card:is(:hover, :focus-visible, .playing) [data-cover$="hdl"] .die { animation-name: roll; transform-box: fill-box; transform-origin: center; }
-  .card:is(:hover, :focus-visible, .playing) [data-cover$="hdl"] path[fill="#e0574f"] { animation-name: beat; transform-box: fill-box; transform-origin: center; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="hdl"] .die { animation-name: roll; transform-box: fill-box; transform-origin: center; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="hdl"] path[fill="#e0574f"] { animation-name: beat; transform-box: fill-box; transform-origin: center; }
   /* optimal transport: the sand travels along its routes */
-  .card:is(:hover, :focus-visible, .playing) [data-cover$="single-cells"] path[stroke-dasharray] { animation-name: march; animation-timing-function: linear; }
-  .card:is(:hover, :focus-visible, .playing) [data-cover$="single-cells"] circle { animation-name: beat; transform-box: fill-box; transform-origin: center; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="single-cells"] path[stroke-dasharray] { animation-name: march; animation-timing-function: linear; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="single-cells"] circle { animation-name: beat; transform-box: fill-box; transform-origin: center; }
   /* King Markov: the crown hops between islands */
-  .card:is(:hover, :focus-visible, .playing) [data-cover$="island-kingdom"] path[fill="#f5b700"] { animation-name: island-hop; animation-duration: 3s; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="island-kingdom"] path[fill="#f5b700"] { animation-name: island-hop; animation-duration: 3s; }
   /* goats: they jump */
-  .card:is(:hover, :focus-visible, .playing) [data-cover*="goat"] g { animation-name: jump; }
-  .card:is(:hover, :focus-visible, .playing) [data-cover*="goat"] g:nth-of-type(even) { animation-delay: .35s; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover*="goat"] g { animation-name: jump; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover*="goat"] g:nth-of-type(even) { animation-delay: .35s; }
   /* Tribonacci: the bars bounce one after the other */
-  .card:is(:hover, :focus-visible, .playing) [data-cover*="tribonacci"] rect:not([x="-600"]) { animation-name: stretch; transform-box: fill-box; transform-origin: bottom; }
-  .card:is(:hover, :focus-visible, .playing) [data-cover*="tribonacci"] rect:nth-of-type(even) { animation-delay: .15s; }
-  .card:is(:hover, :focus-visible, .playing) [data-cover*="tribonacci"] rect:nth-of-type(3n) { animation-delay: .3s; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover*="tribonacci"] rect:not([x="-600"]) { animation-name: stretch; transform-box: fill-box; transform-origin: bottom; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover*="tribonacci"] rect:nth-of-type(even) { animation-delay: .15s; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover*="tribonacci"] rect:nth-of-type(3n) { animation-delay: .3s; }
   /* dimensions: the points spread and gather */
-  .card:is(:hover, :focus-visible, .playing) [data-cover*="dimensionality"] circle[fill="#ff7a70"] { animation-name: lean-left; }
-  .card:is(:hover, :focus-visible, .playing) [data-cover*="dimensionality"] circle[fill="#5eead4"] { animation-name: lean-right; }
-  .card:is(:hover, :focus-visible, .playing) [data-cover*="dimensionality"] circle[fill="#ffd166"] { animation-name: lean-up; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover*="dimensionality"] circle[fill="#ff7a70"] { animation-name: lean-left; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover*="dimensionality"] circle[fill="#5eead4"] { animation-name: lean-right; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover*="dimensionality"] circle[fill="#ffd166"] { animation-name: lean-up; }
   /* Netflix: the clapper claps, the genres slide in */
-  .card:is(:hover, :focus-visible, .playing) [data-cover*="netflix"] .clap { animation-name: clap; transform-box: fill-box; transform-origin: left bottom; }
-  .card:is(:hover, :focus-visible, .playing) [data-cover*="netflix"] .tag { animation-name: nudge; }
-  .card:is(:hover, :focus-visible, .playing) [data-cover*="netflix"] .tag:nth-of-type(3) { animation-delay: .2s; }
-  .card:is(:hover, :focus-visible, .playing) [data-cover*="netflix"] .tag:nth-of-type(4) { animation-delay: .4s; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover*="netflix"] .clap { animation-name: clap; transform-box: fill-box; transform-origin: left bottom; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover*="netflix"] .tag { animation-name: nudge; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover*="netflix"] .tag:nth-of-type(3) { animation-delay: .2s; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover*="netflix"] .tag:nth-of-type(4) { animation-delay: .4s; }
   /* speed: everything jolts along */
-  .card:is(:hover, :focus-visible, .playing) [data-cover*="vehicle"] .v { animation-name: jolt; animation-duration: .5s; }
-  .card:is(:hover, :focus-visible, .playing) [data-cover*="vehicle"] .v2 { animation-delay: .12s; }
-  .card:is(:hover, :focus-visible, .playing) [data-cover*="vehicle"] .v3 { animation-delay: .25s; }
-  .card:is(:hover, :focus-visible, .playing) [data-cover*="vehicle"] .speed { animation-name: whoosh; animation-duration: .7s; animation-timing-function: linear; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover*="vehicle"] .v { animation-name: jolt; animation-duration: .5s; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover*="vehicle"] .v2 { animation-delay: .12s; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover*="vehicle"] .v3 { animation-delay: .25s; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover*="vehicle"] .speed { animation-name: whoosh; animation-duration: .7s; animation-timing-function: linear; }
 }
 /* translate, rotate and scale add to a shape's own transform instead of replacing it */
 @keyframes wave-again { 0%, 100% { rotate: 0deg; } 30% { rotate: 9deg; } 70% { rotate: -7deg; } }
@@ -339,11 +338,13 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 
 /* the newest post says so, in the corner of its picture */
 .card { position: relative; }
-.badge { position: absolute; top: 12px; left: 12px; z-index: 1; padding: 5px 12px; border-radius: 999px; background: var(--accent); color: var(--bg); font: 700 .8125rem/1.3 var(--sans); box-shadow: 0 2px 8px #0005; }
+.badges { position: absolute; top: 10px; left: 10px; z-index: 1; display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 20px); }
+.badge.part { background: var(--card); color: var(--text); }
+.badge { padding: 4px 11px; border-radius: 999px; background: var(--accent); color: var(--bg); font: 700 .8125rem/1.3 var(--sans); box-shadow: 0 2px 8px #0005; }
 
 /* numbers drifting behind the home page (static/js/site.js) */
 .numbers { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.numbers span { position: absolute; top: 0; color: var(--accent); opacity: .28; font-family: var(--sans); font-weight: 700; animation: drift linear infinite; }
+.numbers span { position: absolute; top: 0; color: var(--accent); opacity: .14; font-family: var(--sans); font-weight: 700; animation: drift linear infinite; }
 @keyframes drift { from { transform: translateY(105vh) rotate(-12deg); } to { transform: translateY(-10vh) rotate(12deg); } }
 @media (prefers-reduced-motion: reduce) { .numbers { display: none; } }
 
@@ -371,7 +372,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 @keyframes tilt { 35% { rotate: -8deg; scale: 1.12; } 70% { rotate: 5deg; scale: 1.08; } }
 /* touch screens (static/js/site.js adds .playing on scroll): a few turns, then rest */
 @media (prefers-reduced-motion: no-preference) {
-  .card.playing svg.cover * { animation-iteration-count: 2; }
+  :is(.card, .series-card).playing svg.cover * { animation-iteration-count: 2; }
   .start.playing .start-art .wave { animation-iteration-count: 3; }
 }
 
@@ -443,7 +444,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 /* home page series: small cards with a picture on top */
 .series-cards { display: grid; grid-template-columns: repeat(auto-fill, 240px); gap: 16px; }
 .series-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: inherit; text-decoration: none; }
-.series-card img { display: block; width: 100%; height: 120px; object-fit: cover; }
+.series-card :is(img, svg.cover) { display: block; width: 100%; height: 120px; object-fit: cover; }
 .series-card strong { padding: 10px 14px 0; font-size: .9375rem; }
 .series-card small { padding: 0 14px 10px; font-size: .75rem; color: var(--muted); }
 .series-card:hover, .series-card:focus-visible { border-color: var(--accent); }
@@ -451,19 +452,19 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 
 /* the socks and Pineapple Police covers move like the others */
 @media (prefers-reduced-motion: no-preference) {
-  .card:is(:hover, :focus-visible, .playing) [data-cover$="socks"] g { animation-name: jump; }
-  .card:is(:hover, :focus-visible, .playing) [data-cover$="socks"] g:nth-of-type(even) { animation-delay: .35s; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="socks"] g { animation-name: jump; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="socks"] g:nth-of-type(even) { animation-delay: .35s; }
   /* the siren flashes and the pineapple jumps */
-  .card:is(:hover, :focus-visible, .playing) [data-cover$="pineapple-police"] path[stroke="#ffd23f"] { animation-name: flash; animation-duration: .7s; }
-  .card:is(:hover, :focus-visible, .playing) [data-cover$="pineapple-police"] g[transform*="157"] { animation-name: jump; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="pineapple-police"] path[stroke="#ffd23f"] { animation-name: flash; animation-duration: .7s; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="pineapple-police"] g[transform*="157"] { animation-name: jump; }
   /* the magnifying glass and its beam search the pizza */
-  .card:is(:hover, :focus-visible, .playing) [data-cover$="to-the-pineapple"] :is(circle[fill="none"], path[stroke="#fff"]) { animation-name: search-around; animation-duration: 3s; }
-  .card:is(:hover, :focus-visible, .playing) [data-cover$="to-the-pineapple"] path[opacity=".18"] { animation-name: flash; animation-duration: 3s; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="to-the-pineapple"] :is(circle[fill="none"], path[stroke="#fff"]) { animation-name: search-around; animation-duration: 3s; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="to-the-pineapple"] path[opacity=".18"] { animation-name: flash; animation-duration: 3s; }
   /* Clever Hans taps his hoof */
-  .card:is(:hover, :focus-visible, .playing) [data-cover$="clever-ham"] .tap { animation-name: tap; animation-duration: .8s; transform-origin: 232px 170px; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="clever-ham"] .tap { animation-name: tap; animation-duration: .8s; transform-origin: 232px 170px; }
   /* from pizza to slide: the arrow pushes, the tumour patches pulse */
-  .card:is(:hover, :focus-visible, .playing) [data-cover$="to-pathology"] path[stroke="#fff"] { animation-name: nudge; }
-  .card:is(:hover, :focus-visible, .playing) [data-cover$="to-pathology"] rect[fill="#e0392f"] { animation-name: flash; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="to-pathology"] path[stroke="#fff"] { animation-name: nudge; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="to-pathology"] rect[fill="#e0392f"] { animation-name: flash; }
 }
 @keyframes flash { 50% { opacity: .15; } }
 @keyframes search-around { 25% { translate: -34px -26px; } 50% { translate: -52px 6px; } 75% { translate: -18px 24px; } }
@@ -553,7 +554,7 @@ html:has(dialog.zoom[open]) { overflow: hidden; }
 .toolbar ~ .series-list h2 { margin: 0 0 8px; font-size: 1.25rem; }
 .toolbar ~ .series-list .series-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .toolbar ~ .series-list .series-card { position: relative; justify-content: flex-end; aspect-ratio: 2 / 1; overflow: hidden; border: 2px solid var(--accent); border-radius: 14px; color: #fff; text-shadow: 0 1px 3px #000c; }
-.toolbar ~ .series-list .series-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.toolbar ~ .series-list .series-card :is(img, svg.cover) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .toolbar ~ .series-list .series-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#0000 30%, #000d); }
 .toolbar ~ .series-list .series-card strong, .toolbar ~ .series-list .series-card small { position: relative; z-index: 1; padding: 0 10px; color: inherit; line-height: 1.25; }
 .toolbar ~ .series-list .series-card small { padding-bottom: 8px; opacity: .9; }
@@ -570,3 +571,182 @@ main:not(.searching) .grid.posts .card.again, main:not(.searching) .when-searchi
   .toolbar ~ .series-list .series-cards { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 2px; }
   .toolbar ~ .series-list .series-card { flex: 0 0 44%; scroll-snap-align: start; }
 }
+/* phones: the two latest posts sit side by side; the picture takes all the room above a short text */
+@media (max-width: 599px) {
+  .grid.latest { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .grid.latest .card img, .grid.latest .card svg.cover, .grid.latest .noimg { flex: 1 0 auto; height: auto; aspect-ratio: 1; }
+  .grid.latest .card-text { padding: 8px 10px 10px; }
+  .grid.latest .card-text small { display: none; }
+  .grid.latest .card-text h2 { font-size: .9375rem; line-height: 1.25; overflow-wrap: break-word; }
+  .grid.latest .card-text { flex: 0 0 auto; }
+  .grid.latest .card-text p { display: none; }
+  .grid.latest .card-text time { font-size: .6875rem; }
+  .grid.latest .badges, .toolbar ~ .grid.posts .badges { top: 6px; left: 6px; gap: 4px; max-width: calc(100% - 12px); }
+  .grid.latest .badge, .toolbar ~ .grid.posts .badge { padding: 1px 7px; font-size: .625rem; }
+}
+/* home toolbar: search and topic choices always share one row and shrink together; the choices scroll sideways */
+.toolbar { flex-wrap: nowrap; }
+.toolbar .search { flex: 1 1 0; min-width: 0; max-width: 320px; margin: 0; }
+.toolbar .filters { position: relative; display: flex; flex: 1.5 1 0; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 0 0 auto; }
+.toolbar .filters[hidden] { display: none; }
+.toolbar .filters button { flex: none; white-space: nowrap; }
+/* phones: a smaller top area, and the posts list as short rows with a small picture */
+@media (max-width: 599px) {
+  .toolbar { gap: 6px; }
+  .toolbar .search { min-height: 38px; padding: 0 12px; }
+  .toolbar .filters { padding: 2px; }
+  .toolbar .filters button { min-height: 32px; min-width: 36px; padding: 0 9px; font-size: .8125rem; }
+  .intro:has(~ .toolbar) { margin: 0 0 10px; padding-bottom: 10px; }
+  .intro:has(~ .toolbar) h1 { font-size: 1.5rem; }
+  .intro:has(~ .toolbar) .kicker { margin-bottom: 4px; font-size: .6875rem; }
+  .intro ~ .start { margin-bottom: 12px; padding: 6px 14px 6px 6px; gap: 12px; }
+  .intro ~ .start .start-art { width: 72px; }
+  .intro ~ .start small { display: none; }
+  .toolbar ~ .grid.posts { gap: 8px; }
+  .toolbar ~ .grid.posts .card { flex-direction: row; align-items: stretch; }
+  /* the picture fills the whole left side; the covers paint their own background to the edges */
+  .toolbar ~ .grid.posts .card img, .toolbar ~ .grid.posts .card svg.cover, .toolbar ~ .grid.posts .noimg { flex: 0 0 40%; width: 40%; height: auto; min-height: 92px; align-self: stretch; border: 0; }
+  .toolbar ~ .grid.posts .card img { padding: 2px; }
+  .toolbar ~ .grid.posts .card img.cover { padding: 0; }
+  .toolbar ~ .grid.posts .card-text { flex: 1; min-width: 0; justify-content: center; padding: 10px 12px; }
+  .toolbar ~ .grid.posts .card-text small, .toolbar ~ .grid.posts .card-text p { display: none; }
+  .toolbar ~ .grid.posts .card-text h2 { margin-bottom: 4px; font-size: .9375rem; line-height: 1.25; }
+  .toolbar ~ .grid.posts .card-text time { font-size: .6875rem; }
+}
+.card-text .mins { display: inline-block; white-space: nowrap; margin-left: 6px; padding: 1px 8px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--text); font-weight: 600; line-height: 1.5; }
+/* phone rows: the badges stay over the picture, which is tall enough to leave the drawing clear */
+@media (max-width: 599px) { .toolbar ~ .grid.posts .card { min-height: 116px; } .toolbar ~ .grid.posts .badges { max-width: calc(40% - 8px); } }
+/* card text runs to the right edge: no evening-out of line lengths */
+.card h2, .card p { text-wrap: wrap; }
+/* phones: the two latest cards share their rows, so pictures, titles and dates line up whatever the title length */
+@media (max-width: 599px) {
+  .grid.latest .card { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; }
+  .grid.latest .card-text { display: flex; flex-direction: column; }
+  .grid.latest .card-text time { margin-top: auto; }
+  /* half a screen: the reading time always goes under the date, in both cards */
+  .grid.latest .card-text .mins { display: table; margin: 4px 0 0; }
+}
+/* top bar: always one line. Where the two names do not fit beside the links, the logo stands alone */
+.nav { flex-wrap: nowrap; }
+.nav-logo { flex: none; margin-right: auto; }
+.nav-links { white-space: nowrap; }
+@media (max-width: 899px) {
+  .nav-logo span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+/* concentric corners (Apple): a box's radius = the radius of what sits inside it + the gap between them */
+:root { --r: 22px; }
+.card, .start, .intro-author, .pager a, .toolbar ~ .series-list .series-card, .short, .guess, .series, .article-content .callout, .toc-inline { border-radius: var(--r); }
+.start img, .start .start-art { border-radius: 12px; }              /* 22 - 10 */
+.badges { top: 10px; left: 10px; }                                  /* 22 - 10 = half a badge */
+.article-content pre { border-radius: 16px; }
+.copy { border-radius: 10px; }                                      /* 16 - 6 */
+@media (max-width: 599px) {
+  :root { --r: 16px; }
+  .intro ~ .start { border-radius: 18px; }                          /* 12 + 6 */
+  .grid.latest .badge, .toolbar ~ .grid.posts .badge { padding: 3px 8px; }   /* 16 - 6 = half a badge */
+}
+/* top bar: a floating glass menu bar with a sliding highlight (after liquidglass.dev) */
+.header .nav { position: relative; width: fit-content; max-width: calc(100% - 16px); margin: 0 auto; padding: 6px; gap: 4px; justify-content: center; }
+.header .nav-logo { flex: none; margin: 0; min-width: 44px; height: 44px; line-height: 44px; justify-content: center; border-radius: 999px; padding: 0 2px; }
+.header .nav-logo span { margin-right: 10px; }
+.header .nav-links { display: flex; gap: 4px; margin: 0; font-size: 1rem; }
+.header .nav-links li, .header .nav-links li:first-child { margin: 0; }
+.header .nav-links a { display: block; min-width: 0; line-height: 44px; padding: 0 16px; border-radius: 999px; font-weight: 500; }
+.header .lang { display: block; margin: 0; padding: 0 14px; line-height: 44px; border: 0; font-size: .9375rem; }
+.header .theme { width: 44px; height: 44px; margin: 0; }
+.header .nav-logo .logo { width: 38px; height: 38px; }
+.header .theme:hover { background: none; }
+.header .nav-logo, .header .nav-links a, .header .lang, .header .theme { position: relative; z-index: 1; }
+/* the indicator: purple-tinted clear glass. Without JavaScript the current link wears it itself */
+.glide, .nav:not(.slide) .nav-links a[aria-current="page"] { border-radius: 999px; background: color-mix(in srgb, var(--accent) 30%, transparent); box-shadow: inset 0 1px 1px #ffffffaa, inset 1px 0 1px #ffffff55, inset -1px -1px 1px #ffffff55, inset 0 0 8px color-mix(in srgb, var(--accent) 45%, transparent), 0 0 8px color-mix(in srgb, var(--accent) 40%, transparent); }
+.glide { position: absolute; top: 0; left: 0; pointer-events: none; opacity: 0; }
+.ready .glide { transition: translate .6s var(--liquid), width .6s var(--liquid), opacity .2s; }
+@media (prefers-reduced-motion: reduce) { .ready .glide { transition: none; } }
+@media (max-width: 899px) { .header .nav-logo span { margin: 0; } }
+@media (max-width: 599px) {
+  .header .nav, .header .nav-links { gap: 1px; }
+  .header .nav { padding: 5px; }
+  .header .nav-links { font-size: .875rem; }
+  .header .nav-links a { padding: 0 7px; }
+  .header .lang { padding: 0 7px; font-size: .8125rem; }
+  .header .nav-logo { min-width: 36px; }
+  .header .nav-logo .logo { width: 34px; height: 34px; }
+  .header .theme { width: 36px; }
+}
+@media (max-width: 374px) {
+  .header .nav { max-width: calc(100% - 8px); gap: 0; padding: 4px; }
+  .header .nav-links { gap: 0; font-size: .75rem; }
+  .header .nav-links a { padding: 0 5px; }
+  .header .lang { padding: 0 4px; font-size: .75rem; }
+  .header .nav-logo { min-width: 28px; }
+  .header .nav-logo .logo { width: 28px; height: 28px; }
+  .header .theme { width: 28px; }
+}
+/* menu bar: the whole width, name on the left, language and light switch on the right */
+.header .nav { width: auto; max-width: none; margin: 0 var(--gutter); padding: 6px 10px; justify-content: flex-start; }
+.header .nav-logo { margin-right: 8px; }
+.header .nav-logo span { font-size: .9375rem; }
+.header .lang { margin-left: auto; }
+@media (max-width: 599px) { .header .nav { margin: 0 8px; padding: 5px 6px; } .header .nav-logo { margin-right: 2px; } }
+@media (max-width: 374px) { .header .nav { margin: 0 4px; padding: 4px; max-width: none; } }
+/* one recipe for every control: capsule, bright rim, soft shadow, purple tint for the chosen or main one, a squish when pressed */
+:root { --lg-rim: inset 0 1px 1px #ffffffaa, inset 1px 0 1px #ffffff55, inset -1px -1px 1px #ffffff55; --lg-shadow: 0 4px 12px #0000001a; --lg-tint: color-mix(in srgb, var(--accent) 35%, transparent); }
+.filters { padding: 4px; }
+.filters button, .toolbar .filters button { position: relative; z-index: 1; font-weight: 500; }
+.filters.slide button[aria-pressed="true"] { background: none; color: var(--text); }
+.filters:not(.slide) button[aria-pressed="true"] { background: var(--lg-tint); color: var(--text); }
+.btn, .guess button, .article-content button, .copy, .pager a, .to-top { box-shadow: var(--lg-rim), var(--lg-shadow); }
+.btn, .guess button, .article-content button { min-height: 44px; border: 1px solid #ffffff40; border-radius: 999px; background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text); font-weight: 600; }
+.btn:not(.btn-ghost), .article-content button.main, .article-content button[aria-pressed="true"], .guess button[aria-pressed="true"], .guess button.right { background: var(--lg-tint); border-color: color-mix(in srgb, var(--accent) 60%, transparent); color: var(--text); box-shadow: var(--lg-rim), inset 0 0 8px color-mix(in srgb, var(--accent) 45%, transparent), var(--lg-shadow); }
+.btn:hover, .guess button:hover, .article-content button:hover, .copy:hover { text-decoration: none; filter: brightness(1.12); }
+.btn, .guess button, .article-content button, .copy, .to-top, .theme, .filters button { transition: transform .3s cubic-bezier(.34, 1.56, .64, 1), filter .2s, background-color .2s; }
+.btn:active, .guess button:active, .article-content button:active, .copy:active, .to-top:active, .theme:active, .filters button:active { transform: scale(.94); }
+@media (prefers-reduced-motion: reduce) { .btn, .guess button, .article-content button, .copy, .to-top, .theme, .filters button { transition: none; } .btn:active, .article-content button:active { transform: none; } }
+/* Copy sits inside the code block, so it keeps the concentric corner: 16 - 6 */
+.article-content pre .copy, .article-content button.copy { min-height: 36px; border-radius: 10px; }
+/* series tiles: a big springy jump, no glow, and the drawing plays as on the post cards */
+.series-card { transition: transform .35s cubic-bezier(.34, 1.8, .64, 1), border-color .2s; }
+.series-card:hover, .series-card:focus-visible { position: relative; z-index: 2; transform: translateY(-8px) scale(1.05) rotate(-1.5deg); }
+.series-card:nth-child(even):hover, .series-card:nth-child(even):focus-visible { transform: translateY(-8px) scale(1.05) rotate(1.5deg); }
+.series-card:active { transform: scale(.96); }
+@media (max-width: 599px) { .toolbar ~ .series-list .series-cards { padding: 12px 6px; margin: -12px -6px; scroll-padding: 0 6px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .series-card:is(:hover, :focus-visible, .playing) [data-series*="tribonacci"] text, .series-card:is(:hover, :focus-visible, .playing) [data-series*="tribonacci"] g[transform*="236"] { animation-name: jump; }
+  .series-card:is(:hover, :focus-visible, .playing) [data-series*="tribonacci"] :is(rect[x="306"], rect[x="330"], rect[x="354"]) { animation-name: stretch; transform-box: fill-box; transform-origin: bottom; }
+  .series-card:is(:hover, :focus-visible, .playing) [data-series*="tribonacci"] rect[x="330"] { animation-delay: .15s; }
+  .series-card:is(:hover, :focus-visible, .playing) [data-series*="tribonacci"] rect[x="354"] { animation-delay: .3s; }
+  .series-card:is(:hover, :focus-visible, .playing) [data-series*="pineapple"] path[stroke="#ffd23f"] { animation-name: flash; animation-duration: .7s; }
+  .series-card:is(:hover, :focus-visible, .playing) [data-series*="pineapple"] g[transform^="translate(214"] { animation-name: jump; }
+  .series-card:is(:hover, :focus-visible, .playing) [data-series*="pineapple"] g[transform^="translate(252"] { animation-name: jump; animation-delay: .35s; }
+}
+@media (prefers-reduced-motion: reduce) { .series-card { transition: none; } .series-card:hover, .series-card:focus-visible, .series-card:nth-child(even):hover, .series-card:nth-child(even):focus-visible, .series-card:active { transform: none; } }
+/* the two author cards jump like the series tiles, one tipping each way (smaller tip: they are much bigger) */
+.intro-author { transition: transform .35s cubic-bezier(.34, 1.8, .64, 1), border-color .2s; }
+.intro-author:hover, .intro-author:focus-within { position: relative; z-index: 2; border-color: var(--accent); transform: translateY(-8px) scale(1.03) rotate(-1deg); }
+.intro-author:nth-child(even):hover, .intro-author:nth-child(even):focus-within { transform: translateY(-8px) scale(1.03) rotate(1deg); }
+@media (prefers-reduced-motion: reduce) { .intro-author { transition: none; } .intro-author:hover, .intro-author:focus-within, .intro-author:nth-child(even):hover, .intro-author:nth-child(even):focus-within { transform: none; } }
+/* liquid movement, one recipe: a soft spring, a jelly wobble when pointed at, a squish when pressed */
+:root { --liquid: cubic-bezier(.34, 1.56, .64, 1); }
+@supports (animation-timing-function: linear(0, 1)) {
+  :root { --liquid: linear(0, .11 3%, .34 7%, .76 14%, 1.04 21%, 1.15 28%, 1.13 33%, 1.02 43%, .965 53%, .975 61%, 1.004 74%, 1.004 86%, 1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card, .series-card, .intro-author, .start, .pager a, .btn, .guess button, .article-content button, .copy, .to-top, .theme, .filters button, .lang, .nav-links a { transition: transform .6s var(--liquid), scale .6s var(--liquid), border-color .2s, box-shadow .2s, filter .2s, background-color .2s, opacity .2s, visibility .2s; }
+  :is(.card, .series-card, .intro-author, .start, .pager a):is(:hover, :focus-visible), :is(.btn, .guess button, .article-content button, .copy, .to-top):hover { animation: jelly .7s ease-out; }
+  :is(.card, .series-card, .intro-author, .start, .pager a, .btn, .guess button, .article-content button, .copy, .to-top, .theme):active { scale: 1.04 .94; transition-duration: .15s; }
+}
+@keyframes jelly { 0% { scale: 1 1; } 25% { scale: 1.045 .955; } 45% { scale: .975 1.03; } 65% { scale: 1.015 .988; } 82% { scale: .996 1.004; } 100% { scale: 1 1; } }
+/* more clear glass: see-through surfaces with the same bright rim; numbers drifting behind show through */
+.card, .intro-author, .short, .guess, .article-content .callout, .footer-inner { border: 1px solid #ffffff40; background: color-mix(in srgb, var(--card) 40%, transparent); box-shadow: var(--lg-rim), var(--lg-shadow); -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px); }
+.article-content .callout { border: 2px solid color-mix(in srgb, var(--accent) 60%, transparent); }
+.toolbar ~ .series-list .series-card::after { border-radius: inherit; box-shadow: var(--lg-rim), inset 0 0 10px #ffffff40; }
+.badge { background: color-mix(in srgb, var(--accent) 78%, transparent); box-shadow: var(--lg-rim), 0 2px 8px #0005; }
+.badge.part { background: color-mix(in srgb, var(--card) 62%, transparent); }
+.card-text .mins, .article-content pre { box-shadow: var(--lg-rim), var(--lg-shadow); }
+.footer { border-top: 0; padding: 0 var(--gutter) 24px; }
+.footer-inner { padding: 20px 24px; border-radius: var(--r); }
+@media (prefers-color-scheme: light) { .card, .intro-author, .short, .guess, .footer-inner { border-color: var(--line); } }
+@media (prefers-color-scheme: dark) { :root { --lg-rim: inset 0 1px 1px #ffffff80, inset 1px 0 1px #ffffff40, inset -1px -1px 1px #ffffff4d; --lg-shadow: 0 4px 16px #0004; } .card, .intro-author, .short, .guess, .footer-inner { border-color: #ffffff29; } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .card, .intro-author, .short, .guess, .article-content .callout, .footer-inner { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+/* inside a glass card a second lens only sees the card and turns grey, so the buttons there keep the rim alone */
+.intro-author .btn-ghost { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }

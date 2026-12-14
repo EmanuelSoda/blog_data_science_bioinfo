@@ -78,20 +78,21 @@ menu:
       weight: 5
       url: https://github.com/EmanuelSoda/
 params:
-  # Topics for the home page filters: post folder name, then its topics.
+  # Topics for the home page filters: post folder name, then its topics
+  # (R, Python, genetics, ml, stats, puzzles).
   # A post that is not listed only shows under "All".
   topics:
-    2022-08-03-vehicle-speed-on-different-grounds: [R]
-    2022-08-06-netflix-description-analysis: [R]
-    2023-05-28-the-curse-of-dimensionality: [R]
-    2024-01-04-solving-the-tribonacci-riddle-finding-2024-in-the-sequence: [Python]
-    2024-01-04-unraveling-the-mystery-of-the-goat-tower-a-probabilistic-approach: [R]
-    2024-01-07-can-you-fold-all-your-socks: [R]
-    2025-12-22-king-markov-and-his-island-kingdom: [Python]
-    2026-06-16-optimal-transport-from-monge-to-single-cells: [Python]
-    2026-12-12-mendelian-randomisation-hdl: [Python]
-    2026-12-13-map-of-films: [R]
-    2026-12-14-pineapple-police: [Python]
+    2022-08-03-vehicle-speed-on-different-grounds: [R, stats]
+    2022-08-06-netflix-description-analysis: [R, ml]
+    2023-05-28-the-curse-of-dimensionality: [R, ml, stats]
+    2024-01-04-solving-the-tribonacci-riddle-finding-2024-in-the-sequence: [Python, puzzles]
+    2024-01-04-unraveling-the-mystery-of-the-goat-tower-a-probabilistic-approach: [R, puzzles, stats]
+    2024-01-07-can-you-fold-all-your-socks: [R, puzzles, stats]
+    2025-12-22-king-markov-and-his-island-kingdom: [Python, stats]
+    2026-06-16-optimal-transport-from-monge-to-single-cells: [Python, ml, genetics]
+    2026-12-12-mendelian-randomisation-hdl: [Python, genetics, stats]
+    2026-12-13-map-of-films: [R, ml]
+    2026-12-14-pineapple-police: [Python, ml]
   MathJaxCDN: https://cdnjs.cloudflare.com/ajax/libs
   MathJaxVersion: 3.2.2
   description: Notes on data science and bioinformatics.

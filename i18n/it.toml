@@ -20,8 +20,8 @@ other = "Autore"
 other = "Filtra gli articoli per argomento"
 [all]
 other = "Tutti"
-[latest]
-other = "Ultimo di {{ . }}"
+[by]
+other = "di {{ . }}"
 [meet]
 other = "Conosci noi due"
 [pros]
@@ -80,3 +80,11 @@ other = "Ultimi articoli"
 other = "Altri articoli"
 [allPosts]
 other = "Tutti gli articoli"
+[topic_genetics]
+other = "Genetica"
+[topic_ml]
+other = "Machine learning"
+[topic_stats]
+other = "Statistica"
+[topic_puzzles]
+other = "Enigmi"
