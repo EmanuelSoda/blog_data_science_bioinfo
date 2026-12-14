@@ -239,7 +239,7 @@ function say(en, it) { return document.documentElement.lang.indexOf('it') === 0 
     return canvas.toDataURL();
   }
 
-  document.querySelectorAll('.nav, .start, .filters, .search, .to-top, .toc-inline, .toc-side, .btn-ghost, .copy, dialog.zoom button, .intro-author, .short, .footer-inner').forEach(function (el, n) {
+  document.querySelectorAll('.nav, .start, .filters, .search, .to-top, .toc-inline, .toc-side, .btn-ghost, .copy, dialog.zoom button').forEach(function (el, n) {
     var filter = document.createElementNS(NS, 'filter');
     filter.id = 'glass-' + n;
     filter.setAttribute('color-interpolation-filters', 'sRGB');
@@ -288,7 +288,7 @@ function say(en, it) { return document.documentElement.lang.indexOf('it') === 0 
   var touch = false;
   addEventListener('pointerdown', function (e) { touch = e.pointerType === 'touch'; }, true);
   document.addEventListener('click', function (e) {
-    var el = touch && e.target.closest('.card, .series-card, .intro-author, .start, .pager a, .btn, .nav-links a, .nav-logo, .lang, .theme, .filters button, .search, .guess button, .article-content button, .to-top');
+    var el = touch && e.target.closest('.card, .series-card, .intro-author, .start, .pager a, .btn, .theme, .filters button, .search, .guess button, .article-content button, .to-top');
     if (!el) return;
     el.classList.remove('pressed');
     void el.offsetWidth; // so a second tap starts the movement again

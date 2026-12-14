@@ -731,13 +731,13 @@ main:not(.searching) .grid.posts .card.again, main:not(.searching) .when-searchi
   :root { --liquid: linear(0, .11 3%, .34 7%, .76 14%, 1.04 21%, 1.15 28%, 1.13 33%, 1.02 43%, .965 53%, .975 61%, 1.004 74%, 1.004 86%, 1); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .card, .series-card, .intro-author, .start, .pager a, .btn, .guess button, .article-content button, .copy, .to-top, .theme, .filters button, .lang, .nav-links a { transition: transform .6s var(--liquid), scale .6s var(--liquid), border-color .2s, box-shadow .2s, filter .2s, background-color .2s, opacity .2s, visibility .2s; }
-  :is(.card, .series-card, .intro-author, .start, .pager a):is(:hover, :focus-visible), :is(.btn, .guess button, .article-content button, .copy, .to-top):hover { animation: jelly .7s ease-out; }
+  .card, .series-card, .intro-author, .start, .pager a, .btn, .guess button, .article-content button, .copy, .to-top, .theme, .filters button { transition: transform .6s var(--liquid), scale .6s var(--liquid), border-color .2s, box-shadow .2s, filter .2s, background-color .2s, opacity .2s, visibility .2s; }
+  @media (hover: hover) { :is(.card, .series-card, .intro-author, .start, .pager a):is(:hover, :focus-visible), :is(.btn, .guess button, .article-content button, .copy, .to-top):hover { animation: jelly .7s ease-out; } }
   :is(.card, .series-card, .intro-author, .start, .pager a, .btn, .guess button, .article-content button, .copy, .to-top, .theme):active { scale: 1.04 .94; transition-duration: .15s; }
 }
 @keyframes jelly { 0% { scale: 1 1; } 25% { scale: 1.045 .955; } 45% { scale: .975 1.03; } 65% { scale: 1.015 .988; } 82% { scale: .996 1.004; } 100% { scale: 1 1; } }
 /* more clear glass: see-through surfaces with the same bright rim; numbers drifting behind show through */
-.card, .intro-author, .short, .guess, .article-content .callout, .footer-inner { border: 1px solid #ffffff40; background: color-mix(in srgb, var(--card) 40%, transparent); box-shadow: var(--lg-rim), var(--lg-shadow); -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px); }
+.card, .intro-author, .short, .guess, .article-content .callout, .footer-inner { border: 1px solid #ffffff40; background: color-mix(in srgb, var(--card) 40%, transparent); box-shadow: var(--lg-rim), var(--lg-shadow); }
 .article-content .callout { border: 2px solid color-mix(in srgb, var(--accent) 60%, transparent); }
 .toolbar ~ .series-list .series-card::after { border-radius: inherit; box-shadow: var(--lg-rim), inset 0 0 10px #ffffff40; }
 .badge { background: color-mix(in srgb, var(--accent) 78%, transparent); box-shadow: var(--lg-rim), 0 2px 8px #0005; }
@@ -754,7 +754,7 @@ main:not(.searching) .grid.posts .card.again, main:not(.searching) .when-searchi
 @keyframes pop { 30% { translate: 0 -10px; scale: 1.05 .96; } 55% { translate: 0 0; scale: .96 1.04; } 76% { scale: 1.02 .985; } }
 @media (prefers-reduced-motion: no-preference) {
   @media (hover: none) { :is(.card, .series-card, .intro-author, .start).playing { animation: pop .8s ease-out; } }
-  :is(.card, .series-card, .intro-author, .start, .pager a, .btn, .guess button, .article-content button, .copy, .to-top, .theme, .filters button, .lang, .nav-links a, .nav-logo, .search).pressed { animation: pop .55s ease-out; }
+  :is(.card, .series-card, .intro-author, .start, .pager a, .btn, .guess button, .article-content button, .copy, .to-top, .theme, .filters button, .search).pressed { animation: pop .55s ease-out; }
 }
 /* search looks and moves like the filters: same weight and size, a magnifier, the purple tint when in use */
 .search, .toolbar .search { padding-left: 42px; font-weight: 500; font-size: .875rem; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b8e9d' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") 16px center / 17px no-repeat; }
@@ -763,7 +763,7 @@ main:not(.searching) .grid.posts .card.again, main:not(.searching) .when-searchi
 @media (hover: none) { .search, .toolbar .search { font-size: 1rem; } } /* below 16px an iPhone zooms in on the field */
 @media (prefers-reduced-motion: no-preference) {
   .search { transition: scale .6s var(--liquid), background-color .2s, border-color .2s; }
-  .search:hover { animation: jelly .7s ease-out; }
+  @media (hover: hover) { .search:hover { animation: jelly .7s ease-out; } }
   .search:active { scale: 1.03 .95; transition-duration: .15s; }
 }
 /* a picture in a post opens as a drop of clear glass: a bright rim around it, the page still seen behind */
@@ -777,3 +777,6 @@ dialog.zoom img { border-radius: var(--r); box-shadow: 0 0 0 8px #ffffff24, 0 0 
   .article-content img.zoomable:active { scale: .97 .95; transition-duration: .15s; }
 }
 @keyframes veil { from { background-color: transparent; } }
+/* fluid: nothing sticks in the "pointed at" pose after a tap, and the drifting words are drawn once and only moved */
+@media (hover: none) { .series-card:hover, .series-card:nth-child(even):hover, .intro-author:hover, .intro-author:nth-child(even):hover, .card:hover { transform: none; } }
+.numbers span { will-change: transform; }
