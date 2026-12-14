@@ -1,7 +1,28 @@
 // Glossary: the first time a post uses one of these words, it gets a dotted underline and a one-line meaning.
 // Each entry: [English pattern, English meaning, Italian pattern, Italian meaning]. To add a word, add a line.
 (function () {
+  // entries ending in MIL only apply to posts that talk about multiple instance learning
+  var MIL = /multiple instance learning|\bMIL\b|pineapple police|polizia dell.ananas|inspector attention|ispettor[e] attenzione/i;
+  var SOCKS = /\bsocks?\b|calzin/i;
   var G = [
+    // before plain 'regression', so the two words are explained together
+    ['logistic regression', 'A formula that turns measurements into a number from 0 to 1: how likely something is to belong to one group.', 'regressione logistica', 'Una formula che trasforma delle misure in un numero da 0 a 1: quanto è probabile che qualcosa appartenga a un gruppo.'],
+    ['simulations?|simulate[ds]?', 'Replaying a situation many times on a computer and counting what happens.', 'simulazion[ei]|simuliamo', 'Ripetere molte volte una situazione al computer e contare che cosa succede.', SOCKS],
+    ['probability', 'A number from 0% to 100% saying how likely something is.', 'probabilità', 'Un numero da 0% a 100% che dice quanto è verosimile un evento.', SOCKS],
+    ['working backwards', 'Solving the easy final situations first, then using them to solve the earlier ones.', 'ragionare all.indietro', 'Risolvere prima le situazioni finali, facili, e usarle per risolvere quelle precedenti.', SOCKS],
+    ['multiple instance learning|MIL', 'Learning from labelled groups of examples, when the single examples have no label.', 'multiple instance learning|MIL', 'Imparare da gruppi di esempi etichettati, quando i singoli esempi non hanno etichetta.', MIL],
+    ['weak(?:ly)?[- ]supervis\\w*', 'Training with labels that are coarser than the thing you want to find.', 'supervisione debole|debolmente supervisionat\\p{L}*', 'Addestrare con etichette più grossolane di ciò che si vuole trovare.', MIL],
+    ['bags?', 'In MIL, a group of examples that gets a single label: here, one pizza or one slide.', 'bust[ae]', 'Nel MIL, un gruppo di esempi con una sola etichetta: qui una pizza o un vetrino.', MIL],
+    ['instances?', 'One member of a bag, such as a topping or a patch. It has no label of its own.', 'istanz[ae]', 'Un elemento di una busta, come un ingrediente o una tessera. Non ha un’etichetta propria.', MIL],
+    ['pooling', 'Squeezing many values into one, for example by taking the average or the largest.', 'pooling', 'Riassumere molti valori in uno solo, per esempio con la media o con il massimo.', MIL],
+    ['attention', 'Weights a model learns to decide how much each instance counts.', 'attenzione', 'Pesi che il modello impara per decidere quanto conta ogni istanza.', MIL],
+    ['softmax', 'A function that turns any scores into positive weights that add up to 1.', 'softmax', 'Una funzione che trasforma dei punteggi in pesi positivi con somma 1.', MIL],
+    ['(?:binary )?cross[- ]entropy', 'A training penalty that grows when the model is confident and wrong.', '(?:binary )?cross[- ]entropy|entropia incrociata(?: binaria)?', 'Una penalità di addestramento che cresce quando il modello è sicuro e sbaglia.', MIL],
+    ['AUC', 'The chance that a random positive case scores higher than a random negative one.', 'AUC', 'La probabilità che un caso positivo a caso abbia un punteggio più alto di uno negativo a caso.', MIL],
+    ['epochs?', 'One full pass of the model through the training data.', 'epoch[ae]?|epochs', 'Un passaggio completo del modello sui dati di addestramento.', MIL],
+    ['shortcut(?: learning)?s?', 'When a model solves the task with an easy clue that will not hold elsewhere.', 'shortcut learning|apprendimento (?:per|delle) scorciatoi[ae]|scorciatoi[ae]', 'Quando un modello risolve il compito con un indizio facile che altrove non vale.', MIL],
+    ['foundation models?', 'A large model trained once on huge amounts of data, then reused for many tasks.', 'foundation model|modell[oi] fondazional[ei]', 'Un grande modello addestrato una volta su moltissimi dati e poi riusato per tanti compiti.', MIL],
+    ['whole[- ]slide images?', 'A whole glass slide scanned at high resolution, billions of pixels wide.', 'whole[- ]slide images?|vetrin[oi] inter[oi]', 'Un intero vetrino scansionato ad alta risoluzione, fatto di miliardi di pixel.', MIL],
     ['pleiotrop\\w*', 'One gene variant affecting more than one trait.', 'pleiotrop\\p{L}*', 'Una sola variante genetica che influisce su più caratteri.'],
     ['confound(?:er|ers|ing)', 'A hidden common cause that makes two things look linked.', 'confondent[ei]|confondimento', 'Una causa comune nascosta che fa sembrare collegate due cose.'],
     ['reverse causation', 'The effect runs the other way round: the outcome changes the supposed cause.', 'causalità inversa', 'L\'effetto va al contrario: l\'esito cambia la presunta causa.'],
@@ -45,7 +66,7 @@
   var text = document.querySelector('.article-content');
   if (!text) return;
   // not inside links, headings, code, maths or the interactive widgets
-  var SKIP = 'a, code, pre, h1, h2, h3, h4, h5, h6, button, label, summary, svg, script, style, .math, mjx-container, .term, [class*="gt-"], [class*="kw-"], [class*="mr-"]';
+  var SKIP = 'a, code, pre, h1, h2, h3, h4, h5, h6, button, label, summary, svg, script, style, .math, mjx-container, .term, [class*="gt-"], [class*="kw-"], [class*="mr-"], [class*="pp-"], .defbox-title, .dataset, .series';
   var open = null, timer;
   function hide() { clearTimeout(timer); if (open) open.hidden = true; open = null; }
   function later() { clearTimeout(timer); timer = setTimeout(hide, 150); } // time to move onto the tooltip
@@ -59,6 +80,7 @@
   }
 
   G.forEach(function (g, n) {
+    if (g[4] && !g[4].test(text.textContent)) return;
     var find = new RegExp('(?<![\\p{L}\\p{N}-])(?:' + g[it ? 2 : 0] + ')(?![\\p{L}\\p{N}])', 'iu');
     var walk = document.createTreeWalker(text, NodeFilter.SHOW_TEXT), node;
     while ((node = walk.nextNode())) {

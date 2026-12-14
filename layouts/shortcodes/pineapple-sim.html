@@ -1,0 +1,95 @@
+<figure class="pp">
+  <p class="pp-title">{{ if eq .Page.Lang "it" }}Il simulatore della polizia dell’ananas{{ else }}Pineapple Police Simulator{{ end }}</p>
+  <p class="pp-sub">{{ if eq .Page.Lang "it" }}Reparto crimini culinari · Laboratorio reperti{{ else }}Department of Culinary Crimes · Evidence laboratory{{ end }}</p>
+  <div class="pp-pick">
+    <label><span>{{ if eq .Page.Lang "it" }}Pezzi di ananas{{ else }}Pineapple pieces{{ end }}</span><output></output><input type="range" name="pine" min="0" max="5" step="1" value="1" autocomplete="off"></label>
+    <label><span>{{ if eq .Page.Lang "it" }}Ingredienti normali{{ else }}Ordinary toppings{{ end }}</span><output></output><input type="range" name="n" min="1" max="60" step="1" value="40" autocomplete="off"></label>
+    <label><span>{{ if eq .Page.Lang "it" }}Sospetto su un formaggio innocente{{ else }}Suspicion of an innocent cheese piece{{ end }}</span><output></output><input type="range" name="cheese" min="5" max="99" step="1" value="95" autocomplete="off"></label>
+    <label><span>{{ if eq .Page.Lang "it" }}Concentrazione dell’attenzione (β){{ else }}Attention concentration (β){{ end }}</span><output></output><input type="range" name="beta" min="0" max="10" step="0.5" value="3" autocomplete="off"></label>
+  </div>
+  <p class="pp-truth" aria-live="polite"></p>
+  <div class="pp-cards">
+    <div class="pp-card"><p class="pp-name">{{ if eq .Page.Lang "it" }}Ispettore Media{{ else }}Inspector Average{{ end }}</p><p class="pp-how">{{ if eq .Page.Lang "it" }}Media dei punteggi{{ else }}Mean pooling{{ end }}</p><p class="pp-num"></p><div class="pp-bar" aria-hidden="true"><i></i></div><p class="pp-verdict"></p><p class="pp-ok"></p></div>
+    <div class="pp-card"><p class="pp-name">{{ if eq .Page.Lang "it" }}Ispettore Max{{ else }}Inspector Max{{ end }}</p><p class="pp-how">{{ if eq .Page.Lang "it" }}Punteggio massimo{{ else }}Max pooling{{ end }}</p><p class="pp-num"></p><div class="pp-bar" aria-hidden="true"><i></i></div><p class="pp-verdict"></p><p class="pp-ok"></p></div>
+    <div class="pp-card"><p class="pp-name">{{ if eq .Page.Lang "it" }}Ispettore Attenzione{{ else }}Inspector Attention{{ end }}</p><p class="pp-how">{{ if eq .Page.Lang "it" }}Media pesata (softmax){{ else }}Softmax weighted pooling{{ end }}</p><p class="pp-num"></p><div class="pp-bar" aria-hidden="true"><i></i></div><p class="pp-verdict"></p><p class="pp-ok"></p></div>
+  </div>
+  <p class="pp-att"></p>
+  <button type="button">{{ if eq .Page.Lang "it" }}Riapri le indagini da capo{{ else }}Reset investigation{{ end }}</button>
+  <p class="pp-note">{{ if eq .Page.Lang "it" }}Non è una rete addestrata. Ogni pezzo di ananas ha sospetto p = 95%, ogni ingrediente normale 5%, tranne un formaggio che decidi tu. L’attenzione semplificata usa pesi proporzionali a exp(β·p). Colpevole da 50% in su.{{ else }}This is not a trained network. Every pineapple piece has suspicion p = 95%, every ordinary topping 5%, except one cheese piece that you set. The simplified attention uses weights proportional to exp(β·p). Guilty from 50% up.{{ end }}</p>
+</figure>
+<style>
+.pp { margin: 32px 0; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); font-family: var(--sans); text-align: left; }
+.pp p { margin: 0; text-align: left; }
+.pp p.pp-title { font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
+.pp p.pp-sub { margin-top: 4px; font-size: .9375rem; color: var(--muted); }
+.pp-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 24px; margin: 16px 0; padding: 12px 16px; border-radius: 12px; background: var(--bg); }
+.pp-pick label { display: grid; grid-template-columns: 1fr auto; align-content: end; align-items: center; gap: 0 8px; margin: 0; font-size: .9375rem; font-weight: 600; }
+.pp-pick output { font-variant-numeric: tabular-nums; color: var(--muted); }
+.pp-pick input { grid-column: 1 / -1; width: 100%; height: 44px; margin: 0; accent-color: var(--accent); }
+.pp p.pp-truth { margin-bottom: 12px; font-weight: 700; }
+.pp-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.pp-card { padding: 12px 14px; border: 2px solid var(--line); border-radius: 12px; background: var(--bg); }
+.pp p.pp-name { font-weight: 700; line-height: 1.3; }
+.pp p.pp-how { font-size: .8125rem; color: var(--muted); }
+.pp p.pp-num { margin-top: 8px; font-size: 1.75rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pp-bar { position: relative; height: 10px; margin: 4px 0 10px; border-radius: 5px; background: var(--tint); }
+.pp-bar i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 5px; background: var(--accent); }
+.pp-bar::after { content: ""; position: absolute; top: -3px; bottom: -3px; left: 50%; width: 2px; background: var(--text); }
+.pp p.pp-verdict { font-size: 1.125rem; font-weight: 700; }
+.pp p.pp-ok { font-size: .9375rem; color: var(--muted); }
+.pp p.pp-att { min-height: 3em; margin-top: 12px; font-size: .9375rem; line-height: 1.5; }
+.pp button { min-height: 44px; margin: 12px 0; padding: 0 20px; border: 0; border-radius: 999px; background: var(--tint); color: var(--text); font: 600 .9375rem var(--sans); cursor: pointer; }
+.pp p.pp-note { font-size: .8125rem; line-height: 1.5; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) { .pp-bar i { transition: width .2s; } }
+</style>
+<script>
+(function () {
+  var box = document.currentScript.parentNode.querySelector('.pp') || document.querySelector('.pp');
+  var it = document.documentElement.lang.indexOf('it') === 0;
+  var inputs = box.querySelectorAll('input'), outs = box.querySelectorAll('output'), cards = box.querySelectorAll('.pp-card');
+
+  function pct(x) {
+    var s = (100 * x).toFixed(1);
+    return (it ? s.replace('.', ',') : s) + '%';
+  }
+  function draw() {
+    var pine = +inputs[0].value, n = +inputs[1].value, cheese = inputs[2].value / 100, beta = +inputs[3].value;
+    outs[0].textContent = pine;
+    outs[1].textContent = n;
+    outs[2].textContent = inputs[2].value + '%';
+    outs[3].textContent = it ? beta.toFixed(1).replace('.', ',') : beta.toFixed(1);
+    // groups of identical toppings: [how many, suspicion p]
+    var groups = [[pine, 0.95], [1, cheese], [n - 1, 0.05]];
+    var sum = 0, count = 0, max = 0, z = 0, wsum = 0, weights = [];
+    groups.forEach(function (g) {
+      var w = Math.exp(beta * g[1]);
+      weights.push(g[0] * w);
+      sum += g[0] * g[1];
+      count += g[0];
+      if (g[0]) max = Math.max(max, g[1]);
+      z += g[0] * w;
+      wsum += g[0] * w * g[1];
+    });
+    var guilty = pine > 0;
+    box.querySelector('.pp-truth').textContent = guilty
+      ? (it ? 'La verità: colpevole (' + pine + (pine > 1 ? ' pezzi' : ' pezzo') + ' di ananas).' : 'The truth: guilty (' + pine + ' pineapple ' + (pine > 1 ? 'pieces' : 'piece') + ').')
+      : (it ? 'La verità: innocente (niente ananas).' : 'The truth: innocent (no pineapple).');
+    [sum / count, max, wsum / z].forEach(function (score, i) {
+      var says = Math.round(score * 1000) >= 500, right = says === guilty, card = cards[i];
+      card.querySelector('.pp-num').textContent = pct(score);
+      card.querySelector('i').style.width = 100 * score + '%';
+      card.querySelector('.pp-verdict').textContent = says ? (it ? 'Colpevole' : 'Guilty') : (it ? 'Assolta' : 'Acquitted');
+      card.querySelector('.pp-ok').textContent = right ? (it ? '✓ Verdetto corretto' : '✓ Correct verdict') : (it ? '✗ Verdetto sbagliato' : '✗ Incorrect verdict');
+    });
+    box.querySelector('.pp-att').textContent = (it ? 'Dove guarda l’Ispettore Attenzione: ananas ' : 'Where Inspector Attention looks: pineapple ') +
+      pct(weights[0] / z) + (it ? ', il formaggio sospetto ' : ', the suspicious cheese ') + pct(weights[1] / z) +
+      (it ? ', tutto il resto ' : ', everything else ') + pct(weights[2] / z) + '.';
+  }
+  box.addEventListener('input', draw);
+  box.querySelector('button').addEventListener('click', function () {
+    inputs.forEach(function (i) { i.value = i.defaultValue; });
+    draw();
+  });
+  draw();
+})();
+</script>

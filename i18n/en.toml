@@ -67,5 +67,14 @@ other = "Series"
 [seriesParts]
 one = "1 part"
 other = "{{ .Count }} parts"
+[seriesPosts]
+one = "1 post"
+other = "{{ .Count }} posts"
+[seriesFirst]
+other = "Part {{ .n }}"
 [seriesPart]
 other = "Part {{ .n }} of {{ .total }}"
+[latestPosts]
+other = "Latest posts"
+[allPosts]
+other = "All posts"

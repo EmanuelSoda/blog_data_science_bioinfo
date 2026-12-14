@@ -187,12 +187,13 @@ img { max-width: 100%; }
 .nav-logo { display: inline-flex; align-items: center; gap: 10px; }
 .nav-logo img { max-height: none; width: 32px; height: 32px; border-radius: 7px; }
 
-/* 9. liquid glass: navigation and controls float over a soft wash of colour (static/js/site.js bends the rim) */
+/* 9. liquid glass, only on what floats above the content: navigation, filters, search and round buttons.
+   and the Hello World button. It is the clear kind, not frosted. static/js/site.js bends the rim. */
 body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(40vmax 34vmax at 8% 4%, #4a3fd640, transparent 70%),
               radial-gradient(38vmax 32vmax at 95% 30%, #2a9d8f33, transparent 70%),
               radial-gradient(42vmax 36vmax at 30% 100%, #d45d9e2e, transparent 70%); }
-.nav, .start, .filters, .search, .to-top, .toc-inline, .toc-side {
+.nav, .start, .filters, .search, .to-top, .toc-inline, .toc-side, dialog.zoom button {
   border: 1px solid #ffffff40;
   background: transparent;
   /* Safari and Firefox cannot bend, so they get only a hint of blur; site.js replaces it elsewhere */
@@ -203,7 +204,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 }
 .card, .intro-author { background: color-mix(in srgb, var(--card) 72%, transparent); box-shadow: inset 0 1px 1px #ffffff99, 0 4px 16px #00000014; }
 @media (prefers-color-scheme: dark) {
-  .nav, .start, .filters, .search, .to-top, .toc-inline, .toc-side { border-color: #ffffff29; box-shadow: inset 0 1px 1px #ffffff80, inset 1px 0 1px #ffffff40, inset -1px -1px 1px #ffffff4d, inset 0 0 8px #ffffff1a, 0 6px 20px #0006; }
+  .nav, .start, .filters, .search, .to-top, .toc-inline, .toc-side, dialog.zoom button { border-color: #ffffff29; box-shadow: inset 0 1px 1px #ffffff80, inset 1px 0 1px #ffffff40, inset -1px -1px 1px #ffffff4d, inset 0 0 8px #ffffff1a, 0 6px 20px #0006; }
   .card, .intro-author { box-shadow: inset 0 1px 1px #ffffff1f, 0 4px 16px #0004; }
   /* soften white figures so they do not glare */
   .article-content img, .article-content .html-widget, .card img, .card svg.cover, .start img, .start-art { filter: brightness(.88); }
@@ -235,7 +236,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .to-top { position: fixed; right: 18px; bottom: 18px; z-index: 40; width: 48px; height: 48px; border-radius: 50%; color: var(--text); font: 600 1.25rem var(--sans); cursor: pointer; visibility: hidden; opacity: 0; transition: opacity .2s, visibility .2s; }
 .to-top.show { visibility: visible; opacity: 1; }
 .code { position: relative; }
-.copy { position: absolute; top: 6px; right: 6px; min-width: 64px; min-height: 36px; border: 1px solid #ffffff33; border-radius: 999px; background: #ffffff1a; color: #eee; font: 600 .75rem var(--sans); cursor: pointer; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.copy { position: absolute; top: 6px; right: 6px; min-width: 64px; min-height: 36px; border: 1px solid #ffffff33; border-radius: 999px; background: transparent; color: #eee; font: 600 .75rem var(--sans); cursor: pointer; -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px); box-shadow: inset 0 1px 1px #ffffff80, inset -1px -1px 1px #ffffff4d; }
 .copy:hover { background: #ffffff33; }
 .pager { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; margin-top: 56px; }
 .pager a { display: block; padding: 16px 20px; border: 1px solid var(--line); border-radius: 18px; background: color-mix(in srgb, var(--card) 72%, transparent); color: var(--text); text-decoration: none; line-height: 1.4; box-shadow: inset 0 1px 1px #ffffff33; }
@@ -250,7 +251,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 
 /* readers who ask for less transparency get solid surfaces */
 @media (prefers-reduced-transparency: reduce) {
-  .nav, .start, .filters, .search, .to-top, .toc-inline, .toc-side, .card, .intro-author, .pager a { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .nav, .start, .filters, .search, .to-top, .toc-inline, .toc-side, dialog.zoom button, .card, .intro-author, .pager a { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 /* after the rules above, so it wins on phones */
 @media (max-width: 599px) {
@@ -376,7 +377,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 
 /* language switch, next to the light/dark button */
 .lang { flex: none; margin-left: 12px; line-height: 30px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); font-size: .8125rem; font-weight: 700; text-decoration: none; }
-@media (max-width: 599px) { .lang { margin-left: 2px; padding: 0 7px; font-size: .75rem; } .nav-links li:nth-child(4) { display: none; } } /* GitHub stays in the footer and the author cards */
+@media (max-width: 599px) { .lang { margin-left: 2px; padding: 0 7px; font-size: .75rem; } }
 @media (max-width: 374px) { .nav { margin: 0 6px; padding-left: 8px; } .nav-links { font-size: 13px; } .nav-links li { margin-right: 1px; } .nav-links a { min-width: 32px; } .theme { width: 30px; } }
 .search { display: block; box-sizing: border-box; width: 100%; max-width: 420px; min-height: 44px; margin: 0 0 12px; padding: 0 18px; border-width: 1px; border-style: solid; border-radius: 999px; color: var(--text); font: 600 1rem var(--sans); }
 .search::placeholder { color: var(--text); opacity: .75; }
@@ -400,7 +401,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .toolbar .filters { margin: 0; }
 .toolbar .search { flex: 0 1 320px; min-height: 56px; margin: 0 0 0 auto; }
 /* a slimmer row, close under the headline */
-.intro:has(+ .toolbar) { margin-bottom: 14px; padding-bottom: 14px; }
+.intro:has(~ .toolbar) { margin-bottom: 14px; padding-bottom: 14px; }
 .toolbar { margin-bottom: 18px; }
 .toolbar .filters { padding: 3px; }
 .toolbar .filters button { min-height: 36px; min-width: 46px; padding: 0 13px; font-size: .875rem; }
@@ -431,6 +432,134 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .series { margin: 0 0 24px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); font-family: var(--sans); }
 .series h2 { margin: 0 0 4px; font-size: 1rem; }
 .series .series-part { margin: 0 0 4px; color: var(--muted); font-size: .875rem; }
-.series ol { margin: 0; padding-left: 1.4em; }
+.series ol, .series ul { margin: 0; padding-left: 1.4em; }
 .series li a { display: flex; align-items: center; min-height: 44px; }
 .series a[aria-current] { font-weight: 700; color: var(--text); text-decoration: none; }
+
+/* home page: three sections under matching headings */
+.home-h, .series-list h2 { margin: 40px 0 16px; font-size: 1.5rem; line-height: 1.25; }
+.series-list { margin: 0; }
+.latest { margin-bottom: 0; }
+/* home page series: small cards with a picture on top */
+.series-cards { display: grid; grid-template-columns: repeat(auto-fill, 240px); gap: 16px; }
+.series-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: inherit; text-decoration: none; }
+.series-card img { display: block; width: 100%; height: 120px; object-fit: cover; }
+.series-card strong { padding: 10px 14px 0; font-size: .9375rem; }
+.series-card small { padding: 0 14px 10px; font-size: .75rem; color: var(--muted); }
+.series-card:hover, .series-card:focus-visible { border-color: var(--accent); }
+.series-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* the socks and Pineapple Police covers move like the others */
+@media (prefers-reduced-motion: no-preference) {
+  .card:is(:hover, :focus-visible, .playing) [data-cover$="socks"] g { animation-name: jump; }
+  .card:is(:hover, :focus-visible, .playing) [data-cover$="socks"] g:nth-of-type(even) { animation-delay: .35s; }
+  /* the siren flashes and the pineapple jumps */
+  .card:is(:hover, :focus-visible, .playing) [data-cover$="pineapple-police"] path[stroke="#ffd23f"] { animation-name: flash; animation-duration: .7s; }
+  .card:is(:hover, :focus-visible, .playing) [data-cover$="pineapple-police"] g[transform*="157"] { animation-name: jump; }
+  /* the magnifying glass and its beam search the pizza */
+  .card:is(:hover, :focus-visible, .playing) [data-cover$="to-the-pineapple"] :is(circle[fill="none"], path[stroke="#fff"]) { animation-name: search-around; animation-duration: 3s; }
+  .card:is(:hover, :focus-visible, .playing) [data-cover$="to-the-pineapple"] path[opacity=".18"] { animation-name: flash; animation-duration: 3s; }
+  /* Clever Hans taps his hoof */
+  .card:is(:hover, :focus-visible, .playing) [data-cover$="clever-ham"] .tap { animation-name: tap; animation-duration: .8s; transform-origin: 232px 170px; }
+  /* from pizza to slide: the arrow pushes, the tumour patches pulse */
+  .card:is(:hover, :focus-visible, .playing) [data-cover$="to-pathology"] path[stroke="#fff"] { animation-name: nudge; }
+  .card:is(:hover, :focus-visible, .playing) [data-cover$="to-pathology"] rect[fill="#e0392f"] { animation-name: flash; }
+}
+@keyframes flash { 50% { opacity: .15; } }
+@keyframes search-around { 25% { translate: -34px -26px; } 50% { translate: -52px 6px; } 75% { translate: -18px 24px; } }
+@keyframes tap { 50% { rotate: -14deg; } }
+
+/* a definition set apart from the story */
+.defbox { margin: 28px 0; padding: 16px 20px 8px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 12px; background: var(--card); }
+.defbox p { margin: 0 0 10px; }
+.defbox p.defbox-title { color: var(--accent); font: 700 .8125rem/1.4 var(--sans); letter-spacing: .06em; text-transform: uppercase; }
+
+/* a side story, folded away until asked for */
+.curious { margin: 24px 0; padding: 0 20px; border: 1px dashed var(--line); border-radius: 12px; }
+.curious summary { min-height: 44px; padding: 10px 0; box-sizing: border-box; cursor: pointer; color: var(--accent); font: 600 .9375rem/1.5 var(--sans); }
+
+/* dataset summary: grouped, inset lists, as in iOS settings */
+.dataset { margin: 32px 0; font-family: var(--sans); line-height: 1.4; }
+.dataset p, .dataset ul { margin: 0; padding: 0; text-align: left; }
+.dataset li { list-style: none; }
+.dataset p.ds-title { margin-bottom: 12px; font-size: 1.25rem; font-weight: 700; }
+.dataset ul.ds-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 16px; }
+.ds-stats li { padding: 14px 16px; border-radius: 16px; background: var(--card); }
+.ds-stats strong { font-size: 1.75rem; font-variant-numeric: tabular-nums; }
+.ds-stats span { font-weight: 600; }
+.ds-stats small, .ds-name small { display: block; color: var(--muted); font-size: .8125rem; }
+.dataset ul.ds-list { border-radius: 16px; background: var(--card); overflow: hidden; }
+.ds-list li { display: grid; grid-template-columns: 28px minmax(0, 1fr) 150px 150px; align-items: center; gap: 4px 16px; min-height: 44px; margin: 0; padding: 12px 16px; }
+.ds-list li + li { border-top: 1px solid var(--line); }
+.ds-name strong { display: block; font-size: 1rem; }
+.ds-meter { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 8px; }
+.ds-label { grid-column: 1 / -1; color: var(--muted); font-size: .75rem; }
+.ds-track { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--text) 14%, transparent); overflow: hidden; }
+.ds-track span { display: block; height: 100%; background: var(--accent); }
+.ds-num { font-size: .875rem; font-variant-numeric: tabular-nums; }
+.dataset p.ds-note { padding: 8px 16px 0; color: var(--muted); font-size: .8125rem; }
+.ds-icon { width: 22px; height: 22px; justify-self: center; border: 1.5px solid #1f2a44; box-sizing: border-box; }
+.ds-tomato { border-radius: 50%; background: #d9402f; }
+.ds-basil { height: 13px; border-radius: 50%; background: #3f8f4a; transform: rotate(-35deg); }
+.ds-cheese { border-radius: 50%; background: #fff3c4; }
+.ds-ham { border-radius: 3px; background: #ee8fa0; transform: rotate(12deg); }
+.ds-pineapple { border-width: 2.5px; border-radius: 4px; background: #ffd23f; }
+@media (max-width: 599px) { .ds-list li { grid-template-columns: 28px 1fr 1fr; } .ds-name { grid-column: 2 / -1; } .ds-meter:first-of-type { grid-column: 2; } }
+.ds-list.ds-one li { grid-template-columns: 28px minmax(0, 1fr) 260px; }
+@media (max-width: 599px) { .ds-list.ds-one li { grid-template-columns: 28px 1fr; } .ds-one .ds-name { grid-column: 2; } .ds-one .ds-meter:first-of-type { grid-column: 2; } }
+
+/* one value against the line it has to reach */
+.bar-scale { margin: 16px 0 24px; padding: 14px 16px; border-radius: 16px; background: var(--card); font-family: var(--sans); }
+.bar-scale p { margin: 0 0 8px; text-align: left; font-size: .9375rem; }
+.bar-track { position: relative; height: 12px; border-radius: 6px; background: color-mix(in srgb, var(--text) 14%, transparent); }
+.bar-fill { display: block; height: 100%; border-radius: 6px; background: var(--accent); }
+.bar-line { position: absolute; left: 50%; top: -5px; width: 3px; height: 22px; margin-left: -1.5px; background: var(--text); }
+.bar-scale p.bar-mark { margin: 6px 0 0; text-align: center; font-size: .8125rem; color: var(--muted); }
+
+/* hover a dot of the line-up chart */
+p.dots-hint, .article-content p.dots-hint { font: .85rem var(--sans); opacity: .75; text-align: center; }
+.dot-ring { position: absolute; width: 18px; height: 18px; margin: -9px; border: 2px solid #1f2a44; border-radius: 50%; pointer-events: none; }
+.dot-card { position: absolute; z-index: 5; display: flex; gap: 12px; align-items: center; padding: 10px 14px; background: #fff; color: #1f2a44; border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.25); font: .8rem/1.4 var(--sans); white-space: nowrap; pointer-events: none; }
+.dot-card[hidden], .dot-ring[hidden] { display: none; }
+.dot-card .ds-icon { width: 36px; height: 36px; flex: none; }
+.dot-card .ds-basil { height: 22px; }
+
+/* a comparison list with no icons: name, then two meters */
+.ds-list.ds-plain li { grid-template-columns: minmax(0, 1fr) 150px 150px; }
+@media (max-width: 599px) { .ds-list.ds-plain li { grid-template-columns: 1fr 1fr; } .ds-plain .ds-name { grid-column: 1 / -1; } .ds-plain .ds-meter:first-of-type { grid-column: 1; } }
+
+/* a picture opened large: at least 720px wide, so on a phone you can pan across it */
+.article-content img.zoomable { cursor: zoom-in; }
+dialog.zoom { box-sizing: border-box; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 68px 2vw 16px; border: 0; overflow: auto; background: rgba(10, 11, 16, .94); cursor: zoom-out; }
+dialog.zoom[open] { display: flex; }
+dialog.zoom img { box-sizing: border-box; width: max(720px, min(96vw, 1400px)); max-width: none; height: auto; margin: auto; padding: 10px; border-radius: 12px; background: #fff; flex: none; }
+dialog.zoom button { position: fixed; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 50%; color: var(--text); font-size: 1.125rem; cursor: pointer; }
+html:has(dialog.zoom[open]) { overflow: hidden; }
+.searching .start, .searching [aria-labelledby="latest-title"], .searching .series-list, .searching .meet { display: none; }
+/* home: filters and search stay just under the navigation bar */
+.toolbar.pinned { position: sticky; top: 84px; z-index: 40; pointer-events: none; }
+.toolbar.pinned > * { pointer-events: auto; }
+.intro ~ .start { margin: 0 0 18px; }
+/* five links have to stay on one line: tighter spacing, and on a phone GitHub leaves the bar (it is on the About page and under each author) */
+.nav-links li { margin-left: 16px; }
+.nav-links li:first-child { margin-left: 0; }
+@media (max-width: 599px) {
+  .nav-links li, .nav-links li:first-child { margin: 0 2px 0 0; }
+  .nav-logo { margin-right: auto; }
+  .nav-links li:has(a[href*="github.com"]) { display: none; }
+}
+/* home: the series as picture tiles, the name over the bottom of the picture */
+.toolbar ~ .series-list { margin: 0 0 16px; }
+.toolbar ~ .series-list h2 { margin: 0 0 8px; font-size: 1.25rem; }
+.toolbar ~ .series-list .series-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.toolbar ~ .series-list .series-card { position: relative; justify-content: flex-end; aspect-ratio: 2 / 1; overflow: hidden; border: 2px solid var(--accent); border-radius: 14px; color: #fff; text-shadow: 0 1px 3px #000c; }
+.toolbar ~ .series-list .series-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.toolbar ~ .series-list .series-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#0000 30%, #000d); }
+.toolbar ~ .series-list .series-card strong, .toolbar ~ .series-list .series-card small { position: relative; z-index: 1; padding: 0 10px; color: inherit; line-height: 1.25; }
+.toolbar ~ .series-list .series-card small { padding-bottom: 8px; opacity: .9; }
+@media (max-width: 599px) { .toolbar ~ .series-list .series-cards { grid-template-columns: 1fr 1fr; } .toolbar ~ .series-list .series-card strong { font-size: .8125rem; overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto; } }
+
+/* readers who ask for more contrast get solid surfaces with a clear edge */
+@media (prefers-contrast: more) {
+  .nav, .start, .filters, .search, .to-top, .toc-inline, .toc-side, dialog.zoom button { background: var(--card); border-color: var(--text); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

@@ -1,7 +1,7 @@
 # Data science and bioinformatics, explained from the ground up
 
 The source of the blog by [Emanuel Soda](https://github.com/EmanuelSoda) and
-[Maria Rosaria Nucera](https://github.com/MariaRosariaNucera).
+[Maria Nucera](https://github.com/MariaRosariaNucera).
 
 **Read it here: <https://vocal-kataifi-b3b529.netlify.app>**
 
@@ -9,6 +9,7 @@ The source of the blog by [Emanuel Soda](https://github.com/EmanuelSoda) and
 
 | Date | Post |
 | --- | --- |
+| 2026-12-14 | [The Pineapple Police](content/post/2026-12-14-pineapple-police/index.Rmd) |
 | 2026-12-13 | [Look Before You Predict: Three Ways to Understand 1,600 Films](content/post/2026-12-13-map-of-films/index.Rmd) |
 | 2026-12-12 | [Nature's Lottery: Mendelian Randomisation and the Good Cholesterol](content/post/2026-12-12-mendelian-randomisation-hdl/index.Rmd) |
 | 2026-06-16 | [Moving Mountains: Optimal Transport from Monge to Single Cells](content/post/2026-06-16-optimal-transport-from-monge-to-single-cells/index.Rmd) |

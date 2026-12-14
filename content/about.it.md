@@ -23,8 +23,8 @@ Di solito parto da un'immagine concreta, ne costruisco una piccola versione in c
 - [Il buon re Markov e il suo regno di isole](/it/2025/12/22/king-markov-and-his-island-kingdom/)
 - [L'enigma della torre delle capre](/it/2024/01/04/unraveling-the-mystery-of-the-goat-tower-a-probabilistic-approach/)
 
-Condivido questo blog con Maria Rosaria Nucera, che ha scritto con me l'articolo sulla velocità dei mezzi.
+Condivido questo blog con Maria Nucera, che ha scritto con me l'articolo sulla velocità dei mezzi.
 
-Codice: [Emanuel su GitHub](https://github.com/EmanuelSoda/) · [Maria Rosaria su GitHub](https://github.com/MariaRosariaNucera/)
+Codice: [Emanuel su GitHub](https://github.com/EmanuelSoda/) · [Maria su GitHub](https://github.com/MariaRosariaNucera/)
 
 Contatti: [emanuelsoda@gmail.com](mailto:emanuelsoda@gmail.com)

@@ -1,0 +1,481 @@
+---
+title: "La polizia dell'ananas"
+author: "Emanuel Soda"
+date: "2026-12-14T01:00:00+01:00"
+slug: "pineapple-police"
+authors:
+- Emanuel Soda
+description: "L'Italia ha un problema con l'ananas. Storia di una macchina che impara a giudicare pizze intere senza che nessuno abbia etichettato un solo ingrediente."
+categories: []
+tags:
+- multiple instance learning
+- supervisione debole
+- simulazione
+series: ["La polizia dell'ananas"]
+short:
+- "Si possono scoprire le pizze illegali se l'etichetta è solo sulla pizza intera?"
+- "Simuliamo pizze in Python e le facciamo giudicare all'Ispettore Media e all'Ispettore Max."
+- "Con la soglia al 50% Media assolve tutti; Max prende circa 3 colpevoli su 4 e arresta qualche innocente."
+editor_options:
+  chunk_output_type: console
+---
+
+
+
+<blockquote>
+<p><strong>Nessuna pizza è stata maltrattata.</strong> Le pizze, la polizia e la legge sono inventate, e tutti i numeri escono da una simulazione eseguita da questa pagina. Il problema di machine learning che c’è sotto, invece, è vero.</p>
+</blockquote>
+<div id="emergenza-nazionale" class="section level1">
+<h1>Emergenza nazionale</h1>
+<p>L’Italia affronta una crisi senza precedenti. Sulle pizze sta comparendo l’ananas.</p>
+<p>Il governo istituisce un reparto investigativo speciale, la <strong>polizia dell’ananas</strong>. Il budget è piccolo. Gli impiegati hanno timbrato migliaia di pizze come legali o illegali, ma nessuno ha avuto il tempo di annotare <em>quale ingrediente</em> abbia commesso il reato.</p>
+<div class="float">
+<img src="/images/pineapple/ep1-evidence-it.svg" alt="Quattro pizze dall’archivio dei reperti: ognuna ha un timbro, nessun ingrediente ha un nome." />
+<div class="figcaption">Quattro pizze dall’archivio dei reperti: ognuna ha un timbro, nessun ingrediente ha un nome.</div>
+</div>
+<p>Sei il nuovo specialista di machine learning del reparto e hai due domande a cui rispondere:</p>
+<ol style="list-style-type: decimal">
+<li>Si può addestrare un modello a riconoscere le pizze illegali?</li>
+<li>Il modello può scoprire da solo che il colpevole è l’ananas?</li>
+</ol>
+<p>La prima è un normale problema di classificazione. La seconda è più interessante.</p>
+</div>
+<div id="conosci-il-tuo-criminale" class="section level1">
+<h1>Conosci il tuo criminale</h1>
+<p>Il modo solito di insegnare a un computer sarebbe fotografare migliaia di ingredienti uno per uno ed etichettarli: ananas, pomodoro, basilico, funghi, olive. Si chiama <strong><a href="/it/2022/08/06/netflix-description-analysis/">apprendimento supervisionato</a></strong>: ogni esempio ha la sua risposta. La polizia dell’ananas quelle etichette non le ha. Ha solo verdetti su pizze intere.</p>
+<p>Questa situazione si chiama <strong>Multiple Instance Learning</strong>, o MIL (apprendimento da istanze multiple). Ogni pizza è una busta (in inglese <em>bag</em>). Ogni ingrediente sopra è un’<strong>istanza</strong>. Etichettiamo le buste, mai le istanze.</p>
+<div class="float">
+<img src="/images/pineapple/ep1-bag-it.svg" alt="Un’etichetta per tutta la pizza, nessuna per quello che c’è sopra." />
+<div class="figcaption">Un’etichetta per tutta la pizza, nessuna per quello che c’è sopra.</div>
+</div>
+<p>La stessa cosa in simboli. La pizza <span class="math inline">\(B_i\)</span> è una busta di <span class="math inline">\(n_i\)</span> ingredienti:</p>
+<p><span class="math display">\[B_i=\{x_{i1},x_{i2},\ldots,x_{in_i}\}\]</span></p>
+<p>Ogni ingrediente ha un’identità nascosta, <span class="math inline">\(y_{ij}=1\)</span> se è ananas e <span class="math inline">\(y_{ij}=0\)</span> se è innocente. Noi vediamo solo il verdetto:</p>
+<div class="defbox" role="note">
+<p class="defbox-title">Definizione: l’ipotesi MIL</p>
+<p>Una busta è <strong>positiva</strong> se almeno una delle sue istanze è positiva. È <strong>negativa</strong> solo se tutte le istanze sono negative.</p>
+<p><span class="math display">\[Y_i=\max_j y_{ij}\]</span></p>
+</div>
+<p>Si legge così: <em>ne basta uno</em>. Il più grande di un mucchio di zeri e uni è 1 appena c’è un solo 1. Il codice penale è severo, e un solo pezzo di ananas condanna la pizza intera.</p>
+<details class="curious">
+<summary>Per i curiosi: da dove viene l’idea</summary>
+<p>L’idea non è nata in pizzeria. Nel 1997 <a href="https://web.engr.oregonstate.edu/~tgd/publications/aij-musk-corrected.pdf">Dietterich, Lathrop e Lozano-Pérez</a> volevano prevedere se una molecola profuma di muschio. Una molecola può contorcersi in tante forme. Il laboratorio sapeva dire se la molecola era muschiata, non quale forma ne fosse responsabile. La molecola era la busta, le sue forme le istanze.</p>
+</details>
+</div>
+<div id="costruire-la-scena-del-crimine" class="section level1">
+<h1>Costruire la scena del crimine</h1>
+<p>Prima di addestrare qualsiasi agente servono migliaia di pizze. Ogni ingrediente riceve solo due misure:</p>
+<ul>
+<li><strong>giallezza</strong> (<em>yellowness</em>): quanto appare giallo;</li>
+<li><strong>quadratura</strong> (<em>squareness</em>): quanto la sua forma somiglia a un cubo.</li>
+</ul>
+<p>L’ananas tende a essere giallo e quadrato. Purtroppo non è l’unico: il formaggio può essere giallo, il prosciutto può essere tagliato a cubetti. Il caso non è così facile come sembra.</p>
+<p>Ogni ingrediente di tipo <span class="math inline">\(k\)</span> è estratto da una gaussiana, una nuvola a campana attorno a un punto tipico <span class="math inline">\(\boldsymbol\mu_k\)</span>:</p>
+<p><span class="math display">\[x_{ij}\mid t_{ij}=k\;\sim\;\mathcal N(\boldsymbol\mu_k,\;0.12^2 I)\]</span></p>
+<p>Qui <span class="math inline">\(t_{ij}\)</span> è il tipo di ingrediente. Una pizza colpevole ha 20 ingredienti, di cui esattamente uno sostituito con l’ananas. Nel codice i nomi sono in inglese: <em>tomato</em> è il pomodoro, <em>basil</em> il basilico, <em>cheese</em> il formaggio, <em>ham</em> il prosciutto, <em>pineapple</em> l’ananas.</p>
+<pre class="python"><code>import numpy as np
+rng = np.random.default_rng(42)       # fixed seed: the same pizzas every time
+# The typical look of each ingredient
+TOPPINGS = {&quot;tomato&quot;: [0.20, 0.25], &quot;basil&quot;: [0.35, 0.15], &quot;cheese&quot;: [0.75, 0.45],
+            &quot;ham&quot;: [0.60, 0.65], &quot;pineapple&quot;: [0.90, 0.85]}   # [yellowness, squareness]
+INNOCENT_TOPPINGS = [&quot;tomato&quot;, &quot;basil&quot;, &quot;cheese&quot;, &quot;ham&quot;]
+
+def make_pizza(guilty, n_toppings=20):
+    &quot;&quot;&quot;
+    Cook one pizza.
+
+    guilty     : True hides one piece of pineapple on it
+    n_toppings : how many pieces go on the pizza
+
+    Returns the two measurements of every topping, the verdict
+    (1 = guilty) and the ingredient names.
+    &quot;&quot;&quot;
+    # Start from innocent toppings only
+    ingredients = rng.choice(INNOCENT_TOPPINGS, size=n_toppings).tolist()
+    # A guilty pizza: swap one random piece for pineapple
+    if guilty:
+        ingredients[rng.integers(n_toppings)] = &quot;pineapple&quot;
+    # No two pieces look alike: add some noise to the typical values
+    features = np.stack([rng.normal(TOPPINGS[t], 0.12) for t in ingredients])
+    return features, int(guilty), ingredients</code></pre>
+<p>Ogni pizza torna con tre cose: le <strong>misure</strong>, il <strong>verdetto</strong> e l’<strong>elenco dei nomi degli ingredienti</strong>. Un modello può vedere solo le prime due. I nomi finiscono nell’<strong>archivio riservato della polizia</strong>, che apriamo soltanto per controllare il lavoro.</p>
+<div class="figure">
+<img src="/images/pineapple/ep1-pizza-it.png" alt="Due pizze create da make_pizza, con 20 ingredienti ciascuna. Trovi l’unico pezzo di ananas?" />
+<p class="caption">Due pizze create da <code>make_pizza</code>, con 20 ingredienti ciascuna. Trovi l’unico pezzo di ananas?</p>
+</div>
+<p>Eccone due. Il modello non riceve mai questi disegni: di ogni pezzo vede solo due numeri, giallezza e quadratura.</p>
+<pre class="python"><code># 2,000 old cases, half of them guilty
+archive = [make_pizza(guilty=i % 2) for i in range(2000)]
+
+# Pour every topping of every pizza into one long list
+features = np.vstack([pizza[0] for pizza in archive])
+names = np.concatenate([pizza[2] for pizza in archive])
+print(len(archive), &quot;pizzas,&quot;, len(names), &quot;toppings,&quot;, (names == &quot;pineapple&quot;).sum(), &quot;of them pineapple&quot;)</code></pre>
+<pre><code>## 2000 pizzas, 40000 toppings, 1000 of them pineapple</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/scatter-1.png" alt="Grafico a punti degli ingredienti simulati per giallezza e quadratura. Pomodoro e basilico stanno in basso a sinistra, formaggio e prosciutto al centro, l'ananas in alto a destra, dove si sovrappone a prosciutto e formaggio." width="720" /></p>
+{{< topping-dots >}}
+<p>Le stelle si mescolano ai rombi e a qualche quadrato. Certo prosciutto somiglia parecchio all’ananas.</p>
+<div class="dataset" role="group" aria-label="I dati in breve">
+<p class="ds-title">I dati in breve</p>
+<ul class="ds-stats">
+<li><strong>2.000</strong> <span>pizze</span><small>1.000 legali, 1.000 illegali</small></li>
+<li><strong>40.000</strong> <span>ingredienti</span><small>20 su ogni pizza</small></li>
+<li><strong>2</strong> <span>numeri</span><small>per ogni ingrediente</small></li>
+</ul>
+<ul class="ds-list">
+<li><span class="ds-icon ds-tomato" aria-hidden="true"></span><span class="ds-name"><strong>Pomodoro</strong><small>9.737 pezzi</small></span><span class="ds-meter"><span class="ds-label">Giallezza</span><span class="ds-track" aria-hidden="true"><span style="width:20%"></span></span><span class="ds-num">0,20</span></span><span class="ds-meter"><span class="ds-label">Quadratura</span><span class="ds-track" aria-hidden="true"><span style="width:25%"></span></span><span class="ds-num">0,25</span></span></li>
+<li><span class="ds-icon ds-basil" aria-hidden="true"></span><span class="ds-name"><strong>Basilico</strong><small>9.706 pezzi</small></span><span class="ds-meter"><span class="ds-label">Giallezza</span><span class="ds-track" aria-hidden="true"><span style="width:35%"></span></span><span class="ds-num">0,35</span></span><span class="ds-meter"><span class="ds-label">Quadratura</span><span class="ds-track" aria-hidden="true"><span style="width:15%"></span></span><span class="ds-num">0,15</span></span></li>
+<li><span class="ds-icon ds-cheese" aria-hidden="true"></span><span class="ds-name"><strong>Formaggio</strong><small>9.715 pezzi</small></span><span class="ds-meter"><span class="ds-label">Giallezza</span><span class="ds-track" aria-hidden="true"><span style="width:75%"></span></span><span class="ds-num">0,75</span></span><span class="ds-meter"><span class="ds-label">Quadratura</span><span class="ds-track" aria-hidden="true"><span style="width:45%"></span></span><span class="ds-num">0,45</span></span></li>
+<li><span class="ds-icon ds-ham" aria-hidden="true"></span><span class="ds-name"><strong>Prosciutto</strong><small>9.842 pezzi</small></span><span class="ds-meter"><span class="ds-label">Giallezza</span><span class="ds-track" aria-hidden="true"><span style="width:60%"></span></span><span class="ds-num">0,60</span></span><span class="ds-meter"><span class="ds-label">Quadratura</span><span class="ds-track" aria-hidden="true"><span style="width:65%"></span></span><span class="ds-num">0,65</span></span></li>
+<li><span class="ds-icon ds-pineapple" aria-hidden="true"></span><span class="ds-name"><strong>Ananas</strong><small>1.000 pezzi, solo su pizze illegali</small></span><span class="ds-meter"><span class="ds-label">Giallezza</span><span class="ds-track" aria-hidden="true"><span style="width:90%"></span></span><span class="ds-num">0,90</span></span><span class="ds-meter"><span class="ds-label">Quadratura</span><span class="ds-track" aria-hidden="true"><span style="width:85%"></span></span><span class="ds-num">0,85</span></span></li>
+</ul>
+<p class="ds-note">Il modello vede i due numeri e il verdetto, mai i nomi degli ingredienti. I valori mostrati sono quelli tipici: ogni pezzo si sparpaglia attorno.</p>
+</div>
+</div>
+<div id="un-fiuto-per-lananas" class="section level1">
+<h1>Un fiuto per l’ananas</h1>
+<div class="float">
+<img src="/images/pineapple/ep1-inspectors-it.svg" alt="Tre ispettori, tre modi di arrivare a un verdetto." />
+<div class="figcaption">Tre ispettori, tre modi di arrivare a un verdetto.</div>
+</div>
+<p>Per giudicare una pizza servono due passi.</p>
+<ol>
+<li><strong>Dare un punteggio a ogni ingrediente.</strong> Ogni ingrediente riceve un numero da 0 a 1 che risponde a una sola domanda: quanto somiglia all’ananas?</li>
+<li><strong>Combinare i punteggi.</strong> Una pizza ha 20 ingredienti, quindi 20 punteggi. Devono diventare un solo verdetto: legale o illegale.</li>
+</ol>
+<p>I tre ispettori si distinguono solo nel <strong>passo 2</strong>. Perché il confronto sia equo, diamo a tutti e tre esattamente gli stessi punteggi del passo 1.</p>
+<p><strong>Che cos’è un punteggio?</strong> È quanto la formula è sicura che un pezzo sia ananas. 0 vuol dire «sicuramente no» e 1 «sicuramente sì», quindi 0,86 vuol dire «sicura all’86%». Per decidere, la formula guarda solo due cose del pezzo: quanto è giallo e quanto è quadrato.</p>
+<p><strong>Da dove arrivano i punteggi?</strong> Per imparare com’è fatto l’ananas servono esempi segnati «ananas» o «non ananas». La polizia non ne ha. Noi sì, perché le pizze le abbiamo create noi. Quindi, <strong>solo per questo esperimento</strong>, bariamo: mostriamo i nomi a una piccola formula (una regressione logistica), che impara a trasformare giallezza e quadratura in un punteggio. Nella prossima puntata si smette di barare.</p>
+<div class="dataset" role="group" aria-label="Cinque pezzi dalle nostre pizze">
+<p class="ds-title">Cinque pezzi dalle nostre pizze</p>
+<ul class="ds-list ds-one">
+<li><span class="ds-icon ds-tomato" aria-hidden="true"></span><span class="ds-name"><strong>Un pomodoro qualunque</strong><small>giallezza 0,20 · quadratura 0,25</small></span><span class="ds-meter"><span class="ds-label">Quanto è sicura che sia ananas</span><span class="ds-track" aria-hidden="true"><span style="width:0%"></span></span><span class="ds-num">quasi 0</span></span></li>
+<li><span class="ds-icon ds-pineapple" aria-hidden="true"></span><span class="ds-name"><strong>Un ananas spento</strong><small>giallezza 0,84 · quadratura 0,72</small></span><span class="ds-meter"><span class="ds-label">Quanto è sicura che sia ananas</span><span class="ds-track" aria-hidden="true"><span style="width:15%"></span></span><span class="ds-num">0,15</span></span></li>
+<li><span class="ds-icon ds-cheese" aria-hidden="true"></span><span class="ds-name"><strong>Un formaggio molto giallo</strong><small>giallezza 0,99 · quadratura 0,61</small></span><span class="ds-meter"><span class="ds-label">Quanto è sicura che sia ananas</span><span class="ds-track" aria-hidden="true"><span style="width:25%"></span></span><span class="ds-num">0,25</span></span></li>
+<li><span class="ds-icon ds-ham" aria-hidden="true"></span><span class="ds-name"><strong>Un prosciutto giallo e quadrato</strong><small>giallezza 0,90 · quadratura 0,88</small></span><span class="ds-meter"><span class="ds-label">Quanto è sicura che sia ananas</span><span class="ds-track" aria-hidden="true"><span style="width:91%"></span></span><span class="ds-num">0,91</span></span></li>
+<li><span class="ds-icon ds-pineapple" aria-hidden="true"></span><span class="ds-name"><strong>Un ananas brillante</strong><small>giallezza 0,99 · quadratura 0,91</small></span><span class="ds-meter"><span class="ds-label">Quanto è sicura che sia ananas</span><span class="ds-track" aria-hidden="true"><span style="width:99%"></span></span><span class="ds-num">0,99</span></span></li>
+</ul>
+<p class="ds-note">Guarda il prosciutto: la formula è più sicura di lui che dell’ananas spento. Conosce solo colore e forma, quindi certi pezzi la ingannano. Sono queste sorprese a far sbagliare i nostri ispettori.</p>
+</div>
+<details class="curious">
+<summary>Per i curiosi: il codice che impara i punteggi</summary>
+<pre class="python"><code># logistic regression, fitted by Newton&#39;s method
+# Three columns: a constant, yellowness, squareness
+A = np.column_stack([np.ones(len(features)), features])
+y = (names == &quot;pineapple&quot;).astype(float)   # the answer: 1 if pineapple
+weights = np.zeros(3)                 # start knowing nothing
+# Improve the three weights 25 times
+for step in range(25):
+    p = 1 / (1 + np.exp(-A @ weights))   # current guess for every topping
+    # Move the weights towards smaller mistakes
+    weights += np.linalg.solve(A.T @ (A * (p * (1 - p))[:, None]), A.T @ (y - p))
+
+def suspicion(pizzas):
+    &quot;&quot;&quot;One row per pizza, one score per topping.&quot;&quot;&quot;
+    X = np.stack([pizza[0] for pizza in pizzas])
+    # Same formula as above: a number from 0 (no) to 1 (pineapple)
+    return 1 / (1 + np.exp(-(weights[0] + X @ weights[1:])))</code></pre>
+</details>
+</div>
+<div id="lispettore-media" class="section level1">
+<h1>L’Ispettore Media</h1>
+<p>Il nostro primo agente è un democratico: ogni ingrediente ha un voto. Per giudicare una pizza fa tre cose.</p>
+
+<ol>
+<li><strong>Somma</strong> i 20 punteggi di sospetto.</li>
+<li><strong>Divide per 20</strong>, e ottiene la media.</li>
+<li><strong>Condanna</strong> se la media è 0,50 (50%) o più. Quella linea è la <em>soglia</em>.</li>
+</ol>
+
+<h3>Proviamo su una pizza</h3>
+
+<p>Per fare un conto corto, questa pizza ha solo 4 ingredienti, presi dall’elenco qui sopra: un ananas brillante (0,99), un formaggio molto giallo (0,25) e due pomodori qualunque (quasi 0). Con 4 ingredienti, divide per 4.</p>
+
+<p><span class="math display">\[\hat Y=\frac{0.99+0.25+0+0}{4}=0.31\]</span></p>
+
+<p>La media è 31%, sotto la soglia del 50%. L’ananas esce libero.</p>
+
+<h3>Ora una prova seria</h3>
+
+<p>Una pizza sola potrebbe essere sfortuna. Gliene diamo 10.000 nuove: 5.000 legali e 5.000 con un solo pezzo di ananas.</p>
+
+<div class="guess" role="group" aria-label="Prima indovina" hidden="">
+<p class="guess-q">
+<strong>Prima indovina</strong> L’Ispettore Media giudica 5.000 pizze colpevoli, ognuna con un pezzo di ananas tra 20 ingredienti. Con la soglia al 50%, quante ne prende?
+</p>
+<div class="guess-options">
+<button type="button" aria-pressed="false">
+Circa 4.000
+</button>
+<button type="button" aria-pressed="false">
+Circa 500
+</button>
+<button type="button" data-ok aria-pressed="false">
+Nessuna
+</button>
+</div>
+<p class="guess-a" role="status" hidden>
+Nemmeno una. Diciannove ingredienti innocenti mettono in minoranza un ananas ogni volta.
+</p>
+</div>
+
+<div class="dataset" role="group" aria-label="Com’è andata">
+<p class="ds-title">Com’è andata</p>
+<ul class="ds-stats">
+<li><strong>0</strong> <span>colpevoli prese</span><small>su 5.000</small></li>
+<li><strong>0</strong> <span>innocenti arrestate</span><small>su 5.000</small></li>
+<li><strong>50%</strong> <span>verdetti giusti</span><small>come dire sempre «legale»</small></li>
+</ul>
+</div>
+
+<h3>Perché non condanna mai</h3>
+
+<div class="bar-scale" role="img" aria-label="La media più alta fra tutte le 10.000 pizze: 13,4%, soglia: 50%">
+<p>La media più alta fra tutte le 10.000 pizze: <strong>13,4%</strong></p>
+<div class="bar-track"><span class="bar-fill" style="width:13.4%"></span><span class="bar-line"></span></div>
+<p class="bar-mark">soglia: 50%</p>
+</div>
+
+<p>Un ingrediente vale solo 1 voto su 20. Anche un ananas con il punteggio pieno di 1 aggiunge al massimo 5 punti alla media (1 ÷ 20 = 0,05).</p>
+
+<p>Quanti pezzi di ananas gli servirebbero? Mettiamo che gli altri ingredienti siano qualunque, con punteggio quasi 0, e proviamo tre pizze per ogni numero. Nel <strong>caso migliore</strong> ogni pezzo di ananas è brillante (0,99): il punto giallo chiaro. Nel <strong>caso peggiore</strong> ogni pezzo è spento (0,15): il punto giallo scuro. Il rombo è una pizza <strong>mista</strong>, con pezzi buoni e cattivi, quindi ognuno vale come l’ananas medio (0,70).</p>
+
+<p><img src="/images/pineapple/ep1-crowd-it.png" alt="Grafico del punteggio medio da 0 a 20 pezzi di ananas su 20 ingredienti, con tre segni per ogni numero. Tutti ananas brillanti supera la soglia del 50 per cento a 11 pezzi, la pizza mista a 15, e tutti ananas spenti arriva solo al 15 per cento." width="720" /></p>
+
+<p>Anche nel caso migliore gli servono <strong>11 pezzi di ananas su 20</strong>, e alla pizza mista ne servono <strong>15</strong>. Nel caso peggiore non ne bastano 20: una pizza coperta di ananas spento ha una media del 15% ed esce libera. Una pizza colpevole ne ha un solo pezzo. Gli altri 19 voti lo sommergono.</p>
+
+<details class="curious">
+<summary>Per i curiosi: il codice di questo grafico</summary>
+
+<pre class="python"><code># How many pineapple pieces does Average need? Three kinds of pizza, 0 to 20 pieces
+pieces = np.arange(21)
+# The other toppings are ordinary ones and score almost 0, so only pineapple counts
+best  = pieces * 0.99 / 20    # every piece is a bright pineapple, like the one above
+worst = pieces * 0.15 / 20    # every piece is a dull pineapple
+# Mixed: some pieces good, some bad, so each counts as the average pineapple does
+usual = suspicion([(features[names == &quot;pineapple&quot;],)]).mean()
+mixed = pieces * usual / 20
+
+needed = next(k for k in pieces if best[k] &gt;= 0.5)
+needed_mixed = next(k for k in pieces if mixed[k] &gt;= 0.5)
+print(f&quot;the average pineapple scores {usual:.2f}&quot;)
+print(f&quot;best case: {needed} pineapple pieces out of 20 to reach the bar&quot;)
+print(f&quot;mixed pizza: {needed_mixed} pieces&quot;)
+print(f&quot;worst case with all 20: {worst[20]:.0%}, never reaches it&quot;)</code></pre>
+<pre><code>## the average pineapple scores 0.70
+## best case: 11 pineapple pieces out of 20 to reach the bar
+## mixed pizza: 15 pieces
+## worst case with all 20: 15%, never reaches it</code></pre>
+
+</details>
+
+<p>Questa regola si chiama <strong>mean pooling</strong>. <em>Pooling</em> vuol dire spremere tanti numeri in uno solo, e <em>mean</em> è la media. Qui funziona male perché ciò che conta è raro.</p>
+
+<details class="curious">
+<summary>Per i curiosi: il codice di questa prova</summary>
+<pre class="python"><code># 10,000 new pizzas, every second one guilty
+cases = [make_pizza(guilty=i % 2) for i in range(10000)]
+truth = np.array([pizza[1] for pizza in cases])   # the real verdicts
+P = suspicion(cases)                  # 10,000 pizzas x 20 scores
+
+def report(name, score, truth, bar=0.5):
+    &quot;&quot;&quot;
+    Print how good an inspector is.
+
+    score : one number per pizza
+    truth : the real verdicts (1 = guilty)
+    bar   : convict from this score up
+    &quot;&quot;&quot;
+    guilty = score &gt;= bar
+    print(f&quot;{name}: accuracy {np.mean(guilty == truth):.1%}, &quot;
+          f&quot;catches {guilty[truth == 1].mean():.1%} of guilty pizzas, &quot;
+          f&quot;arrests {guilty[truth == 0].mean():.1%} of innocent ones&quot;)
+
+# Inspector Average: the mean of the 20 scores
+report(&quot;Average&quot;, P.mean(axis=1), truth)</code></pre>
+<pre><code>## Average: accuracy 50.0%, catches 0.0% of guilty pizzas, arrests 0.0% of innocent ones</code></pre>
+<pre class="python"><code>print(f&quot;highest average score of any pizza: {P.mean(axis=1).max():.1%}&quot;)</code></pre>
+<pre><code>## highest average score of any pizza: 13.4%</code></pre>
+</details>
+</div>
+<div id="lispettore-max" class="section level1">
+<h1>L’Ispettore Max</h1>
+<p>Il secondo agente ha una filosofia più semplice: conta solo il sospetto peggiore. Per giudicare una pizza fa tre cose.</p>
+
+<ol>
+<li><strong>Guarda</strong> i 20 punteggi di sospetto.</li>
+<li><strong>Tiene solo il più alto</strong>. Gli altri 19 vengono ignorati.</li>
+<li><strong>Condanna</strong> se quel punteggio è 0,50 (50%) o più.</li>
+</ol>
+
+<h3>Proviamo su una pizza</h3>
+
+<p>Prendi la stessa pizza di sopra, con 4 ingredienti: un ananas brillante (0,99), un formaggio molto giallo (0,25) e due pomodori qualunque (quasi 0). Tiene solo il punteggio più alto.</p>
+
+<p><span class="math display">\[\hat Y=\max(0.99,\;0.25,\;0,\;0)=0.99\]</span></p>
+
+<div class="bar-scale" role="img" aria-label="Il punteggio più alto su questa pizza: 99%, soglia: 50%">
+<p>Il punteggio più alto su questa pizza: <strong>99%</strong></p>
+<div class="bar-track"><span class="bar-fill" style="width:99%"></span><span class="bar-line"></span></div>
+<p class="bar-mark">soglia: 50%</p>
+</div>
+
+<p>99% è ben sopra la soglia. <strong>Colpevole.</strong> Questa regola si chiama <strong>max pooling</strong>, e ricopia la legge parola per parola: ne basta uno.</p>
+
+<div class="dataset" role="group" aria-label="Com’è andata con le 10.000 pizze">
+<p class="ds-title">Com’è andata con le 10.000 pizze</p>
+<ul class="ds-stats">
+<li><strong>3.652</strong> <span>colpevoli prese</span><small>su 5.000</small></li>
+<li><strong>301</strong> <span>innocenti arrestate</span><small>su 5.000</small></li>
+<li><strong>83,5%</strong> <span>verdetti giusti</span><small>Media arrivava al 50%</small></li>
+</ul>
+</div>
+
+<h3>Perché qualche volta sbaglia</h3>
+
+<p><strong>Gli scappano pizze colpevoli</strong> quando il loro ananas ha per caso un’aria qualunque, un po’ pallido o un po’ tondo. Il suo punteggio resta sotto 0,50, e nessun altro ingrediente può aiutare.</p>
+
+<p><strong>Arresta pizze innocenti</strong> quando un solo pezzo innocente somiglia all’ananas. Ci aspetteremmo il formaggio, il sospetto giallo, invece l’archivio dice che è soprattutto il <strong>prosciutto</strong>, quello giallognolo che arriva a cubetti. Ricordatelo. Il prosciutto tornerà.</p>
+
+<div class="dataset" role="group" aria-label="Chi lo ha ingannato">
+<p class="ds-title">Chi lo ha ingannato</p>
+<ul class="ds-stats">
+<li><strong>224</strong> <span>volte il prosciutto</span><small>su 301 arresti sbagliati</small></li>
+<li><strong>77</strong> <span>volte il formaggio</span><small>su 301 arresti sbagliati</small></li>
+</ul>
+</div>
+
+<h3>Le pizze affollate sono più a rischio</h3>
+
+<p>Gli basta <em>un solo</em> pezzo strano. Più ingredienti ha una pizza, più occasioni ci sono che uno sembri strano.</p>
+
+<div class="dataset" role="group" aria-label="Pizze innocenti arrestate">
+<p class="ds-title">Pizze innocenti arrestate</p>
+<ul class="ds-stats">
+<li><strong>1,4%</strong> <span>5 ingredienti</span><small>pizze innocenti arrestate</small></li>
+<li><strong>5,9%</strong> <span>20 ingredienti</span><small>pizze innocenti arrestate</small></li>
+<li><strong>22,6%</strong> <span>80 ingredienti</span><small>pizze innocenti arrestate</small></li>
+</ul>
+</div>
+
+<details class="curious">
+<summary>Per i curiosi: la formula, il codice e tutti i risultati</summary>
+
+<p><span class="math display">\[\hat Y=\max_j p_j\]</span></p>
+
+<pre class="python"><code># Inspector Max: only the highest of the 20 scores
+report(&quot;Max&quot;, P.max(axis=1), truth)</code></pre>
+<pre><code>## Max: accuracy 83.5%, catches 73.0% of guilty pizzas, arrests 6.0% of innocent ones</code></pre>
+<pre class="python"><code># open the archive: in the wrong arrests, which topping did he point at?
+kinds = np.array([pizza[2] for pizza in cases])   # the ingredient names
+wrong = (P.max(axis=1) &gt;= 0.5) &amp; (truth == 0)   # innocent but convicted
+culprits = kinds[wrong, P[wrong].argmax(axis=1)]   # top-scoring piece
+print(wrong.sum(), &quot;innocent pizzas arrested, because of:&quot;,
+      {str(k): int((culprits == k).sum()) for k in np.unique(culprits)})</code></pre>
+<pre><code>## 301 innocent pizzas arrested, because of: {&#39;cheese&#39;: 77, &#39;ham&#39;: 224}</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/histograms-3.png" alt="Due istogrammi dei punteggi delle pizze innocenti e colpevoli, con una linea tratteggiata al 50 per cento. Per l'Ispettore Media tutte le pizze sono schiacciate vicino a zero, lontane dalla linea. Per l'Ispettore Max le innocenti sono quasi tutte basse e le colpevoli quasi tutte vicine a uno, con alcune dalla parte sbagliata." width="720" /></p>
+<p>La linea tratteggiata è la soglia del 50%. (L’asse verticale è logaritmico, per non far sparire i gruppi piccoli; <em>innocent</em> sono le pizze innocenti, <em>guilty</em> quelle colpevoli.) Le pizze di Media sono tutte ammassate a sinistra. Max le distribuisce meglio, ma non alla perfezione.</p>
+<pre class="python"><code># The same test on small, normal and crowded pizzas
+for n in [5, 20, 80]:
+    pizzas = [make_pizza(guilty=i % 2, n_toppings=n) for i in range(4000)]
+    verdicts = np.array([pizza[1] for pizza in pizzas])
+    report(f&quot;Max, {n:2d} toppings&quot;, suspicion(pizzas).max(axis=1), verdicts)</code></pre>
+<pre><code>## Max,  5 toppings: accuracy 85.4%, catches 72.1% of guilty pizzas, arrests 1.4% of innocent ones
+## Max, 20 toppings: accuracy 83.6%, catches 73.1% of guilty pizzas, arrests 5.9% of innocent ones
+## Max, 80 toppings: accuracy 77.6%, catches 77.8% of guilty pizzas, arrests 22.6% of innocent ones</code></pre>
+
+</details>
+</div>
+<div id="in-difesa-dellispettore-media" class="section level1">
+<h1>In difesa dell’Ispettore Media</h1>
+<p>Prima di licenziarlo, una domanda. Il problema è la sua media o la soglia del tribunale?</p>
+<p>Le pizze colpevoli hanno davvero una media un po’ più alta di quelle innocenti. Lasciamo allora che il tribunale scelga la soglia migliore per lui su 2.000 pizze di prova, e poi la verifichi sui 10.000 casi:</p>
+<pre class="python"><code># Practice pizzas, used only to choose the bar
+practice = [make_pizza(guilty=i % 2) for i in range(2000)]
+practice_truth = np.array([pizza[1] for pizza in practice])
+score = suspicion(practice).mean(axis=1)   # Average&#x27;s verdict score
+
+bars = np.linspace(0, 1, 2001)        # every bar we are willing to try
+# Keep the bar that gets the most practice verdicts right
+average_bar = bars[np.argmax([np.mean((score &gt;= b) == practice_truth) for b in bars])]
+print(f&quot;best bar for Average: {average_bar:.2%}&quot;)
+# Then judge the 10,000 cases, which played no part in the choice
+report(&quot;Average&quot;, P.mean(axis=1), truth, bar=average_bar)</code></pre>
+<pre><code>## best bar for Average: 2.35%
+## Average: accuracy 84.6%, catches 78.7% of guilty pizzas, arrests 9.5% of innocent ones</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/zoom-5.png" alt="Istogramma ingrandito del punteggio medio tra 0 e 15 per cento. Le pizze innocenti si addensano sotto la nuova soglia di circa il 2 per cento e le colpevoli sopra, con qualche sovrapposizione." width="720" /></p>
+<div class="dataset" role="group" aria-label="Sposta la soglia e guarda">
+<p class="ds-title">Sposta la soglia e guarda</p>
+<ul class="ds-list ds-plain">
+<li><span class="ds-name"><strong>Media, soglia al 50%</strong><small>giusto 50 volte su 100</small></span><span class="ds-meter"><span class="ds-label">Colpevoli presi</span><span class="ds-track" aria-hidden="true"><span style="width:0%"></span></span><span class="ds-num">0%</span></span><span class="ds-meter"><span class="ds-label">Innocenti arrestati</span><span class="ds-track" aria-hidden="true"><span style="width:0%"></span></span><span class="ds-num">0%</span></span></li>
+<li><span class="ds-name"><strong>Media, soglia spostata al 2,35%</strong><small>giusto 84,6 volte su 100</small></span><span class="ds-meter"><span class="ds-label">Colpevoli presi</span><span class="ds-track" aria-hidden="true"><span style="width:78.7%"></span></span><span class="ds-num">78,7%</span></span><span class="ds-meter"><span class="ds-label">Innocenti arrestati</span><span class="ds-track" aria-hidden="true"><span style="width:9.5%"></span></span><span class="ds-num">9,5%</span></span></li>
+<li><span class="ds-name"><strong>Max, soglia al 50%</strong><small>giusto 83,5 volte su 100</small></span><span class="ds-meter"><span class="ds-label">Colpevoli presi</span><span class="ds-track" aria-hidden="true"><span style="width:73.0%"></span></span><span class="ds-num">73%</span></span><span class="ds-meter"><span class="ds-label">Innocenti arrestati</span><span class="ds-track" aria-hidden="true"><span style="width:6.0%"></span></span><span class="ds-num">6%</span></span></li>
+</ul>
+</div>
+
+<p><strong>Sorpresa.</strong> Tra le prime due righe è cambiata solo la soglia, e Media è passato dal non prendere nessuno a prendere circa 79 pizze colpevoli su 100. Ora fa un po’ meglio di quanto facesse Max al 50%. La prova non era stata distrutta, solo <strong>diluita</strong>.</p>
+
+<p>Il prezzo: ora arresta circa una pizza onesta su dieci. E una soglia come il 2,35% non la indovinerebbe nessuno. Dipende dal numero di ingredienti e dalla bontà dei punteggi, quindi va <strong>imparata</strong>.</p>
+</div>
+<div id="lispettore-attenzione" class="section level1">
+<h1>L’Ispettore Attenzione</h1>
+<p>Il terzo agente pensa che non tutti gli ingredienti meritino la stessa voce. Quello sospetto va ascoltato di più, senza zittire gli altri. Per giudicare una pizza fa tre cose.</p>
+
+<ol>
+<li><strong>Decide quanto ascoltare</strong> ciascuno dei 20 ingredienti.</li>
+<li><strong>Trasforma la scelta in quote</strong>, chiamate <strong>pesi di attenzione</strong>. Sono tutte positive e insieme fanno 100%. Ci pensa una funzione chiamata softmax.</li>
+<li><strong>Mescola gli ingredienti</strong> usando quelle quote, e dà il verdetto.</li>
+</ol>
+
+<h3>Proviamo su una pizza</h3>
+
+<p>Di nuovo la stessa pizza. Supponiamo che dia all’ananas l’80% della sua attenzione, e che gli altri 3 ingredienti (il formaggio e i due pomodori) si dividano in parti uguali il restante 20%. Allora il punteggio del verdetto è:</p>
+
+<p><span class="math display">\[\hat Y=0.80(0.99)+\frac{0.20}{3}(0.25+0+0)\approx 0.81\]</span></p>
+
+<p>81% è sopra la soglia. <strong>Colpevole.</strong> Con voti uguali la stessa pizza prendeva 31% e usciva libera.</p>
+
+<div class="dataset" role="group" aria-label="Un ananas, due ispettori">
+<p class="ds-title">Un ananas, due ispettori</p>
+<ul class="ds-list ds-one">
+<li><span class="ds-icon ds-pineapple" aria-hidden="true"></span><span class="ds-name"><strong>Media</strong><small>ogni ingrediente conta uguale</small></span><span class="ds-meter"><span class="ds-label">Peso dell’ananas</span><span class="ds-track" aria-hidden="true"><span style="width:25%"></span></span><span class="ds-num">25%</span></span></li>
+<li><span class="ds-icon ds-pineapple" aria-hidden="true"></span><span class="ds-name"><strong>Attenzione</strong><small>quelli sospetti contano di più</small></span><span class="ds-meter"><span class="ds-label">Peso dell’ananas</span><span class="ds-track" aria-hidden="true"><span style="width:80%"></span></span><span class="ds-num">80%</span></span></li>
+</ul>
+<p class="ds-note">L’80% è un numero scelto da noi per l’esempio. Le quote vere vanno imparate.</p>
+</div>
+
+<h3>Da dove arrivano le quote?</h3>
+
+<p>Questa è la parte furba: <strong>impara</strong> quali ingredienti meritano attenzione usando solo il verdetto timbrato su ogni vecchia pizza. Nessuno gli dice quale pezzo era l’ananas. Si chiama <strong>attention pooling</strong>, proposto da <a href="https://arxiv.org/abs/1802.04712">Ilse, Tomczak e Welling</a> nel 2018.</p>
+
+<p>Non l’abbiamo ancora addestrato: succede nella prossima puntata. Ma qui sotto puoi già giocare con tutti e tre gli ispettori.</p>
+
+<details class="curious">
+<summary>Per i curiosi: le formule</summary>
+
+<p>Il peso di attenzione dell’ingrediente <span class="math inline">\(j\)</span> viene dal suo punteggio di attenzione <span class="math inline">\(s_j\)</span>:</p>
+<p><span class="math display">\[a_j=\frac{\exp(s_j)}{\sum_{k=1}^{n}\exp(s_k)}\]</span></p>
+<p>Qui <span class="math inline">\(s_j\)</span> è un punteggio di attenzione: più è alto, più grande è la fetta di attenzione. Il punto decisivo è che <span class="math inline">\(s_j\)</span> si <strong>impara</strong> dai soli verdetti. Nel metodo completo ogni ingrediente viene prima trasformato in una lista di numeri <span class="math inline">\(h_j\)</span>, la pizza è riassunta con una media pesata e il verdetto si ricava da quel riassunto:</p>
+<p><span class="math display">\[z=\sum_{j=1}^{n}a_jh_j, \qquad P(Y=1\mid B)=\sigma(\mathbf w^\top z+b)\]</span></p>
+<p>(<span class="math inline">\(\sigma\)</span> è la funzione che schiaccia qualsiasi numero tra 0 e 1.)</p>
+
+</details>
+</div>
+<div id="diventa-ispettore-dellananas" class="section level1">
+<h1>Diventa ispettore dell’ananas</h1>
+<p>Costruisci la tua pizza con i cursori qui sotto. Quasi tutti si spiegano da soli. Uno merita due parole: <strong>Concentrazione dell’attenzione</strong>, indicata con β (la lettera greca «beta»).</p>
+<p>Dice con quanta forza l’Ispettore Attenzione favorisce gli ingredienti sospetti. A 0 ascolta tutti allo stesso modo. Più sale, più ascolta solo i più sospetti. Dietro le quinte, ogni ingrediente riceve il punteggio di attenzione <span class="math inline">\(s_j=\beta p_j\)</span>. <strong>Qui non c’è niente di addestrato.</strong></p>
+<p>{{< pineapple-sim >}}</p>
+<p>Tre cose da provare:</p>
+<ul>
+<li>Porta <strong>Concentrazione dell’attenzione (β)</strong> a 0. Ogni ingrediente riceve la stessa attenzione, e Attenzione diventa Media.</li>
+<li>Spingila a 10. Attenzione comincia a comportarsi come Max.</li>
+<li>Metti <strong>Pezzi di ananas</strong> a 0 e lascia <strong>Sospetto su un formaggio innocente</strong> al 95%. Guarda chi arresta una pizza innocente.</li>
+</ul>
+<p>Nessun valore di β va bene per tutte le pizze. Per questo conviene impararlo, insieme ai punteggi.</p>
+</div>
+<div id="prossima-puntata" class="section level1">
+<h1>Prossima puntata</h1>
+<p>Finora gli ispettori hanno preso i punteggi in prestito dall’archivio riservato. Un reparto vero ha solo pizze timbrate.</p>
+<p>In <em>Attenti all’ananas</em> l’Ispettore Attenzione va all’accademia di polizia. Costruiamo la rete, le mostriamo i verdetti e nient’altro, poi apriamo l’archivio per fare la domanda vera: ha trovato l’ananas?</p>
+</div>

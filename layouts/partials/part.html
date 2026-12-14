@@ -5,6 +5,6 @@
 {{ $parts := .Pages.ByDate }}
 {{ $n := 0 }}
 {{ range $i, $x := $parts }}{{ if eq $x.Permalink $p.Permalink }}{{ $n = add $i 1 }}{{ end }}{{ end }}
-{{ if $n }}{{ i18n "seriesPart" (dict "n" $n "total" (len $parts)) }}{{ end }}
+{{ if and $n (ne .Params.numbered false) }}{{ i18n (cond (gt (len $parts) 1) "seriesPart" "seriesFirst") (dict "n" $n "total" (len $parts)) }}{{ end }}
 {{ end }}
 {{ end }}

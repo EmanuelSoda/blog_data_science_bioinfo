@@ -1,0 +1,487 @@
+---
+title: "The Pineapple Police"
+author: "Emanuel Soda"
+date: "2026-12-14T01:00:00+01:00"
+slug: "pineapple-police"
+authors:
+- Emanuel Soda
+description: "Italy has a pineapple problem. A story about teaching a machine to judge whole pizzas when nobody has labelled a single topping."
+categories: []
+tags:
+- multiple instance learning
+- weak supervision
+- simulation
+series: ["The Pineapple Police"]
+short:
+- "Can we catch illegal pizzas when only the whole pizza has a label?"
+- "Simulate pizzas in Python and let Inspector Average and Inspector Max judge them."
+- "At the 50% bar Average acquits everyone; Max catches about 3 in 4 and wrongly arrests a few."
+editor_options:
+  chunk_output_type: console
+---
+
+
+
+<blockquote>
+<p><strong>No pizza was harmed.</strong> The pizzas, the police and the law are invented, and every number comes from a simulation run by this page. The machine learning problem underneath is real.</p>
+</blockquote>
+<div id="a-national-emergency" class="section level1">
+<h1>A National Emergency</h1>
+<p>Italy is facing an unprecedented crisis. Pineapple is appearing on pizzas.</p>
+<p>The government sets up a special investigative unit, the <strong>Pineapple Police</strong>. The department has a small budget. Its clerks have stamped thousands of pizzas as legal or illegal, but nobody had time to write down <em>which topping</em> caused the crime.</p>
+<div class="float">
+<img src="/images/pineapple/ep1-evidence.svg" alt="Four pizzas from the evidence room: each has a stamp, no topping has a name." />
+<div class="figcaption">Four pizzas from the evidence room: each has a stamp, no topping has a name.</div>
+</div>
+<p>You are the department’s new machine learning specialist, and you have two questions to answer:</p>
+<ol style="list-style-type: decimal">
+<li>Can we train a model to recognise illegal pizzas?</li>
+<li>Can the model discover, on its own, that pineapple is the criminal?</li>
+</ol>
+<p>The first is an ordinary classification problem. The second is more interesting.</p>
+</div>
+<div id="know-your-criminal" class="section level1">
+<h1>Know Your Criminal</h1>
+<p>The usual way to teach a computer would be to photograph thousands of single toppings and label each one: pineapple, tomato, basil, mushroom, olive. That is <strong><a href="/2022/08/06/netflix-description-analysis/">supervised learning</a></strong>, where every example has its own answer. The Pineapple Police do not have those labels. They only have verdicts on whole pizzas.</p>
+<p>This setting is called <strong>Multiple Instance Learning</strong>, or MIL. Each pizza is a <strong>bag</strong>. Each topping on it is an <strong>instance</strong>. We label bags, never instances.</p>
+<div class="float">
+<img src="/images/pineapple/ep1-bag.svg" alt="One label for the whole pizza, none for what is on it." />
+<div class="figcaption">One label for the whole pizza, none for what is on it.</div>
+</div>
+<p>The same thing in symbols. Pizza <span class="math inline">\(B_i\)</span> is a bag of <span class="math inline">\(n_i\)</span> toppings:</p>
+<p><span class="math display">\[B_i=\{x_{i1},x_{i2},\ldots,x_{in_i}\}\]</span></p>
+<p>Every topping has a hidden identity, <span class="math inline">\(y_{ij}=1\)</span> if it is pineapple and <span class="math inline">\(y_{ij}=0\)</span> if it is innocent. What we get to see is only the verdict:</p>
+<div class="defbox" role="note">
+<p class="defbox-title">
+Definition: the MIL assumption
+</p>
+<p>
+A bag is <strong>positive</strong> if at least one of its instances is positive. It is <strong>negative</strong> only if every instance is negative.
+</p>
+<p><span class="math display">\[Y_i=\max_j y_{ij}\]</span></p>
+</div>
+<p>Read it as: <em>one is enough</em>. The largest of a pile of zeros and ones is 1 as soon as there is a single 1. The criminal code is strict, and a single piece of pineapple condemns the whole pizza.</p>
+<details class="curious">
+<summary>
+For the curious: where the idea comes from
+</summary>
+<p>The idea was not born in a pizzeria. In 1997, <a href="https://web.engr.oregonstate.edu/~tgd/publications/aij-musk-corrected.pdf">Dietterich, Lathrop and Lozano-Pérez</a> were predicting whether a molecule smells of musk. A molecule can twist into many shapes. The lab could say whether the molecule was musky, not which shape was responsible. A molecule was the bag, its shapes were the instances.</p>
+</details>
+</div>
+<div id="building-the-crime-scene" class="section level1">
+<h1>Building the Crime Scene</h1>
+<p>Before training any officer we need thousands of pizzas. Each topping gets just two measurements:</p>
+<ul>
+<li><strong>yellowness</strong>: how yellow it looks;</li>
+<li><strong>squareness</strong>: how close its shape is to a cube.</li>
+</ul>
+<p>Pineapple tends to be yellow and square. Unfortunately it is not the only one: cheese can be yellow, ham can be cut into cubes. So the case is not as easy as it sounds.</p>
+<p>Every topping of kind <span class="math inline">\(k\)</span> is drawn from a Gaussian, a bell-shaped cloud around a typical point <span class="math inline">\(\boldsymbol\mu_k\)</span>:</p>
+<p><span class="math display">\[x_{ij}\mid t_{ij}=k\;\sim\;\mathcal N(\boldsymbol\mu_k,\;0.12^2 I)\]</span></p>
+<p>Here <span class="math inline">\(t_{ij}\)</span> is the kind of topping. A guilty pizza is 20 toppings with exactly one swapped for pineapple.</p>
+<pre class="python"><code>import numpy as np
+rng = np.random.default_rng(42)       # fixed seed: the same pizzas every time
+# The typical look of each ingredient
+TOPPINGS = {&quot;tomato&quot;: [0.20, 0.25], &quot;basil&quot;: [0.35, 0.15], &quot;cheese&quot;: [0.75, 0.45],
+            &quot;ham&quot;: [0.60, 0.65], &quot;pineapple&quot;: [0.90, 0.85]}   # [yellowness, squareness]
+INNOCENT_TOPPINGS = [&quot;tomato&quot;, &quot;basil&quot;, &quot;cheese&quot;, &quot;ham&quot;]
+
+def make_pizza(guilty, n_toppings=20):
+    &quot;&quot;&quot;
+    Cook one pizza.
+
+    guilty     : True hides one piece of pineapple on it
+    n_toppings : how many pieces go on the pizza
+
+    Returns the two measurements of every topping, the verdict
+    (1 = guilty) and the ingredient names.
+    &quot;&quot;&quot;
+    # Start from innocent toppings only
+    ingredients = rng.choice(INNOCENT_TOPPINGS, size=n_toppings).tolist()
+    # A guilty pizza: swap one random piece for pineapple
+    if guilty:
+        ingredients[rng.integers(n_toppings)] = &quot;pineapple&quot;
+    # No two pieces look alike: add some noise to the typical values
+    features = np.stack([rng.normal(TOPPINGS[t], 0.12) for t in ingredients])
+    return features, int(guilty), ingredients</code></pre>
+<p>A pizza comes back with three things: the <strong>measurements</strong>, the <strong>verdict</strong> and the <strong>list of ingredient names</strong>. A model is only ever allowed the first two. The names go into the <strong>confidential police archive</strong>, which we open only to check the work.</p>
+<div class="float">
+<img src="/images/pineapple/ep1-pizza.png" alt="Two pizzas made by make_pizza, 20 toppings each. Can you find the single pineapple?" />
+<div class="figcaption">Two pizzas made by <code>make_pizza</code>, 20 toppings each. Can you find the single pineapple?</div>
+</div>
+<p>Here are two of them. The model never gets these drawings: for each piece it sees only two numbers, yellowness and squareness.</p>
+<pre class="python"><code># 2,000 old cases, half of them guilty
+archive = [make_pizza(guilty=i % 2) for i in range(2000)]
+
+# Pour every topping of every pizza into one long list
+features = np.vstack([pizza[0] for pizza in archive])
+names = np.concatenate([pizza[2] for pizza in archive])
+print(len(archive), &quot;pizzas,&quot;, len(names), &quot;toppings,&quot;, (names == &quot;pineapple&quot;).sum(), &quot;of them pineapple&quot;)</code></pre>
+<pre><code>## 2000 pizzas, 40000 toppings, 1000 of them pineapple</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/scatter-1.png" alt="Scatter plot of simulated toppings by yellowness and squareness. Tomato and basil sit bottom left, cheese and ham in the middle, pineapple top right, where it overlaps with ham and cheese." width="720" /></p>
+{{< topping-dots >}}
+<p>The stars mingle with the diamonds and a few squares. Some ham looks very much like pineapple.</p>
+<div class="dataset" role="group" aria-label="The dataset at a glance">
+<p class="ds-title">The dataset at a glance</p>
+<ul class="ds-stats">
+<li><strong>2,000</strong> <span>pizzas</span><small>1,000 legal, 1,000 illegal</small></li>
+<li><strong>40,000</strong> <span>toppings</span><small>20 on each pizza</small></li>
+<li><strong>2</strong> <span>numbers</span><small>for each topping</small></li>
+</ul>
+<ul class="ds-list">
+<li><span class="ds-icon ds-tomato" aria-hidden="true"></span><span class="ds-name"><strong>Tomato</strong><small>9,737 pieces</small></span><span class="ds-meter"><span class="ds-label">Yellowness</span><span class="ds-track" aria-hidden="true"><span style="width:20%"></span></span><span class="ds-num">0.20</span></span><span class="ds-meter"><span class="ds-label">Squareness</span><span class="ds-track" aria-hidden="true"><span style="width:25%"></span></span><span class="ds-num">0.25</span></span></li>
+<li><span class="ds-icon ds-basil" aria-hidden="true"></span><span class="ds-name"><strong>Basil</strong><small>9,706 pieces</small></span><span class="ds-meter"><span class="ds-label">Yellowness</span><span class="ds-track" aria-hidden="true"><span style="width:35%"></span></span><span class="ds-num">0.35</span></span><span class="ds-meter"><span class="ds-label">Squareness</span><span class="ds-track" aria-hidden="true"><span style="width:15%"></span></span><span class="ds-num">0.15</span></span></li>
+<li><span class="ds-icon ds-cheese" aria-hidden="true"></span><span class="ds-name"><strong>Cheese</strong><small>9,715 pieces</small></span><span class="ds-meter"><span class="ds-label">Yellowness</span><span class="ds-track" aria-hidden="true"><span style="width:75%"></span></span><span class="ds-num">0.75</span></span><span class="ds-meter"><span class="ds-label">Squareness</span><span class="ds-track" aria-hidden="true"><span style="width:45%"></span></span><span class="ds-num">0.45</span></span></li>
+<li><span class="ds-icon ds-ham" aria-hidden="true"></span><span class="ds-name"><strong>Ham</strong><small>9,842 pieces</small></span><span class="ds-meter"><span class="ds-label">Yellowness</span><span class="ds-track" aria-hidden="true"><span style="width:60%"></span></span><span class="ds-num">0.60</span></span><span class="ds-meter"><span class="ds-label">Squareness</span><span class="ds-track" aria-hidden="true"><span style="width:65%"></span></span><span class="ds-num">0.65</span></span></li>
+<li><span class="ds-icon ds-pineapple" aria-hidden="true"></span><span class="ds-name"><strong>Pineapple</strong><small>1,000 pieces, illegal pizzas only</small></span><span class="ds-meter"><span class="ds-label">Yellowness</span><span class="ds-track" aria-hidden="true"><span style="width:90%"></span></span><span class="ds-num">0.90</span></span><span class="ds-meter"><span class="ds-label">Squareness</span><span class="ds-track" aria-hidden="true"><span style="width:85%"></span></span><span class="ds-num">0.85</span></span></li>
+</ul>
+<p class="ds-note">The model sees the two numbers and the verdict, never the ingredient names. The values shown are typical ones: each piece scatters around them.</p>
+</div>
+</div>
+<div id="a-nose-for-pineapple" class="section level1">
+<h1>A Nose for Pineapple</h1>
+<div class="float">
+<img src="/images/pineapple/ep1-inspectors.svg" alt="Three inspectors, three ways of reaching one verdict." />
+<div class="figcaption">Three inspectors, three ways of reaching one verdict.</div>
+</div>
+<p>Judging a pizza takes two steps.</p>
+<ol>
+<li><strong>Score each topping.</strong> Every topping gets a number from 0 to 1 that answers one question: how much does this look like pineapple?</li>
+<li><strong>Combine the scores.</strong> A pizza has 20 toppings, so it has 20 scores. They must become one verdict: legal or illegal.</li>
+</ol>
+<p>The three inspectors differ only in <strong>step 2</strong>. So that the comparison is fair, we give all three exactly the same scores from step 1.</p>
+<p><strong>What is a score?</strong> It is how sure the formula is that a piece is pineapple. 0 means “surely not” and 1 means “surely yes”, so 0.86 means “86% sure”. To decide, the formula sees only two things about the piece: how yellow it is and how square it is.</p>
+<p><strong>Where do the scores come from?</strong> To learn what pineapple looks like, someone needs examples marked “pineapple” or “not pineapple”. The police have none. We do, because we made the pizzas. So, <strong>just for this experiment</strong>, we cheat: we show the names to a small formula (a logistic regression), and it learns to turn yellowness and squareness into a score. In the next episode the cheating stops.</p>
+<div class="dataset" role="group" aria-label="Five pieces from our pizzas">
+<p class="ds-title">Five pieces from our pizzas</p>
+<ul class="ds-list ds-one">
+<li><span class="ds-icon ds-tomato" aria-hidden="true"></span><span class="ds-name"><strong>An ordinary tomato</strong><small>yellowness 0.20 · squareness 0.25</small></span><span class="ds-meter"><span class="ds-label">How sure it is pineapple</span><span class="ds-track" aria-hidden="true"><span style="width:0%"></span></span><span class="ds-num">almost 0</span></span></li>
+<li><span class="ds-icon ds-pineapple" aria-hidden="true"></span><span class="ds-name"><strong>A dull pineapple</strong><small>yellowness 0.84 · squareness 0.72</small></span><span class="ds-meter"><span class="ds-label">How sure it is pineapple</span><span class="ds-track" aria-hidden="true"><span style="width:15%"></span></span><span class="ds-num">0.15</span></span></li>
+<li><span class="ds-icon ds-cheese" aria-hidden="true"></span><span class="ds-name"><strong>A very yellow cheese</strong><small>yellowness 0.99 · squareness 0.61</small></span><span class="ds-meter"><span class="ds-label">How sure it is pineapple</span><span class="ds-track" aria-hidden="true"><span style="width:25%"></span></span><span class="ds-num">0.25</span></span></li>
+<li><span class="ds-icon ds-ham" aria-hidden="true"></span><span class="ds-name"><strong>A yellow, square ham</strong><small>yellowness 0.90 · squareness 0.88</small></span><span class="ds-meter"><span class="ds-label">How sure it is pineapple</span><span class="ds-track" aria-hidden="true"><span style="width:91%"></span></span><span class="ds-num">0.91</span></span></li>
+<li><span class="ds-icon ds-pineapple" aria-hidden="true"></span><span class="ds-name"><strong>A bright pineapple</strong><small>yellowness 0.99 · squareness 0.91</small></span><span class="ds-meter"><span class="ds-label">How sure it is pineapple</span><span class="ds-track" aria-hidden="true"><span style="width:99%"></span></span><span class="ds-num">0.99</span></span></li>
+</ul>
+<p class="ds-note">Look at the ham: the formula is surer about it than about the dull pineapple. It only knows colour and shape, so some pieces fool it. These surprises are where our inspectors will go wrong.</p>
+</div>
+<details class="curious">
+<summary>For the curious: the code that learns the scores</summary>
+<pre class="python"><code># logistic regression, fitted by Newton&#39;s method
+# Three columns: a constant, yellowness, squareness
+A = np.column_stack([np.ones(len(features)), features])
+y = (names == &quot;pineapple&quot;).astype(float)   # the answer: 1 if pineapple
+weights = np.zeros(3)                 # start knowing nothing
+# Improve the three weights 25 times
+for step in range(25):
+    p = 1 / (1 + np.exp(-A @ weights))   # current guess for every topping
+    # Move the weights towards smaller mistakes
+    weights += np.linalg.solve(A.T @ (A * (p * (1 - p))[:, None]), A.T @ (y - p))
+
+def suspicion(pizzas):
+    &quot;&quot;&quot;One row per pizza, one score per topping.&quot;&quot;&quot;
+    X = np.stack([pizza[0] for pizza in pizzas])
+    # Same formula as above: a number from 0 (no) to 1 (pineapple)
+    return 1 / (1 + np.exp(-(weights[0] + X @ weights[1:])))</code></pre>
+</details>
+</div>
+<div id="inspector-average" class="section level1">
+<h1>Inspector Average</h1>
+<p>Our first officer is a democrat: every topping gets one vote. To judge a pizza he does three things.</p>
+
+<ol>
+<li><strong>Adds up</strong> the 20 suspicion scores.</li>
+<li><strong>Divides by 20</strong>, which gives the average.</li>
+<li><strong>Convicts</strong> if the average is 0.50 (50%) or more. That line is the <em>bar</em>.</li>
+</ol>
+
+<h3>Try it on one pizza</h3>
+
+<p>To keep the sum short, this pizza has only 4 toppings, taken from the list above: one bright pineapple (0.99), one very yellow cheese (0.25) and two ordinary tomatoes (almost 0). With 4 toppings, he divides by 4.</p>
+
+<p><span class="math display">\[\hat Y=\frac{0.99+0.25+0+0}{4}=0.31\]</span></p>
+
+<p>The average is 31%, below the bar of 50%. The pineapple walks free.</p>
+
+<h3>Now a proper test</h3>
+
+<p>One pizza could be bad luck. So we give him 10,000 new ones: 5,000 legal and 5,000 with a single piece of pineapple.</p>
+
+<div class="guess" role="group" aria-label="Guess first" hidden="">
+<p class="guess-q">
+<strong>Guess first</strong> Inspector Average judges 5,000 guilty pizzas, each with one piece of pineapple among 20 toppings. With the bar at 50%, how many does he catch?
+</p>
+<div class="guess-options">
+<button type="button" aria-pressed="false">
+About 4,000
+</button>
+<button type="button" aria-pressed="false">
+About 500
+</button>
+<button type="button" data-ok aria-pressed="false">
+None
+</button>
+</div>
+<p class="guess-a" role="status" hidden>
+Not a single one. Nineteen innocent toppings outvote one pineapple every time.
+</p>
+</div>
+
+<div class="dataset" role="group" aria-label="What he did">
+<p class="ds-title">What he did</p>
+<ul class="ds-stats">
+<li><strong>0</strong> <span>guilty caught</span><small>out of 5,000</small></li>
+<li><strong>0</strong> <span>innocent arrested</span><small>out of 5,000</small></li>
+<li><strong>50%</strong> <span>verdicts right</span><small>no better than always saying “legal”</small></li>
+</ul>
+</div>
+
+<h3>Why he never convicts</h3>
+
+<div class="bar-scale" role="img" aria-label="Highest average of all 10,000 pizzas: 13.4%, bar: 50%">
+<p>Highest average of all 10,000 pizzas: <strong>13.4%</strong></p>
+<div class="bar-track"><span class="bar-fill" style="width:13.4%"></span><span class="bar-line"></span></div>
+<p class="bar-mark">bar: 50%</p>
+</div>
+
+<p>One topping is only 1 vote in 20. Even a pineapple scored a perfect 1 adds at most 5 points to the average (1 ÷ 20 = 0.05).</p>
+
+<p>How many pineapple pieces would he need? Let the other toppings be ordinary ones, scored almost 0, and try three pizzas for each number. In the <strong>best case</strong> every piece of pineapple is a bright one (0.99): the light yellow dot. In the <strong>worst case</strong> every piece is a dull one (0.15): the dark yellow dot. The diamond is a <strong>mixed</strong> pizza, with good pieces and bad ones, so each counts like the average pineapple (0.70).</p>
+
+<p><img src="/images/pineapple/ep1-crowd.png" alt="Chart of the average score for 0 to 20 pieces of pineapple among 20 toppings, with three marks for each number. All bright pineapple passes the 50 percent bar at 11 pieces, a mixed pizza at 15, and all dull pineapple rises only to 15 percent." width="720" /></p>
+
+<p>Even in the best case he needs <strong>11 pineapple pieces out of 20</strong>, and the mixed pizza needs <strong>15</strong>. In the worst case 20 are not enough: a pizza covered in dull pineapple averages 15% and walks free. A guilty pizza has only one piece. The other 19 votes drown it.</p>
+
+<details class="curious">
+<summary>For the curious: the code behind this chart</summary>
+
+<pre class="python"><code># How many pineapple pieces does Average need? Three kinds of pizza, 0 to 20 pieces
+pieces = np.arange(21)
+# The other toppings are ordinary ones and score almost 0, so only pineapple counts
+best  = pieces * 0.99 / 20    # every piece is a bright pineapple, like the one above
+worst = pieces * 0.15 / 20    # every piece is a dull pineapple
+# Mixed: some pieces good, some bad, so each counts as the average pineapple does
+usual = suspicion([(features[names == &quot;pineapple&quot;],)]).mean()
+mixed = pieces * usual / 20
+
+needed = next(k for k in pieces if best[k] &gt;= 0.5)
+needed_mixed = next(k for k in pieces if mixed[k] &gt;= 0.5)
+print(f&quot;the average pineapple scores {usual:.2f}&quot;)
+print(f&quot;best case: {needed} pineapple pieces out of 20 to reach the bar&quot;)
+print(f&quot;mixed pizza: {needed_mixed} pieces&quot;)
+print(f&quot;worst case with all 20: {worst[20]:.0%}, never reaches it&quot;)</code></pre>
+<pre><code>## the average pineapple scores 0.70
+## best case: 11 pineapple pieces out of 20 to reach the bar
+## mixed pizza: 15 pieces
+## worst case with all 20: 15%, never reaches it</code></pre>
+
+</details>
+
+<p>This rule is called <strong>mean pooling</strong>. <em>Pooling</em> means squeezing many numbers into one, and <em>mean</em> is another word for average. It works badly here because the thing that matters is rare.</p>
+
+<details class="curious">
+<summary>For the curious: the code behind this test</summary>
+<pre class="python"><code># 10,000 new pizzas, every second one guilty
+cases = [make_pizza(guilty=i % 2) for i in range(10000)]
+truth = np.array([pizza[1] for pizza in cases])   # the real verdicts
+P = suspicion(cases)                  # 10,000 pizzas x 20 scores
+
+def report(name, score, truth, bar=0.5):
+    &quot;&quot;&quot;
+    Print how good an inspector is.
+
+    score : one number per pizza
+    truth : the real verdicts (1 = guilty)
+    bar   : convict from this score up
+    &quot;&quot;&quot;
+    guilty = score &gt;= bar
+    print(f&quot;{name}: accuracy {np.mean(guilty == truth):.1%}, &quot;
+          f&quot;catches {guilty[truth == 1].mean():.1%} of guilty pizzas, &quot;
+          f&quot;arrests {guilty[truth == 0].mean():.1%} of innocent ones&quot;)
+
+# Inspector Average: the mean of the 20 scores
+report(&quot;Average&quot;, P.mean(axis=1), truth)</code></pre>
+<pre><code>## Average: accuracy 50.0%, catches 0.0% of guilty pizzas, arrests 0.0% of innocent ones</code></pre>
+<pre class="python"><code>print(f&quot;highest average score of any pizza: {P.mean(axis=1).max():.1%}&quot;)</code></pre>
+<pre><code>## highest average score of any pizza: 13.4%</code></pre>
+</details>
+</div>
+<div id="inspector-max" class="section level1">
+<h1>Inspector Max</h1>
+<p>The second officer has a simpler philosophy: only the worst suspect matters. To judge a pizza he does three things.</p>
+
+<ol>
+<li><strong>Looks</strong> at the 20 suspicion scores.</li>
+<li><strong>Keeps only the highest one</strong>. The other 19 are ignored.</li>
+<li><strong>Convicts</strong> if that score is 0.50 (50%) or more.</li>
+</ol>
+
+<h3>Try it on one pizza</h3>
+
+<p>Take the same pizza as above, with 4 toppings: one bright pineapple (0.99), one very yellow cheese (0.25) and two ordinary tomatoes (almost 0). He keeps only the highest score.</p>
+
+<p><span class="math display">\[\hat Y=\max(0.99,\;0.25,\;0,\;0)=0.99\]</span></p>
+
+<div class="bar-scale" role="img" aria-label="Highest score on this pizza: 99%, bar: 50%">
+<p>Highest score on this pizza: <strong>99%</strong></p>
+<div class="bar-track"><span class="bar-fill" style="width:99%"></span><span class="bar-line"></span></div>
+<p class="bar-mark">bar: 50%</p>
+</div>
+
+<p>99% is well above the bar. <strong>Guilty.</strong> This rule is called <strong>max pooling</strong>, and it copies the law word for word: one is enough.</p>
+
+<div class="dataset" role="group" aria-label="What he did with the 10,000 pizzas">
+<p class="ds-title">What he did with the 10,000 pizzas</p>
+<ul class="ds-stats">
+<li><strong>3,652</strong> <span>guilty caught</span><small>out of 5,000</small></li>
+<li><strong>301</strong> <span>innocent arrested</span><small>out of 5,000</small></li>
+<li><strong>83.5%</strong> <span>verdicts right</span><small>Average managed 50%</small></li>
+</ul>
+</div>
+
+<h3>Why he still gets some wrong</h3>
+
+<p><strong>He misses guilty pizzas</strong> when their pineapple happens to look ordinary, a bit pale or a bit round. Its score stays under 0.50, and no other topping can help.</p>
+
+<p><strong>He arrests innocent pizzas</strong> when a single innocent piece looks like pineapple. We might expect cheese, the yellow suspect, but the archive says it is mostly <strong>ham</strong>, the yellowish one that comes in cubes. Remember this. Ham will be back.</p>
+
+<div class="dataset" role="group" aria-label="Who fooled him">
+<p class="ds-title">Who fooled him</p>
+<ul class="ds-stats">
+<li><strong>224</strong> <span>times ham</span><small>of 301 wrong arrests</small></li>
+<li><strong>77</strong> <span>times cheese</span><small>of 301 wrong arrests</small></li>
+</ul>
+</div>
+
+<h3>Crowded pizzas are riskier</h3>
+
+<p>He only needs <em>one</em> odd piece. The more toppings a pizza has, the more chances that one of them looks odd.</p>
+
+<div class="dataset" role="group" aria-label="Innocent pizzas arrested">
+<p class="ds-title">Innocent pizzas arrested</p>
+<ul class="ds-stats">
+<li><strong>1.4%</strong> <span>5 toppings</span><small>innocent pizzas arrested</small></li>
+<li><strong>5.9%</strong> <span>20 toppings</span><small>innocent pizzas arrested</small></li>
+<li><strong>22.6%</strong> <span>80 toppings</span><small>innocent pizzas arrested</small></li>
+</ul>
+</div>
+
+<details class="curious">
+<summary>For the curious: the formula, the code and the full results</summary>
+
+<p><span class="math display">\[\hat Y=\max_j p_j\]</span></p>
+
+<pre class="python"><code># Inspector Max: only the highest of the 20 scores
+report(&quot;Max&quot;, P.max(axis=1), truth)</code></pre>
+<pre><code>## Max: accuracy 83.5%, catches 73.0% of guilty pizzas, arrests 6.0% of innocent ones</code></pre>
+<pre class="python"><code># open the archive: in the wrong arrests, which topping did he point at?
+kinds = np.array([pizza[2] for pizza in cases])   # the ingredient names
+wrong = (P.max(axis=1) &gt;= 0.5) &amp; (truth == 0)   # innocent but convicted
+culprits = kinds[wrong, P[wrong].argmax(axis=1)]   # top-scoring piece
+print(wrong.sum(), &quot;innocent pizzas arrested, because of:&quot;,
+      {str(k): int((culprits == k).sum()) for k in np.unique(culprits)})</code></pre>
+<pre><code>## 301 innocent pizzas arrested, because of: {&#39;cheese&#39;: 77, &#39;ham&#39;: 224}</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/histograms-3.png" alt="Two histograms of pizza scores for innocent and guilty pizzas with a dashed line at 50 percent. For Inspector Average every pizza is squeezed close to zero, far below the line. For Inspector Max innocent pizzas are mostly low and guilty pizzas mostly near one, with some on the wrong side." width="720" /></p>
+<p>The dashed line is the 50% bar. (The vertical axis is logarithmic, so that small groups stay visible.) Average’s pizzas are all piled up on the left. Max spreads them out, but not perfectly.</p>
+<pre class="python"><code># The same test on small, normal and crowded pizzas
+for n in [5, 20, 80]:
+    pizzas = [make_pizza(guilty=i % 2, n_toppings=n) for i in range(4000)]
+    verdicts = np.array([pizza[1] for pizza in pizzas])
+    report(f&quot;Max, {n:2d} toppings&quot;, suspicion(pizzas).max(axis=1), verdicts)</code></pre>
+<pre><code>## Max,  5 toppings: accuracy 85.4%, catches 72.1% of guilty pizzas, arrests 1.4% of innocent ones
+## Max, 20 toppings: accuracy 83.6%, catches 73.1% of guilty pizzas, arrests 5.9% of innocent ones
+## Max, 80 toppings: accuracy 77.6%, catches 77.8% of guilty pizzas, arrests 22.6% of innocent ones</code></pre>
+
+</details>
+</div>
+<div id="in-defence-of-inspector-average" class="section level1">
+<h1>In Defence of Inspector Average</h1>
+<p>Before we fire him, one question. Is the problem his average, or the court’s bar?</p>
+<p>Guilty pizzas do get a slightly higher average than innocent ones. So let the court choose the best bar for him on 2,000 practice pizzas, and then test it on the 10,000 cases:</p>
+<pre class="python"><code># Practice pizzas, used only to choose the bar
+practice = [make_pizza(guilty=i % 2) for i in range(2000)]
+practice_truth = np.array([pizza[1] for pizza in practice])
+score = suspicion(practice).mean(axis=1)   # Average&#x27;s verdict score
+
+bars = np.linspace(0, 1, 2001)        # every bar we are willing to try
+# Keep the bar that gets the most practice verdicts right
+average_bar = bars[np.argmax([np.mean((score &gt;= b) == practice_truth) for b in bars])]
+print(f&quot;best bar for Average: {average_bar:.2%}&quot;)
+# Then judge the 10,000 cases, which played no part in the choice
+report(&quot;Average&quot;, P.mean(axis=1), truth, bar=average_bar)</code></pre>
+<pre><code>## best bar for Average: 2.35%
+## Average: accuracy 84.6%, catches 78.7% of guilty pizzas, arrests 9.5% of innocent ones</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/zoom-5.png" alt="Zoomed histogram of the average score between 0 and 15 percent. Innocent pizzas cluster below the new bar of about 2 percent and guilty pizzas cluster above it, with some overlap." width="720" /></p>
+<div class="dataset" role="group" aria-label="Move the bar and see">
+<p class="ds-title">Move the bar and see</p>
+<ul class="ds-list ds-plain">
+<li><span class="ds-name"><strong>Average, bar at 50%</strong><small>right 50 times in 100</small></span><span class="ds-meter"><span class="ds-label">Guilty caught</span><span class="ds-track" aria-hidden="true"><span style="width:0%"></span></span><span class="ds-num">0%</span></span><span class="ds-meter"><span class="ds-label">Innocent arrested</span><span class="ds-track" aria-hidden="true"><span style="width:0%"></span></span><span class="ds-num">0%</span></span></li>
+<li><span class="ds-name"><strong>Average, bar moved to 2.35%</strong><small>right 84.6 times in 100</small></span><span class="ds-meter"><span class="ds-label">Guilty caught</span><span class="ds-track" aria-hidden="true"><span style="width:78.7%"></span></span><span class="ds-num">78.7%</span></span><span class="ds-meter"><span class="ds-label">Innocent arrested</span><span class="ds-track" aria-hidden="true"><span style="width:9.5%"></span></span><span class="ds-num">9.5%</span></span></li>
+<li><span class="ds-name"><strong>Max, bar at 50%</strong><small>right 83.5 times in 100</small></span><span class="ds-meter"><span class="ds-label">Guilty caught</span><span class="ds-track" aria-hidden="true"><span style="width:73.0%"></span></span><span class="ds-num">73%</span></span><span class="ds-meter"><span class="ds-label">Innocent arrested</span><span class="ds-track" aria-hidden="true"><span style="width:6.0%"></span></span><span class="ds-num">6%</span></span></li>
+</ul>
+</div>
+
+<p><strong>A surprise.</strong> Only the bar changed between the first two rows, and Average went from catching nobody to catching about 79 guilty pizzas in 100. He now does a little better than Max did at 50%. The evidence was never destroyed, only <strong>diluted</strong>.</p>
+
+<p>The price: he now arrests about one honest pizza in ten. And nobody would guess a bar like 2.35%. It depends on the number of toppings and on how good the scores are, so it has to be <strong>learned</strong>.</p>
+</div>
+<div id="inspector-attention" class="section level1">
+<h1>Inspector Attention</h1>
+<p>The third officer thinks that not every topping deserves the same say. A suspicious one should be heard more, without silencing the others. To judge a pizza he does three things.</p>
+
+<ol>
+<li><strong>Decides how much to listen</strong> to each of the 20 toppings.</li>
+<li><strong>Turns this into shares</strong>, called <strong>attention weights</strong>. They are all positive and add up to 100%. A function called softmax takes care of that.</li>
+<li><strong>Mixes the toppings</strong> using those shares, and gives the verdict.</li>
+</ol>
+
+<h3>Try it on one pizza</h3>
+
+<p>The same pizza again. Suppose he gives the pineapple 80% of his attention, and the other 3 toppings (the cheese and the two tomatoes) share the remaining 20% equally. Then the verdict score is:</p>
+
+<p><span class="math display">\[\hat Y=0.80(0.99)+\frac{0.20}{3}(0.25+0+0)\approx 0.81\]</span></p>
+
+<p>81% is above the bar. <strong>Guilty.</strong> With equal votes, the same pizza scored 31% and walked free.</p>
+
+<div class="dataset" role="group" aria-label="One pineapple, two inspectors">
+<p class="ds-title">One pineapple, two inspectors</p>
+<ul class="ds-list ds-one">
+<li><span class="ds-icon ds-pineapple" aria-hidden="true"></span><span class="ds-name"><strong>Average</strong><small>every topping counts the same</small></span><span class="ds-meter"><span class="ds-label">Weight of the pineapple</span><span class="ds-track" aria-hidden="true"><span style="width:25%"></span></span><span class="ds-num">25%</span></span></li>
+<li><span class="ds-icon ds-pineapple" aria-hidden="true"></span><span class="ds-name"><strong>Attention</strong><small>suspicious toppings count more</small></span><span class="ds-meter"><span class="ds-label">Weight of the pineapple</span><span class="ds-track" aria-hidden="true"><span style="width:80%"></span></span><span class="ds-num">80%</span></span></li>
+</ul>
+<p class="ds-note">The 80% is a number we picked for this example. The real shares have to be learned.</p>
+</div>
+
+<h3>Where do the shares come from?</h3>
+
+<p>This is the clever part: he <strong>learns</strong> which toppings deserve attention using only the verdict stamped on each old pizza. Nobody tells him which piece was the pineapple. This is called <strong>attention pooling</strong>, proposed by <a href="https://arxiv.org/abs/1802.04712">Ilse, Tomczak and Welling</a> in 2018.</p>
+
+<p>We have not trained him yet. That happens in the next episode. But you can already play with all three inspectors below.</p>
+
+<details class="curious">
+<summary>For the curious: the formulas</summary>
+
+<p>The attention weight of topping <span class="math inline">\(j\)</span> comes from its attention score <span class="math inline">\(s_j\)</span>:</p>
+<p><span class="math display">\[a_j=\frac{\exp(s_j)}{\sum_{k=1}^{n}\exp(s_k)}\]</span></p>
+<p>Here <span class="math inline">\(s_j\)</span> is an attention score: the higher it is, the bigger the slice of attention. The crucial part is that <span class="math inline">\(s_j\)</span> is <strong>learned</strong> from verdicts alone. In the full method each topping is first turned into a list of numbers <span class="math inline">\(h_j\)</span>, the pizza is summarised as a weighted average, and the verdict comes from that summary:</p>
+<p><span class="math display">\[z=\sum_{j=1}^{n}a_jh_j, \qquad P(Y=1\mid B)=\sigma(\mathbf w^\top z+b)\]</span></p>
+<p>(<span class="math inline">\(\sigma\)</span> is the function that squeezes any number between 0 and 1.)</p>
+
+</details>
+</div>
+<div id="become-a-pineapple-inspector" class="section level1">
+<h1>Become a Pineapple Inspector</h1>
+<p>Build your own pizza with the sliders below. Most explain themselves. One needs a word: <strong>Attention concentration</strong>, written β (the Greek letter “beta”).</p>
+<p>It says how strongly Inspector Attention favours suspicious toppings. At 0 he listens to every topping equally. The higher it goes, the more he listens only to the most suspicious ones. Behind the scenes, each topping gets the attention score <span class="math inline">\(s_j=\beta p_j\)</span>. <strong>Nothing here is trained.</strong></p>
+<p>{{< pineapple-sim >}}</p>
+<p>Three things to try:</p>
+<ul>
+<li>Slide <strong>Attention concentration (β)</strong> to 0. Every topping gets the same attention, and Attention becomes Average.</li>
+<li>Push it to 10. Attention starts to behave like Max.</li>
+<li>Set <strong>Pineapple pieces</strong> to 0 and leave <strong>Suspicion of an innocent cheese piece</strong> at 95%. Watch who arrests an innocent pizza.</li>
+</ul>
+<p>No setting of β is right for every pizza. That is why it should be learned, together with the scores.</p>
+</div>
+<div id="next-time" class="section level1">
+<h1>Next Time</h1>
+<p>The inspectors so far borrowed their scores from the confidential archive. A real department has only stamped pizzas.</p>
+<p>In <em>Pay Attention to the Pineapple</em>, Inspector Attention goes to the police academy. We build the network, show it verdicts and nothing else, and then open the archive to ask the real question: did it find the pineapple?</p>
+</div>

@@ -1,6 +1,36 @@
 // interface words in the page's language
 function say(en, it) { return document.documentElement.lang.indexOf('it') === 0 ? it : en; }
 
+// Posts: tap or click a picture to see it large; tap again, or press Escape, to close.
+(function () {
+  var pictures = document.querySelectorAll('.article-content img');
+  if (!pictures.length || !window.HTMLDialogElement) return;
+  var box = document.createElement('dialog');
+  box.className = 'zoom';
+  box.innerHTML = '<button type="button" autofocus>✕</button><img alt="">';
+  box.firstChild.setAttribute('aria-label', say('Close', 'Chiudi'));
+  box.addEventListener('click', function () { box.close(); });
+  document.body.appendChild(box);
+  pictures.forEach(function (img) {
+    if (img.closest('a, button')) return;   // a linked picture keeps its link
+    function open() {
+      if (img.dataset.onDot) return;        // the tap was for a chart's dot
+      box.lastChild.src = img.currentSrc || img.src;
+      box.lastChild.alt = img.alt;
+      box.showModal();
+      box.scrollTo((box.scrollWidth - box.clientWidth) / 2, 0);
+    }
+    img.classList.add('zoomable');
+    img.tabIndex = 0;
+    img.setAttribute('role', 'button');
+    img.setAttribute('aria-haspopup', 'dialog');
+    img.addEventListener('click', open);
+    img.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+    });
+  });
+})();
+
 // Small extras for the blog: glass refraction, post tools and topic filters.
 (function () {
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -51,13 +81,18 @@ function say(en, it) { return document.documentElement.lang.indexOf('it') === 0 
     var plain = function (t) { return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
     var show = function () {
       var shown = 0;
-      document.querySelectorAll('.grid .card').forEach(function (card) {
+      document.querySelectorAll('.grid.posts .card').forEach(function (card) {
         var text = plain(card.textContent + ' ' + (full[card.getAttribute('href')] || ''));
         card.hidden = (!!topic && card.dataset.topics.split(' ').indexOf(topic) < 0) ||
           !words.every(function (w) { return text.indexOf(w) > -1; });
         if (!card.hidden) shown++;
       });
       document.querySelector('.none').hidden = shown > 0;
+      // while narrowing, only the matching posts stay on the page
+      document.querySelector('main').classList.toggle('searching', !!topic || words.length > 0);
+      // the row is pinned, so the reader may be far down: go back up to the first result
+      var head = document.querySelector('.intro');
+      if (topic || words.length) scrollTo(0, Math.min(scrollY, head.offsetTop + head.offsetHeight - 84));
     };
     filters.hidden = search.hidden = false;
     filters.onclick = function (e) {
@@ -93,7 +128,7 @@ function say(en, it) { return document.documentElement.lang.indexOf('it') === 0 
 
   // Liquid glass: bend what is behind the rim of each glass surface.
   // Only Chromium can use an SVG filter as a backdrop; other browsers keep the blur from the CSS.
-  if (!navigator.userAgentData || matchMedia('(prefers-reduced-transparency: reduce)').matches) return;
+  if (!navigator.userAgentData || matchMedia('(prefers-reduced-transparency: reduce), (prefers-contrast: more)').matches) return;
   var NS = 'http://www.w3.org/2000/svg';
   var defs = document.createElementNS(NS, 'svg');
   defs.setAttribute('aria-hidden', 'true');
@@ -123,7 +158,7 @@ function say(en, it) { return document.documentElement.lang.indexOf('it') === 0 
     return canvas.toDataURL();
   }
 
-  document.querySelectorAll('.nav, .start, .filters, .search, .to-top, .toc-inline, .toc-side, .btn-ghost').forEach(function (el, n) {
+  document.querySelectorAll('.nav, .start, .filters, .search, .to-top, .toc-inline, .toc-side, .btn-ghost, .copy, dialog.zoom button').forEach(function (el, n) {
     var filter = document.createElementNS(NS, 'filter');
     filter.id = 'glass-' + n;
     filter.setAttribute('color-interpolation-filters', 'sRGB');

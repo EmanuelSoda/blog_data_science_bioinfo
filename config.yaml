@@ -12,14 +12,17 @@ languages:
         - name: Emanuel
           url: /it/authors/emanuel-soda/
           weight: 1
-        - name: Maria Rosaria
-          url: /it/authors/maria-rosaria-nucera/
+        - name: Maria
+          url: /it/authors/maria-nucera/
           weight: 2
         - name: Info
           weight: 3
           url: /it/about/
-        - name: GitHub
+        - name: Serie
           weight: 4
+          url: /it/series/
+        - name: GitHub
+          weight: 5
           url: https://github.com/EmanuelSoda/
     params:
       description: Appunti di data science e bioinformatica.
@@ -33,15 +36,15 @@ languages:
           postsLink: "authors/emanuel-soda/"
           githubLabel: "GitHub"
           githubLink: "https://github.com/EmanuelSoda/"
-        - name: "Maria Rosaria Nucera"
-          text: "Ciao, sono Maria Rosaria! 👋 Bioinformatica 🧬 attualmente in esilio a Melbourne 🦘 e sopravvissuta a un dottorato 🎓."
+        - name: "Maria Nucera"
+          text: "Ciao, sono Maria! 👋 Bioinformatica 🧬 attualmente in esilio a Melbourne 🦘 e sopravvissuta a un dottorato 🎓."
           pros: "appassionata di trascrittomica 🧫 e ora di farmacogenomica 💊."
           cons: "probabilmente perderò tempo dietro alla mia prossima cotta 💘 e presto trascurerò questo blog (scusate 🙈)."
           postsLabel: "Articoli"
-          postsLink: "authors/maria-rosaria-nucera/"
+          postsLink: "authors/maria-nucera/"
           githubLabel: "GitHub"
           githubLink: "https://github.com/MariaRosariaNucera/"
-title: Emanuel Soda & Maria Rosaria Nucera
+title: Emanuel Soda & Maria Nucera
 theme: hugo-lithium
 ignoreFiles:
   - \.Rmd$
@@ -62,14 +65,17 @@ menu:
     - name: Emanuel
       url: /authors/emanuel-soda/
       weight: 1
-    - name: Maria Rosaria
-      url: /authors/maria-rosaria-nucera/
+    - name: Maria
+      url: /authors/maria-nucera/
       weight: 2
     - name: About
       weight: 3
       url: /about/
-    - name: GitHub
+    - name: Series
       weight: 4
+      url: /series/
+    - name: GitHub
+      weight: 5
       url: https://github.com/EmanuelSoda/
 params:
   # Topics for the home page filters: post folder name, then its topics.
@@ -85,6 +91,7 @@ params:
     2026-06-16-optimal-transport-from-monge-to-single-cells: [Python]
     2026-12-12-mendelian-randomisation-hdl: [Python]
     2026-12-13-map-of-films: [R]
+    2026-12-14-pineapple-police: [Python]
   MathJaxCDN: https://cdnjs.cloudflare.com/ajax/libs
   MathJaxVersion: 3.2.2
   description: Notes on data science and bioinformatics.
@@ -98,12 +105,12 @@ params:
       postsLink: "authors/emanuel-soda/"
       githubLabel: "GitHub"
       githubLink: "https://github.com/EmanuelSoda/"
-    - name: "Maria Rosaria Nucera"
-      text: "Hi, I'm Maria Rosaria! 👋 Bioinformatician 🧬 currently exiled in Melbourne 🦘 and PhD survivor 🎓."
+    - name: "Maria Nucera"
+      text: "Hi, I'm Maria! 👋 Bioinformatician 🧬 currently exiled in Melbourne 🦘 and PhD survivor 🎓."
       pros: "passionate about transcriptomics 🧫 and now into pharmacogenomics 💊."
       cons: "I'll probably waste time chasing my next crush 💘 and neglect this blog soon (sorry 🙈)."
       postsLabel: "Posts"
-      postsLink: "authors/maria-rosaria-nucera/"
+      postsLink: "authors/maria-nucera/"
       githubLabel: "GitHub"
       githubLink: "https://github.com/MariaRosariaNucera/"
   favicon: favicon.ico

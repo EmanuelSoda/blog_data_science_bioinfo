@@ -17,6 +17,8 @@ short:
 - "Can a computer guess a film’s shelf from its one-line description?"
 - "Count the words and train a small model in R."
 - "Yes, 77% of the time. Documentaries are easiest (85%) and horror films hardest (67%)."
+series:
+- "Netflix"
 ---
 
 > **The films are real, the critic is homemade.** Titles and descriptions come from a public list of Netflix titles from 2021. The critic is a small model built for this post, not anything Netflix uses.

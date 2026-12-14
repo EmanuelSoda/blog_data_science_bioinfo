@@ -1,0 +1,52 @@
+{{/* Hover or tap a dot of the line-up chart to see that topping. Goes right after the chart.
+     The dot positions are written by the chart's own code chunk. */}}
+{{ $it := eq .Page.Language.Lang "it" }}
+<p class="dots-hint">{{ if $it }}Passa sopra un punto, o toccalo, per conoscere quell’ingrediente.{{ else }}Hover over a dot, or tap it, to meet that topping.{{ end }}</p>
+<script>
+(function () {
+  var hint = document.currentScript.previousElementSibling;
+  var img = hint.previousElementSibling.querySelector('img');
+  var names = {{ if $it }}{ tomato: 'Pomodoro', basil: 'Basilico', cheese: 'Formaggio', ham: 'Prosciutto', pineapple: 'Ananas' }{{ else }}{ tomato: 'Tomato', basil: 'Basil', cheese: 'Cheese', ham: 'Ham', pineapple: 'Pineapple' }{{ end }};
+  var words = {{ if $it }}['giallezza', 'quadratura']{{ else }}['yellowness', 'squareness']{{ end }};
+  var box = img.parentNode;
+  box.style.position = 'relative';
+  var ring = document.createElement('span'), card = document.createElement('div');
+  ring.className = 'dot-ring';
+  card.className = 'dot-card';
+  card.setAttribute('role', 'status');
+  ring.hidden = card.hidden = true;
+  box.append(ring, card);
+  var dots = [];
+  fetch('{{ "images/pineapple/ep1-dots.json" | relURL }}').then(function (r) { return r.json(); }).then(function (d) { dots = d; });
+
+  function hide() { ring.hidden = card.hidden = true; delete img.dataset.onDot; }
+  function show(e) {
+    // the drawing sits inside the picture's border and padding
+    var s = getComputedStyle(img), r = img.getBoundingClientRect();
+    var left = parseFloat(s.borderLeftWidth) + parseFloat(s.paddingLeft);
+    var top = parseFloat(s.borderTopWidth) + parseFloat(s.paddingTop);
+    var w = r.width - 2 * left, h = r.height - 2 * top;
+    var x = e.clientX - r.left - left, y = e.clientY - r.top - top;
+    var best, near = 22;   // how close, in pixels, counts as "on" a dot
+    dots.forEach(function (d) {
+      var gap = Math.hypot(d[0] * w - x, d[1] * h - y);
+      if (gap < near) { near = gap; best = d; }
+    });
+    if (!best) return hide();
+    var px = img.offsetLeft + left + best[0] * w, py = img.offsetTop + top + best[1] * h;
+    card.innerHTML = '<span class="ds-icon ds-' + best[2] + '" aria-hidden="true"></span><span><strong>' + names[best[2]] +
+      '</strong><br>' + words[0] + ' ' + best[3].toFixed(2) + '<br>' + words[1] + ' ' + best[4].toFixed(2) + '</span>';
+    ring.hidden = card.hidden = false;
+    img.dataset.onDot = 1;
+    ring.style.left = px + 'px';
+    ring.style.top = py + 'px';
+    // beside the dot, flipped when it would leave the picture
+    card.style.left = (px + 16 + card.offsetWidth > box.clientWidth ? px - 16 - card.offsetWidth : px + 16) + 'px';
+    card.style.top = Math.max(0, py - card.offsetHeight / 2) + 'px';
+  }
+  img.addEventListener('pointermove', show);
+  img.addEventListener('pointerdown', show);
+  img.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hide(); });
+  document.addEventListener('pointerdown', function (e) { if (e.target !== img) hide(); });
+})();
+</script>

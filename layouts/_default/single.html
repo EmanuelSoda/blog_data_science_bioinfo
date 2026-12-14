@@ -34,7 +34,7 @@
     <nav class="series" aria-labelledby="series-name">
       <h2 id="series-name">{{ i18n "seriesOne" }} <a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
       {{ with trim (partial "part.html" $) " \n\t\r" }}<p class="series-part">{{ . }}</p>{{ end }}
-      <ol>{{ range .Pages.ByDate }}<li><a href="{{ .RelPermalink }}"{{ if eq .Permalink $.Permalink }} aria-current="page"{{ end }}>{{ .Title }}</a></li>{{ end }}</ol>
+      {{ if eq .Params.numbered false }}<ul>{{ else }}<ol>{{ end }}{{ range .Pages.ByDate }}<li><a href="{{ .RelPermalink }}"{{ if eq .Permalink $.Permalink }} aria-current="page"{{ end }}>{{ .Title }}</a></li>{{ end }}{{ if eq .Params.numbered false }}</ul>{{ else }}</ol>{{ end }}
     </nav>
     {{ end }}
     {{ end }}
@@ -47,7 +47,7 @@
     {{ end }}
 
     {{/* plots get a violet frame, except in posts Maria co-wrote */}}
-    <div class="article-content{{ if not (in (.Params.authors | default slice) "Maria Rosaria Nucera") }} framed{{ end }}">
+    <div class="article-content{{ if not (in (.Params.authors | default slice) "Maria Nucera") }} framed{{ end }}">
       {{ .Content }}
     </div>
     {{ if eq .Section "post" }}

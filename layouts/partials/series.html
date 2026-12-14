@@ -1,10 +1,19 @@
-{{/* one link per series; nothing at all while no published post has `series:` */}}
+{{/* one card per series; nothing at all while no published post has `series:` */}}
 {{ with .Site.Taxonomies.series }}
 <section class="series-list" aria-labelledby="series-title">
   <h2 id="series-title">{{ i18n "series" }}</h2>
-  <div class="pager">
+  <div class="series-cards">
     {{ range .Alphabetical }}
-    <a href="{{ .Page.RelPermalink }}"><small>{{ i18n "seriesParts" (len .Pages) }}</small>{{ .Page.Title }}</a>
+    {{/* the picture is named after the oldest post: its own series image, else its cover, else none */}}
+    {{ $svg := printf "%s.svg" (index .Page.Pages.ByDate 0).File.ContentBaseName }}
+    {{ $img := "" }}
+    {{ range (readDir "static/images/series") }}{{ if eq .Name $svg }}{{ $img = printf "images/series/%s" $svg | relURL }}{{ end }}{{ end }}
+    {{ if not $img }}{{ range (readDir "static/images/covers") }}{{ if eq .Name $svg }}{{ $img = printf "images/covers/%s" $svg | relURL }}{{ end }}{{ end }}{{ end }}
+    <a class="series-card" href="{{ .Page.RelPermalink }}">
+      {{ with $img }}<img alt="" loading="lazy" width="240" height="120" src="{{ . }}">{{ end }}
+      <strong>{{ .Page.Title }}</strong>
+      <small>{{ i18n (cond (eq .Page.Params.numbered false) "seriesPosts" "seriesParts") (len .Pages) }}</small>
+    </a>
     {{ end }}
   </div>
 </section>

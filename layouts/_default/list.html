@@ -5,12 +5,12 @@
   {{ $pages := .Pages }}
   {{/* Hello World is pinned under the headline, so it stays out of the home grid */}}
   {{ if .IsHome }}{{ $pages = where (where .Site.RegularPages "Section" "post") "Slug" "ne" "hello-world" }}{{ end }}
-  {{/* on the home page, the newest post of each author gets a card above the grid, and leaves the grid */}}
+  {{/* on the home page, the newest post of each author also gets a card at the top */}}
   {{ $featured := slice }}
   {{ $featuredLinks := slice }}
   {{ if .IsHome }}
-    {{ range slice "Emanuel Soda" "Maria Rosaria Nucera" }}
-      {{ $first := "Emanuel" }}{{ if eq . "Maria Rosaria Nucera" }}{{ $first = "Maria Rosaria" }}{{ end }}
+    {{ range slice "Emanuel Soda" "Maria Nucera" }}
+      {{ $first := "Emanuel" }}{{ if eq . "Maria Nucera" }}{{ $first = "Maria" }}{{ end }}
       {{ range first 1 (where $pages.ByDate.Reverse "Params.authors" "intersect" (slice .)) }}
         {{ if not (in $featuredLinks .RelPermalink) }}
           {{ $featured = $featured | append (dict "page" . "badge" (i18n "latest" $first)) }}
@@ -23,6 +23,7 @@
   <header class="intro">
     <p class="kicker">{{ i18n "kicker" }}</p>
     <h1>{{ .Site.Params.headline | default "Methods explained with code, data and figures." }}</h1>
+  </header>
     {{ range where .Site.RegularPages "Slug" "hello-world" }}
     <a class="start" href="{{ .RelPermalink }}">
       {{/* inline, not <img>, so that CSS can move its parts on hover */}}
@@ -34,11 +35,8 @@
       <span class="start-chevron" aria-hidden="true"></span>
     </a>
     {{ end }}
-  </header>
-  {{ end }}
-  {{ if eq .Kind "term" }}<header class="intro"><p class="kicker">{{ if eq .Data.Singular "series" }}{{ i18n "seriesOne" }}{{ else }}{{ i18n "author" }}{{ end }}</p><h1>{{ .Title }}</h1></header>{{ end }}
-  {{ if .IsHome }}
-  <div class="toolbar">
+  {{/* outside the header so that it can stay pinned while the page scrolls */}}
+  <div class="toolbar pinned">
     <div class="filters" role="group" aria-label="{{ i18n "filter" }}" hidden>
       <button type="button" data-topic="" aria-pressed="true">{{ i18n "all" }}</button>
       {{ range slice "R" "Python" }}<button type="button" data-topic="{{ . }}" aria-pressed="false">{{ . }}</button>{{ end }}
@@ -46,18 +44,25 @@
     <input type="search" class="search" hidden placeholder="{{ i18n "search" }}" aria-label="{{ i18n "search" }}" data-index="{{ "index.json" | relLangURL }}" autocomplete="off">
   </div>
   <p class="none" role="status" hidden>{{ i18n "noResults" }}</p>
+    {{/* the series menu, up here where nobody can miss it */}}
+    {{ partial "series.html" . }}
   {{ end }}
+  {{ if eq .Kind "term" }}<header class="intro"><p class="kicker">{{ if eq .Data.Singular "series" }}{{ i18n "seriesOne" }}{{ else }}{{ i18n "author" }}{{ end }}</p><h1>{{ .Title }}</h1></header>{{ end }}
   {{ if $featured }}
-  <div class="grid latest">
-    {{ range $featured }}{{ partial "card.html" (dict "page" .page "site" $.Site "badge" .badge) }}{{ end }}
-  </div>
+  <section aria-labelledby="latest-title">
+    <h2 class="home-h" id="latest-title">{{ i18n "latestPosts" }}</h2>
+    <div class="grid latest">
+      {{ range $featured }}{{ partial "card.html" (dict "page" .page "site" $.Site "badge" .badge) }}{{ end }}
+    </div>
+  </section>
   {{ end }}
-  {{ if .IsHome }}{{ partial "series.html" . }}{{ end }}
   {{ if and (eq .Kind "taxonomy") (eq .Data.Plural "series") }}{{ partial "series.html" . }}{{ $pages = slice }}{{ end }}
   {{/* a series reads from part one, everything else newest first */}}
   {{ $ordered := slice }}{{ if eq .Section "series" }}{{ if eq .Kind "term" }}{{ $ordered = $pages.ByDate }}{{ end }}{{ else }}{{ with $pages }}{{ $ordered = .ByDate.Reverse }}{{ end }}{{ end }}
-  <div class="grid">
-    {{ range $ordered }}{{ if not (in $featuredLinks .RelPermalink) }}{{ partial "card.html" (dict "page" . "site" $.Site) }}{{ end }}{{ end }}
+  {{/* the home page's full list keeps the latest two as well, so that search and filters find them */}}
+  {{ if .IsHome }}<h2 class="home-h">{{ i18n "allPosts" }}</h2>{{ end }}
+  <div class="grid posts">
+    {{ range $ordered }}{{ partial "card.html" (dict "page" . "site" $.Site) }}{{ end }}
   </div>
   {{ if .IsHome }}
   <section class="meet">

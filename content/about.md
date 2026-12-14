@@ -22,8 +22,8 @@ My usual approach is to start with a concrete picture, build a small version in 
 - [Good King Markov and his island kingdom](/2025/12/22/king-markov-and-his-island-kingdom/)
 - [The Goat Tower riddle](/2024/01/04/unraveling-the-mystery-of-the-goat-tower-a-probabilistic-approach/)
 
-I share this blog with Maria Rosaria Nucera, who co-wrote the post on vehicle speed.
+I share this blog with Maria Nucera, who co-wrote the post on vehicle speed.
 
-Code: [Emanuel on GitHub](https://github.com/EmanuelSoda/) · [Maria Rosaria on GitHub](https://github.com/MariaRosariaNucera/)
+Code: [Emanuel on GitHub](https://github.com/EmanuelSoda/) · [Maria on GitHub](https://github.com/MariaRosariaNucera/)
 
 Contact: [emanuelsoda@gmail.com](mailto:emanuelsoda@gmail.com)

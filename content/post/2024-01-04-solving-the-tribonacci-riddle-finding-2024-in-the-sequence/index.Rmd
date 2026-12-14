@@ -12,6 +12,8 @@ short:
 - "Which three starting numbers, with the smallest sum, lead a Tribonacci sequence to 2024?"
 - "Try the combinations one by one, from the smallest sum up, in Python."
 - "3, 4 and 20, for a sum of 27."
+series:
+- "Riddles"
 ---
 
 # Introduction
@@ -49,7 +51,7 @@ $$
 >
 > *Many tribonacci sequences include the number 2023. For example, if you start with 23, 1000 and 1000, then the very next term will be 2023. Your challenge is to find starting whole numbers a, b and c so that 2023 is somewhere in their tribonacci sequence, a ≤ b ≤ c, and the sum a + b + c is as small as possible.*
 
-Our quest is to discover three starting numbers, a ≤ b ≤ c, that not only generate a sequence containing the number 2024 but also have the smallest possible sum.
+The original puzzle was about 2023, but the new year has arrived, so we solve it for 2024. Our quest is to discover three starting numbers, a ≤ b ≤ c, that not only generate a sequence containing the number 2024 but also have the smallest possible sum.
 
 # Our Brute Force Approach
 
