@@ -8,6 +8,10 @@ authors:
 description: "A short hello: who I am, what this blog is for, and where to start."
 categories: []
 tags: []
+short:
+- "What is this blog about?"
+- "Data science and bioinformatics, explained step by step with R and Python."
+- "Two people write it. Pick any post and start reading."
 ---
 
 Hello there! 👋 I am Emanuel, a PhD student in Data Analytics and Decision Sciences at the Politecnico di Milano. I am passionate about **data science** and **bioinformatics**, and also about travelling ✈️ and eating well 🍝.

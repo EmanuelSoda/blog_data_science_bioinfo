@@ -8,6 +8,10 @@ authors:
 description: "Finding the smallest starting numbers whose Tribonacci sequence reaches 2024."
 categories: []
 tags: []
+short:
+- "Which three starting numbers, with the smallest sum, lead a Tribonacci sequence to 2024?"
+- "Try the combinations one by one, from the smallest sum up, in Python."
+- "3, 4 and 20, for a sum of 27."
 ---
 
 # Introduction

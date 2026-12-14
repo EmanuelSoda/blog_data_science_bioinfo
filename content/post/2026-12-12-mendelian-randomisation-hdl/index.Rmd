@@ -13,6 +13,10 @@ tags:
 - genetics
 editor_options:
   chunk_output_type: console
+short:
+- "Does “good” cholesterol protect the heart?"
+- "Use genes dealt at random at birth as a natural trial, on simulated data in Python."
+- "Mendelian randomisation sees through a hidden confounder, but genes that act in other ways can fool it."
 ---
 
 ```{r reticulate, include=FALSE}

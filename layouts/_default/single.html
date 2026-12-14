@@ -21,6 +21,13 @@
       {{ end }}
     </header>
 
+    {{ with .Params.short }}
+    <aside class="short" aria-labelledby="short-title">
+      <h2 id="short-title">{{ i18n "short" }}</h2>
+      <dl>{{ range $i, $line := . }}<div><dt>{{ i18n (index (slice "shortQ" "shortHow" "shortA") $i) }}</dt><dd>{{ $line }}</dd></div>{{ end }}</dl>
+    </aside>
+    {{ end }}
+
     {{ if $hasToc }}
     <details class="toc toc-inline">
       <summary>{{ i18n "toc" }}</summary>

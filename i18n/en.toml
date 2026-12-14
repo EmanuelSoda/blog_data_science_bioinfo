@@ -52,3 +52,11 @@ other = "The address may be mistyped, or the post has moved. Search for it, or s
 other = "Search"
 [home]
 other = "Back to the home page"
+[short]
+other = "The short version"
+[shortQ]
+other = "Question"
+[shortHow]
+other = "How"
+[shortA]
+other = "Answer"

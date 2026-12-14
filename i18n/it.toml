@@ -52,3 +52,11 @@ other = "L'indirizzo potrebbe essere sbagliato, o l'articolo si è spostato. Cer
 other = "Cerca"
 [home]
 other = "Torna alla pagina iniziale"
+[short]
+other = "In breve"
+[shortQ]
+other = "Domanda"
+[shortHow]
+other = "Come"
+[shortA]
+other = "Risposta"

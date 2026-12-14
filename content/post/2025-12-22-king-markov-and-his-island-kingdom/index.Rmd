@@ -9,6 +9,10 @@ description: "The Metropolis algorithm, explained and simulated through a king t
 image: "vis-3.png"
 categories: []
 tags: []
+short:
+- "How can you sample from a distribution you only know in part?"
+- "Follow a king who tours ten islands with a coin, some shells and some stones."
+- "Compare only two islands at a time, and in the long run the visits match the populations."
 ---
 
 ```{python import, include=FALSE}

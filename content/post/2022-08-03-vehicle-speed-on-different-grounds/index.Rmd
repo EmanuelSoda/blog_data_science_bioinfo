@@ -10,6 +10,10 @@ description: "Which is faster: bike, skateboard or rollers, across five kinds of
 image: "unnamed-chunk-5-1.png"
 categories: []
 tags: []
+short:
+- "Which is faster: bike, rollers or skateboard?"
+- "Plot the speeds recorded on five kinds of ground."
+- "The skateboard is clearly slowest. Bike and rollers are close, and the bike is more consistent."
 ---
 # Import libraries
 ```{r,warning=FALSE,message=FALSE}

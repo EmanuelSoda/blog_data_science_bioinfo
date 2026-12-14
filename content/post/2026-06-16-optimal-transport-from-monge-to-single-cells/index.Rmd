@@ -14,6 +14,10 @@ tags:
 - sinkhorn
 editor_options:
   chunk_output_type: console
+short:
+- "How do cells change, if measuring a cell destroys it?"
+- "Build optimal transport from scratch in Python and match two simulated snapshots of cells."
+- "The cheapest matching links each early cell to its likely descendants and predicts its fate."
 ---
 
 ```{python import, include=FALSE}
