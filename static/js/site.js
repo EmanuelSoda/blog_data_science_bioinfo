@@ -336,12 +336,19 @@ function say(en, it) { return document.documentElement.lang.indexOf('it') === 0 
 })();
 
 // Touch screens have no hover, so a picture plays when it scrolls into view, and again next time.
+// A page that has just opened stays still until the reader scrolls it.
 (function () {
   if (!matchMedia('(hover: none)').matches || !('IntersectionObserver' in window)) return;
   var seen = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) { e.target.classList.toggle('playing', e.intersectionRatio >= 0.6); });
   }, { threshold: [0, 0.6] });
-  document.querySelectorAll('.card, .series-card, .intro-author, .start, .nav-logo').forEach(function (el) { seen.observe(el); });
+  var start = function () {
+    removeEventListener('touchmove', start);
+    removeEventListener('wheel', start);
+    document.querySelectorAll('.card, .series-card, .intro-author, .start, .nav-logo').forEach(function (el) { seen.observe(el); });
+  };
+  addEventListener('touchmove', start, { passive: true }); // the reader's own finger, not a restored scroll position
+  addEventListener('wheel', start, { passive: true });
 })();
 
 // "Guess first" boxes: pick an answer, then see the real one.
