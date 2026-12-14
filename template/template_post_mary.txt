@@ -1,10 +1,11 @@
 HOW TO WRITE A POST LIKE THE OTHERS
 For Mary
 
-There are three parts:
+There are four parts:
   1. The style
   2. The skeleton to copy
-  3. The checklist before publishing
+  3. How to do it, step by step
+  4. The checklist before publishing
 
 Tip: if you use an AI assistant, give it this whole file, your idea or code,
 and ask it to follow it. The best example to copy from is:
@@ -114,7 +115,119 @@ THE ANSWER IN PLAIN WORDS. SAY WHAT THIS DOES NOT PROVE.
 
 
 ============================================================
-3. BEFORE PUBLISHING
+3. HOW TO DO IT, STEP BY STEP
+============================================================
+
+A. ONLY THE FIRST TIME (set up your computer)
+
+  1. Install R, RStudio and git.
+  2. Get the blog. In a terminal:
+       git clone git@github.com:EmanuelSoda/blog_data_science_bioinfo.git
+     (or, without an SSH key:
+       git clone https://github.com/EmanuelSoda/blog_data_science_bioinfo.git )
+  3. Open blog_data_science_bioinfo.Rproj in RStudio.
+  4. In the R console:
+       install.packages(c("blogdown", "reticulate"))
+       blogdown::install_hugo("0.101.0")
+     The version must be 0.101.0, the same one the website uses.
+  5. Only for posts with Python code: install Python, and the libraries you
+     use (for example numpy and matplotlib).
+
+B. START A NEW POST
+
+  1. Get the latest version first:   git pull
+  2. Make the folder content/post/2027-01-15-my-post-title/
+  3. Make index.Rmd inside it and paste the skeleton from part 2.
+  4. Use today's date or an earlier one. A post dated in the future does
+     not appear on the website.
+
+C. TURN YOUR POST INTO A WEB PAGE (knit)
+
+  In the R console:
+
+    blogdown::build_site(build_rmd = "content/post/2027-01-15-my-post-title/index.Rmd", run_hugo = FALSE)
+
+  This creates index.html. Do it again after every change to index.Rmd.
+
+D. SEE IT ON YOUR COMPUTER
+
+    blogdown::serve_site()
+
+  Open the address it prints. To stop: blogdown::stop_server()
+  To see it as on a phone, make the browser window narrow.
+
+E. ADD PICTURES
+
+  - Put them in static/images/my-post-title/
+  - In the post write:  ![What the picture shows.](/images/my-post-title/name.svg)
+  - SVG is best for drawings, PNG for screenshots.
+  - Readers can click a picture to enlarge it; you do nothing for that.
+
+F. MAKE THE COVER
+
+  - A drawing 400 wide and 200 tall, saved as
+      static/images/covers/2027-01-15-my-post-title.svg
+  - Easiest way: copy another cover and change it. Keep the first rectangle
+    (the big background one).
+  - To make something in it move, give that shape a name in the SVG, for
+    example class="star", then add at the end of static/css/grid.css:
+
+      @media (prefers-reduced-motion: no-preference) {
+        .card:is(:hover, :focus-visible, .playing) [data-cover$="my-post-title"] .star {
+          animation-name: jump;
+        }
+      }
+
+    Ready-made movements: jump, flash, nudge, beat, stretch.
+
+G. MAKE THE SOCIAL PICTURE
+
+  - A PNG 1200 wide and 630 tall (Keynote or Canva are fine), saved as
+      static/images/social/2027-01-15-my-post-title.png
+
+H. MAKE THE ITALIAN VERSION
+
+  1. Knit the English post first.
+  2. Copy index.html to index.it.html, in the same folder.
+  3. At the top, translate title, description, tags, series and the three
+     "short" lines.
+  4. Translate the text below. Leave the code and the <...> tags as they are.
+  5. If you change the English post later, change the Italian one too.
+     Pictures with words in them need an Italian copy (name-it.svg).
+
+I. SERIES (several posts that belong together)
+
+  - Give every post of the series the same line:  series: ["Name of the series"]
+    The dates decide which is part 1, part 2, and so on.
+  - If the posts have no order, make content/series/name-of-the-series/_index.md:
+      ---
+      title: "Name of the series"
+      numbered: false
+      ---
+
+J. PUBLISH
+
+  When everything in part 4 is ticked:
+
+    git pull
+    git add content/post/2027-01-15-my-post-title static config.yaml README.md
+    git status          (check that only your files are listed)
+    git commit -m "Add my post about ..."
+    git push
+
+  The website updates by itself in a few minutes.
+
+K. WHEN SOMETHING GOES WRONG
+
+  - The post does not show: is the date in the future? Did you push index.html?
+  - The text on the website is old: knit again, then commit index.html.
+  - A picture is missing: the path starts with /images/, not static/.
+  - Knitting fails: read the first error line; usually a package is missing.
+  - Still stuck: ask Emanuel, or paste the error to an AI with this file.
+
+
+============================================================
+4. BEFORE PUBLISHING
 ============================================================
 
 [ ] Knit the post, so index.html is created next to index.Rmd.
@@ -143,7 +256,7 @@ THE ANSWER IN PLAIN WORDS. SAY WHAT THIS DOES NOT PROVE.
 
 [ ] Read it on your phone size too: nothing should run off the side.
 
-[ ] Run git pull first, then push. Pushing to main publishes the post.
+[ ] Pushing to main publishes the post, so do it last (step J).
 
 These appear by themselves, so you do not add them:
   the "By Mary" label, "Part N" for a series, the reading time,
