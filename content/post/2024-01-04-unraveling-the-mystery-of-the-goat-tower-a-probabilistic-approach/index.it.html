@@ -104,7 +104,14 @@ probability</code></pre>
     geom_col(fill = blog_violet) +
     scale_y_continuous(labels = scales::comma) +
     labs(x= &quot;# of Goat on the roof&quot;, y= &quot;Number of positive simulation&quot;)</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/visualization-1.png" width="672" /></p>
+<p><img alt="Quante delle 10 capre finiscono sul tetto nelle simulazioni: il risultato più comune è una capra, poi due, poi nessuna." src="{{< blogdown/postref >}}index_files/figure-html/visualization-1.png" width="672" /></p>
+
+<div class="guess" role="group" aria-label="Prova a indovinare" hidden>
+<p class="guess-q"><strong>Prova a indovinare</strong> Ora prendi 100 capre e 100 piani. Rispetto a 10 e 10, che cosa succede alla probabilità che nessuna finisca sul tetto?</p>
+<div class="guess-options"><button type="button" data-ok aria-pressed="false">Diminuisce</button><button type="button" aria-pressed="false">Resta uguale</button><button type="button" aria-pressed="false">Aumenta</button></div>
+<p class="guess-a" role="status" hidden>Diminuisce. C’è ancora un piano per capra, ma in una folla più grande è più facile che almeno una resti sul tetto.</p>
+</div>
+
 <p>Un altro grande vantaggio della simulazione è la flessibilità. Possiamo cambiare facilmente il numero di capre e di piani e osservare che cosa succede. Le simulazioni mostrano una cosa curiosa: anche se il rapporto tra piani e capre resta costante, aumentando i numeri diventa più probabile che qualche capra finisca sul tetto. Fa pensare: anche quando le risorse sembrano sufficienti, il semplice numero di individui coinvolti può creare carenze se manca una collaborazione efficace. Succede anche nella realtà: pure con risorse abbondanti, senza cooperazione molti possono restare senza ciò di cui hanno bisogno. Ecco perché collaborare, soprattutto nei grandi gruppi, è importante per distribuire le risorse in modo equo.</p>
 <pre class="r"><code>multi_sim &lt;- function(number_goat_floar){
     goat_on_roof &lt;- replicate(1e+05, count_got_on_roof(x=number_goat_floar))
@@ -125,7 +132,7 @@ multi_goat %&gt;%
     scale_fill_blog() +
     labs(x = &quot;# of goat on the roof&quot;, y = &quot;Number of positive simulation&quot;,
          fill = &quot;# of goats \n and floors&quot;)</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-3-1.png" width="672" /></p>
+<p><img alt="Capre rimaste sul tetto con da 10 a 100 capre e piani: più è grande la folla, più capre restano fuori di solito." src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-3-1.png" width="672" /></p>
 </div>
 <div id="the-exact-answer" class="section level3">
 <h3><strong>La risposta esatta</strong></h3>

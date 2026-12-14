@@ -124,7 +124,7 @@ fig.colorbar(im2, ax=axes[2], fraction=0.046)</code></pre>
 <pre><code>## &lt;matplotlib.colorbar.Colorbar object at 0x7f9808e16390&gt;</code></pre>
 <pre class="python"><code>fig.tight_layout()
 plt.show()</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/toy_vis-1.png" alt="" width="1440" /></p>
+<p><img alt="Tre riquadri: mucchi a sinistra e buche a destra di una linea, il costo di ogni spostamento e il piano ottimale, una stretta fascia diagonale." src="{{< blogdown/postref >}}index_files/figure-html/toy_vis-1.png" width="1440" /></p>
 <p>La banda diagonale brillante nel piano di trasporto racconta la storia: la massa a sinistra viene portata verso destra nelle buche libere più vicine, mai più lontano del necessario. È il trasporto ottimale in una riga: <em>sposta il meno possibile, il più vicino possibile.</em></p>
 </div>
 <div id="why-single-cells-need-optimal-transport" class="section level1">
@@ -158,7 +158,7 @@ ax.set_xlabel(&quot;expression axis 1&quot;); ax.set_ylabel(&quot;expression axi
 ax.set_title(&quot;Two snapshots of a bifurcating population&quot;)
 ax.legend()
 plt.show()</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/sim_vis-3.png" alt="" width="672" /></p>
+<p><img alt="Due istantanee di cellule: una nuvola iniziale a sinistra e due gruppi successivi separati a destra, uno sopra e uno sotto." src="{{< blogdown/postref >}}index_files/figure-html/sim_vis-3.png" width="672" /></p>
 <p>Non osserviamo mai una freccia da un progenitore a un discendente. Abbiamo solo le due nuvole. Ora chiediamo al trasporto ottimale il modo più economico di spostare la nuvola <span class="math inline">\(t_0\)</span> sulla nuvola <span class="math inline">\(t_1\)</span>, usando come costo la distanza al quadrato nello spazio di espressione.</p>
 <pre class="python"><code>C = np.sum((X0[:, None, :] - X1[None, :, :]) ** 2, axis=2)  # pairwise sq. dist.
 C = C / C.max()
@@ -183,11 +183,18 @@ ax.set_xlabel(&quot;expression axis 1&quot;); ax.set_ylabel(&quot;expression axi
 ax.set_title(&quot;The optimal coupling between time points&quot;)
 ax.legend()
 plt.show()</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/coupling_vis-5.png" alt="" width="672" /></p>
+<p><img alt="Linee che collegano le cellule iniziali a quelle successive: quelle in alto vanno al gruppo superiore, quelle in basso all’inferiore." src="{{< blogdown/postref >}}index_files/figure-html/coupling_vis-5.png" width="672" /></p>
 <p>Nota che il piano non collega i progenitori a <em>entrambe</em> le linee indiscriminatamente. Le cellule nella parte alta della nuvola <span class="math inline">\(t_0\)</span> mandano quasi tutta la massa verso l'alto; quelle in basso verso il basso. La geometria della popolazione iniziale contiene già una propensione verso un destino o l'altro, e il trasporto ottimale la legge gratis.</p>
 </div>
 <div id="predicting-fate-before-it-happens" class="section level1">
 <h1>Prevedere il destino prima che accada</h1>
+
+<div class="guess" role="group" aria-label="Prova a indovinare" hidden>
+<p class="guess-q"><strong>Prova a indovinare</strong> Ogni cellula iniziale ha una posizione di partenza. Quanto è legata al destino previsto dall’abbinamento? (0 significa per niente, 1 perfettamente.)</p>
+<div class="guess-options"><button type="button" aria-pressed="false">Circa 0,1</button><button type="button" aria-pressed="false">Circa 0,5</button><button type="button" data-ok aria-pressed="false">Circa 0,85</button></div>
+<p class="guess-a" role="status" hidden>La correlazione è 0,855: il punto di partenza di una cellula dice molto su dove la manda l’abbinamento.</p>
+</div>
+
 <p>Possiamo rendere quantitativa quest'ultima osservazione. Per ogni progenitore <span class="math inline">\(i\)</span>, la riga <span class="math inline">\(P_{i,\cdot}\)</span>, una volta normalizzata, è una distribuzione di probabilità sui suoi possibili discendenti. Pesando con le etichette di destino (note) delle cellule <span class="math inline">\(t_1\)</span>, ogni progenitore riceve una probabilità prevista di diventare una cellula della <em>linea superiore</em>:</p>
 <pre class="python"><code>cond = P / P.sum(axis=1, keepdims=True)   # P(descendant j | ancestor i)
 pred_upper = cond @ fate_upper            # expected fate per progenitor
@@ -203,7 +210,7 @@ fig.colorbar(sc, ax=ax, label=&quot;predicted P(upper lineage)&quot;)</code></pr
 <pre class="python"><code>ax.set_xlabel(&quot;expression axis 1&quot;); ax.set_ylabel(&quot;expression axis 2&quot;)
 ax.set_title(&quot;Each progenitor coloured by its inferred fate&quot;)
 plt.show()</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/fate_vis-7.png" alt="" width="672" /></p>
+<p><img alt="Cellule iniziali colorate per destino previsto: rosse in alto per la linea superiore, blu in basso per quella inferiore, chiare nel mezzo." src="{{< blogdown/postref >}}index_files/figure-html/fate_vis-7.png" width="672" /></p>
 <p>Il gradiente di colore corre pulito lungo l'asse del destino: i progenitori in alto sono previsti maturare nella linea superiore, quelli in basso nell'inferiore, e le cellule in mezzo sono davvero indecise. Abbiamo ricavato una propensione di sviluppo da due istantanee senza etichette, usando solo la geometria e il principio del minimo sforzo. Nessuna cellula è mai stata seguita: lo ha fatto per noi l'accoppiamento.</p>
 </div>
 <div id="the-bigger-picture" class="section level1">

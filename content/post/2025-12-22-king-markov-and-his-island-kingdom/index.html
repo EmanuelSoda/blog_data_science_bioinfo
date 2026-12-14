@@ -34,7 +34,7 @@ short:
 <pre><code>## (-89.98199256454937, 89.98199256454937)</code></pre>
 <pre><code>## (-89.98199256454937, 89.98199256454937)</code></pre>
 <pre><code>## (np.float64(-89.98199256454937), np.float64(89.98199256454937), np.float64(-89.98199256454937), np.float64(89.98199256454937))</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/Island-1.png" width="960" /></p>
+<p><img alt="Ten islands in a ring, numbered 1 to 10, drawn larger as their population grows." src="{{< blogdown/postref >}}index_files/figure-html/Island-1.png" width="960" /></p>
 </div>
 <div id="the-constraint" class="section level1">
 <h1>The Constraint</h1>
@@ -56,6 +56,13 @@ short:
 </ul></li>
 </ol>
 <p>No global planning. No bookkeeping. Just a local rule applied repeatedly.</p>
+
+<div class="guess" role="group" aria-label="Guess first" hidden>
+<p class="guess-q"><strong>Guess first</strong> The King is on island 10 and the coin proposes island 9. What is the chance that he moves?</p>
+<div class="guess-options"><button type="button" aria-pressed="false">50%</button><button type="button" data-ok aria-pressed="false">90%</button><button type="button" aria-pressed="false">100%</button></div>
+<p class="guess-a" role="status" hidden>He has 9 shells and 10 stones. He throws away 9 stones and draws from 9 shells and 1 stone, so he moves 9 times out of 10.</p>
+</div>
+
 </div>
 <div id="simulating-the-kings-travels" class="section level1">
 <h1>Simulating the King’s Travels</h1>
@@ -139,7 +146,7 @@ ax.set_xlim(-max_extent, max_extent)</code></pre>
 ax.axis(&quot;off&quot;)</code></pre>
 <pre><code>## (np.float64(-89.98199256454937), np.float64(89.98199256454937), np.float64(-89.98199256454937), np.float64(89.98199256454937))</code></pre>
 <pre class="python"><code>plt.show()</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/vis-3.png" width="960" /></p>
+<p><img alt="The same ring coloured by weeks spent: the more populous the island, the longer the King stayed, most on island 10." src="{{< blogdown/postref >}}index_files/figure-html/vis-3.png" width="960" /></p>
 <pre class="python"><code>max_week = 1000
 df = pd.DataFrame({&quot;island&quot;: positions[0:max_week] + 1, &quot;weeks&quot;: range(max_week)})
 plt.figure()
@@ -153,7 +160,7 @@ plt.yticks(islands)</code></pre>
 <pre><code>## ([&lt;matplotlib.axis.YTick object at 0x150ad66b0&gt;, &lt;matplotlib.axis.YTick object at 0x150ad5840&gt;, &lt;matplotlib.axis.YTick object at 0x150af3130&gt;, &lt;matplotlib.axis.YTick object at 0x150d11a80&gt;, &lt;matplotlib.axis.YTick object at 0x150d10dc0&gt;, &lt;matplotlib.axis.YTick object at 0x150af2bc0&gt;, &lt;matplotlib.axis.YTick object at 0x150d10e20&gt;, &lt;matplotlib.axis.YTick object at 0x150d12d10&gt;, &lt;matplotlib.axis.YTick object at 0x150d13970&gt;, &lt;matplotlib.axis.YTick object at 0x150d34610&gt;], [Text(0, 1, &#39;1&#39;), Text(0, 2, &#39;2&#39;), Text(0, 3, &#39;3&#39;), Text(0, 4, &#39;4&#39;), Text(0, 5, &#39;5&#39;), Text(0, 6, &#39;6&#39;), Text(0, 7, &#39;7&#39;), Text(0, 8, &#39;8&#39;), Text(0, 9, &#39;9&#39;), Text(0, 10, &#39;10&#39;)])</code></pre>
 <pre class="python"><code>plt.title(&quot;Island visited over time&quot;)
 plt.show()</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-1-5.png" width="672" />
+<p><img alt="Island visited week by week over 1,000 weeks: a jagged path that spends most time on the higher numbers." src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-1-5.png" width="672" />
 Despite making only local, random decisions, the <strong><em>King spends time on each island in proportion to its population</em></strong>. Over longer runs, this proportionality becomes exact.</p>
 </div>
 <div id="why-this-works" class="section level1">

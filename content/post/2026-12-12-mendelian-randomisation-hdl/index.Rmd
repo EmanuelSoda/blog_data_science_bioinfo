@@ -135,6 +135,12 @@ The two numbers to watch are $\theta$ and $\alpha_j$:
 
 HDL and risk will still be correlated, because lifestyle pushes them in opposite directions. A good method should look past that correlation and report zero.
 
+<div class="guess" role="group" aria-label="Guess first" hidden>
+<p class="guess-q"><strong>Guess first</strong> In this simulated world HDL does nothing to risk. What will a plain comparison of people show?</p>
+<div class="guess-options"><button type="button" data-ok aria-pressed="false">Higher HDL goes with lower risk</button><button type="button" aria-pressed="false">No link at all</button><button type="button" aria-pressed="false">Higher HDL goes with higher risk</button></div>
+<p class="guess-a" role="status" hidden>Higher HDL goes with lower risk (slope -0.312), although the true effect is zero. A hidden lifestyle factor does it.</p>
+</div>
+
 ```{python world}
 rng = np.random.default_rng(1)
 
@@ -379,7 +385,7 @@ print(f"MR-Egger intercept: {coef[0]:.3f} +/- {1.96 * coef_se[0]:.3f}")
 print(f"weighted median:    {med:.3f}")
 ```
 
-```{python plot, echo=FALSE, fig.width=7.2, fig.height=6, results="hide"}
+```{python plot, echo=FALSE, fig.width=7.2, fig.height=6, results="hide", fig.alt="Effect of each variant on HDL against its effect on risk. Pleiotropic variants sit low and pull the estimates from the truth of 0: IVW -0.162, weighted median -0.082, MR-Egger 0.146."}
 # Dot colour and shape say what kind of variant it is; line colour and dashes say which method
 ink, muted = "#111827", "#374151"
 fig, ax = plt.subplots()

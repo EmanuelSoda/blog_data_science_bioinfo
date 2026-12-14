@@ -1,0 +1,165 @@
+---
+title: "Riesci a piegare tutti i tuoi calzini?"
+author: "Emanuel Soda"
+date: "2024-01-07"
+slug: "can-you-fold-all-your-socks"
+authors:
+- Emanuel Soda
+description: "Quattordici paia, una sedia con nove posti e un calzino alla volta: quante volte la sedia trabocca?"
+categories: []
+tags:
+- probabilità
+- simulazione
+- rompicapo
+short:
+- "Si possono appaiare 14 paia di calzini usando una sedia che ne tiene solo nove?"
+- "Simuliamo la serata del bucato 100.000 volte in R, poi calcoliamo la probabilità esatta."
+- "Con nove posti circa il 70% delle volte. Con undici, circa il 97%."
+editor_options:
+  chunk_output_type: console
+---
+
+
+
+<blockquote>
+<p><strong>Nessun calzino è stato maltrattato.</strong> È un rompicapo, e tutti i numeri che seguono vengono da bucati immaginari mescolati al computer.</p>
+</blockquote>
+<div id="la-sera-del-bucato" class="section level1">
+<h1>La sera del bucato</h1>
+<div class="float">
+<img src="/images/socks/chair.svg" alt="Nove calzini aspettano su una sedia mentre il decimo arriva e non sa dove andare." />
+<div class="figcaption">Nove calzini aspettano su una sedia mentre il decimo arriva e non sa dove andare.</div>
+</div>
+<p>Nel cesto ci sono 14 paia di calzini puliti, tutti mescolati: 28 calzini singoli. Accanto c’è una sedia con posto per <strong>nove</strong>.</p>
+<p>Peschi un calzino alla volta, senza guardare.</p>
+<ul>
+<li><strong>Il gemello non è sulla sedia?</strong> Il calzino occupa un posto libero e aspetta.</li>
+<li><strong>Il gemello c’è già?</strong> Pieghi il paio, lo metti nel cassetto e il posto torna libero.</li>
+</ul>
+<p>La serata va storta quando hai in mano un calzino nuovo e tutti e nove i posti sono occupati. Allora, <strong>con che probabilità pieghi tutte le 14 paia senza mai restare senza posto?</strong></p>
+<div class="guess" role="group" aria-label="Prova a indovinare" hidden="">
+<p class="guess-q">
+<strong>Prova a indovinare</strong> 14 paia, 9 posti. Con che probabilità riesci a piegarle tutte?
+</p>
+<div class="guess-options">
+<button type="button" aria-pressed="false">
+Circa il 30%
+</button>
+<button type="button" data-ok aria-pressed="false">
+Circa il 70%
+</button>
+<button type="button" aria-pressed="false">
+Circa il 95%
+</button>
+</div>
+<p class="guess-a" role="status" hidden>
+È circa il 70%: più o meno tre bucati su dieci finiscono con un calzino in mano e nessun posto dove metterlo.
+</p>
+</div>
+</div>
+<div id="mescoliamo-100.000-volte" class="section level1">
+<h1>Mescoliamo 100.000 volte</h1>
+<p>Potremmo fare prima i conti. È più facile fare il bucato, moltissime volte.</p>
+<p>Un cesto mescolato non è altro che le 28 etichette dei calzini in ordine casuale. Le scorriamo una per una e teniamo l’elenco di chi aspetta sulla sedia. C’è un trucco: non ci fermiamo quando si riempie il nono posto. Lasciamo crescere la sedia e ricordiamo <strong>il massimo numero di calzini che ha tenuto</strong>. Così una sola serata risponde alla domanda per tutte le sedie possibili.</p>
+<pre class="r"><code># one laundry night: returns the most socks ever waiting on the chair
+fold_once &lt;- function(n_pairs = 14) {
+  basket &lt;- sample(rep(seq_len(n_pairs), 2))   # a shuffled basket
+  chair &lt;- integer(0)
+  most &lt;- 0
+  for (sock in basket) {
+    if (sock %in% chair) {
+      chair &lt;- chair[chair != sock]            # a pair: into the drawer
+    } else {
+      chair &lt;- c(chair, sock)                  # no twin yet: it waits
+    }
+    most &lt;- max(most, length(chair))
+  }
+  most
+}
+
+set.seed(14)
+peaks &lt;- replicate(1e5, fold_once())
+mean(peaks &lt;= 9)   # share of nights where nine spots were enough</code></pre>
+<pre><code>## [1] 0.69913</code></pre>
+<p>Nove posti bastano circa il <strong>69.9%</strong> delle volte.</p>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/peaks-1.png" alt="Quanto si riempie la sedia in 100.000 serate di bucato: il massimo è di solito 8 o 9 calzini, e circa il 30% delle serate ne richiede 10 o più." width="672" /></p>
+<p>Ogni barra è un tipo di serata. Quelle viola finiscono bene. Quelle rosse sono le serate che avrebbero richiesto un decimo posto, o di più. La sedia non ne richiede mai più di 14, perché con 15 calzini due sarebbero per forza gemelli.</p>
+</div>
+<div id="la-risposta-esatta" class="section level1">
+<h1>La risposta esatta</h1>
+<p>Le simulazioni oscillano un po’. Questo rompicapo è abbastanza piccolo da risolverlo esattamente, e l’idea sta in due frasi.</p>
+<p>In ogni momento conta solo <strong>quanti calzini stanno aspettando</strong> (chiamiamolo <span class="math inline">\(k\)</span>) e <strong>quante paia non hai ancora visto</strong> (chiamiamolo <span class="math inline">\(u\)</span>). Nel cesto restano allora <span class="math inline">\(k + 2u\)</span> calzini: i <span class="math inline">\(k\)</span> gemelli di quelli in attesa, più entrambi i calzini di ogni paio mai visto.</p>
+<p>Il prossimo calzino fa quindi una di due cose:</p>
+<p><span class="math display">\[\text{un gemello: } \frac{k}{k + 2u} \quad (k \to k - 1) \qquad\qquad \text{un calzino nuovo: } \frac{2u}{k + 2u} \quad (k \to k + 1,\; u \to u - 1)\]</span></p>
+<p>La prima è una buona notizia. Va bene anche la seconda, a meno che la sedia sia già piena. Si parte dal fondo facile, dove non restano paia mai viste e il successo è certo, e si torna indietro fino al cesto pieno.</p>
+<pre class="r"><code>exact &lt;- function(n_pairs, n_spots) {
+  # win[u + 1, k + 1]: chance of finishing with
+  # u pairs not yet seen and k socks on the chair
+  win &lt;- matrix(0, n_pairs + 1, n_spots + 1)
+  win[1, ] &lt;- 1                                # nothing new left: always fine
+  for (u in seq_len(n_pairs)) {
+    for (k in 0:n_spots) {
+      left &lt;- 2 * u + k                        # socks still in the basket
+      p &lt;- 0
+      if (k &gt; 0)       p &lt;- p + k / left * win[u + 1, k]        # a twin
+      if (k &lt; n_spots) p &lt;- p + 2 * u / left * win[u, k + 2]    # a new sock
+      win[u + 1, k + 1] &lt;- p
+    }
+  }
+  win[n_pairs + 1, 1]
+}
+
+exact(14, 9)</code></pre>
+<pre><code>## [1] 0.7004899</code></pre>
+<p>La probabilità esatta è <strong>70.0%</strong>, e la simulazione era proprio lì vicino.</p>
+</div>
+<div id="punti-extra-unaltra-sedia" class="section level1">
+<h1>Punti extra: un’altra sedia</h1>
+<p>E se la sedia fosse più grande, o più piccola?</p>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/chairs-1.png" alt="Probabilità di piegare tutte le 14 paia al variare dei posti sulla sedia: meno dell’1% con 5, 70% con 9, 97% con 11, certezza con 14. I punti simulati stanno sulla curva esatta." width="672" /></p>
+<p>I punti sono le serate simulate e la linea è la formula esatta. Con cinque posti non c’è quasi speranza. Ogni posto in più aiuta molto, fino a circa undici, dove il bucato diventa noioso.</p>
+</div>
+<div id="punti-extra-più-calzini" class="section level1">
+<h1>Punti extra: più calzini</h1>
+<p>Ora cambiamo anche il numero di paia.</p>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/extra-1.png" alt="Quattro curve per 7, 14, 28 e 56 paia: con più paia serve una sedia più piccola in proporzione, e il passaggio da impossibile a certo è più ripido." width="672" /></p>
+<p>Per confrontare un bucato piccolo con uno enorme, l’asse orizzontale misura la sedia come quota delle paia. Con più paia la curva diventa una scogliera: sotto una certa quota fallisci quasi di sicuro, sopra riesci quasi di sicuro. La fortuna conta meno quando i calzini sono tanti.</p>
+<p>Quanti posti servono per riuscire almeno il 95% delle volte?</p>
+<table>
+<thead>
+<tr class="header">
+<th align="center">paia di calzini</th>
+<th align="center">posti necessari per il 95%</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center">7</td>
+<td align="center">6</td>
+</tr>
+<tr class="even">
+<td align="center">14</td>
+<td align="center">11</td>
+</tr>
+<tr class="odd">
+<td align="center">28</td>
+<td align="center">20</td>
+</tr>
+<tr class="even">
+<td align="center">56</td>
+<td align="center">36</td>
+</tr>
+</tbody>
+</table>
+<p>Da 7 a 56 paia il bucato cresce di otto volte, ma la sedia necessaria solo di sei.</p>
+</div>
+<div id="prova-tu" class="section level1">
+<h1>Prova tu</h1>
+<p>Pesca i calzini uno alla volta, oppure lascia scorrere la serata. Poi riprova con meno posti.</p>
+<p>{{< sock-chair >}}</p>
+</div>
+<div id="che-cosa-ci-hanno-insegnato-i-calzini" class="section level1">
+<h1>Che cosa ci hanno insegnato i calzini</h1>
+<p>Una domanda sul bucato ha tirato fuori due strumenti che servono ben oltre. La <strong>simulazione</strong>: se sai descrivere le regole, puoi ripeterle e contare. <strong>Ragionare all’indietro</strong>: se a ogni passo contano solo un paio di numeri, ottieni la risposta esatta senza elencare tutti i possibili mescolamenti.</p>
+<p>E compra una sedia più grande.</p>
+</div>

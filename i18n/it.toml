@@ -34,14 +34,12 @@ other = "Principale"
 other = "Cambia modalità colore"
 [cite]
 other = "Cita questo articolo"
-[source]
-other = "Codice sorgente su GitHub"
 [readNext]
 other = "Da leggere dopo"
 [comments]
 other = "Commenti"
 [search]
-other = "Cerca tra gli articoli"
+other = "Cerca"
 [noResults]
 other = "Nessun articolo trovato. Prova un'altra parola."
 [lostTitle]
@@ -60,3 +58,5 @@ other = "Domanda"
 other = "Come"
 [shortA]
 other = "Risposta"
+[emailEmanuel]
+other = "Scrivi a Emanuel"

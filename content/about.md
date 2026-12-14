@@ -25,3 +25,5 @@ My usual approach is to start with a concrete picture, build a small version in 
 I share this blog with Maria Rosaria Nucera, who co-wrote the post on vehicle speed.
 
 Code: [Emanuel on GitHub](https://github.com/EmanuelSoda/) · [Maria Rosaria on GitHub](https://github.com/MariaRosariaNucera/)
+
+Contact: [emanuelsoda@gmail.com](mailto:emanuelsoda@gmail.com)

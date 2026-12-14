@@ -128,13 +128,19 @@ plotly::ggplotly(map, tooltip = "text") %>%
 
 Three arms, one per shelf, and PCA never heard of shelves.
 
+<div class="guess" role="group" aria-label="Guess first" hidden>
+<p class="guess-q"><strong>Guess first</strong> This map keeps only two directions out of a thousand words. How much of the variety between films does it keep?</p>
+<div class="guess-options"><button type="button" data-ok aria-pressed="false">Less than 1%</button><button type="button" aria-pressed="false">About 10%</button><button type="button" aria-pressed="false">About 70%</button></div>
+<p class="guess-a" role="status" hidden>Only 0.7%. The map is a very thin shadow that shows the loudest differences.</p>
+</div>
+
 Now the honest part. These two directions keep only `r scales::percent(sum(variety[1:2]), 0.1)` of the variety between films. It is a very thin shadow. Words are like that: there are a thousand of them and each film uses a handful. The map shows the loudest differences, not all of them.
 
 ## What Do the Directions Mean?
 
 Every word gets a weight, called a **loading**: how hard it pushes a film along a direction. The strongest words at each end give the direction its name.
 
-```{r fig.height=8, fig.width=9}
+```{r fig.height=8, fig.width=9, fig.alt="Strongest words on the first two PCA directions. The first sets Christmas words against documentary words; the second sets Santa and the North Pole against haunted and paranormal."}
 # the eight strongest words at each end of the two directions
 loadings <- as_tibble(pca$rotation[, 1:2], rownames = "word") %>% 
   pivot_longer(-word, names_to = "direction", values_to = "loading") %>% 
@@ -210,7 +216,7 @@ ingredient <- c("Family and home", "Life stories", "Documentary talk",
                 "Odds and ends")
 ```
 
-```{r fig.height=6, fig.width=10}
+```{r fig.height=6, fig.width=10, fig.alt="Top words of six ingredients: documentary talk, family and home, interviews and footage, life stories, odds and ends, society and history."}
 # the words in each ingredient, and how much each one weighs
 tidy(soup, number = 5) %>% 
   mutate(ingredient = ingredient[parse_number(component)],
@@ -233,7 +239,7 @@ The names on top are ours, not the computer's. NMF only hands over lists of word
 
 Now any film can be written as a recipe. Here are five.
 
-```{r fig.height=4, fig.width=9}
+```{r fig.height=4, fig.width=9, fig.alt="Recipes of five films. Fred Claus is mostly family and home, the Attenborough film mostly life stories, and the three horror titles mix several ingredients."}
 # each film's amounts, turned into shares of 100%
 amounts <- as.matrix(bake(soup, NULL))
 shares <- amounts / pmax(rowSums(amounts), 1e-12)
@@ -299,7 +305,7 @@ plotly::ggplotly(p_umap, tooltip = "text") %>%
 
 And now we peek: the same map, one panel per shelf.
 
-```{r fig.height=4, fig.width=10}
+```{r fig.height=4, fig.width=10, fig.alt="The same map three times, one shelf coloured in each: documentaries spread to the left and bottom, family and horror films overlap on the right."}
 spots %>% 
   filter(shelf %in% shelves) %>% 
   ggplot(aes(x, y)) +

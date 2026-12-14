@@ -37,6 +37,7 @@ short:
 <div class="figcaption">From 784 numbers per digit to just two.</div>
 </div>
 <p>Nel complesso mondo dell'analisi dei dati incombe spesso la «maledizione della dimensionalità», che porta con sé sfide e opportunità particolari. Questo articolo esplora il fenomeno usando il celebre dataset MNIST, per mostrare come le tecniche di riduzione della dimensionalità possano rivelare schemi e intuizioni nascosti nei dati ad alta dimensione.</p>
+
 </div>
 <div id="using-the-mnist-dataset" class="section level1">
 <h1>Il dataset MNIST</h1>
@@ -62,7 +63,7 @@ mnist_data &lt;- mnist_data[1:n_data_points, 1:ncol(mnist_data)]</code></pre>
   scale_fill_viridis_c(option = &quot;inferno&quot;) +
   theme_void() +
   facet_wrap(vars(label), scales = &quot;free&quot;)</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-4-1.png" width="672" /></p>
+<p><img alt="Dodici cifre scritte a mano, ognuna una piccola griglia di pixel chiari su nero." src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-4-1.png" width="672" /></p>
 </div>
 <div id="dimensionality-reduction-techniques" class="section level1">
 <h1>Tecniche di riduzione della dimensionalità</h1>
@@ -99,7 +100,7 @@ plot_umap &lt;- ggplot(mnist_umap_tibble, aes(UMAP1, UMAP2, color = label)) +
   geom_text(aes(label = label), size = 7, show.legend = FALSE) +
   scale_colour_blog() 
 plot_umap</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-5-1.png" width="672" /></p>
+<p><img alt="Mappa UMAP delle cifre: i punti formano gruppi separati, in gran parte una cifra per gruppo, mentre 4, 7 e 9 stanno vicini." src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-5-1.png" width="672" /></p>
 <pre class="r"><code>plotly::ggplotly(ggplot(mnist_umap_tibble, aes(UMAP1, UMAP2, color = label, label = label_with_order)) +
   geom_point(size = 7, show.legend = FALSE) +
   scale_colour_blog() )</code></pre>
@@ -125,14 +126,20 @@ mds_iso &lt;-  as_tibble(MASS::isoMDS(mnist_data_distance)$points) %&gt;%
 ## stress after   0 iters: 0.28951</code></pre>
 <pre class="r"><code>ggplot(mds_sammon, aes(MDS1, MDS2, color = label)) +
     geom_point(size = 2, alpha = 0.7) + scale_colour_blog() </code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-5-3.png" width="672" /></p>
+<p><img alt="Mappa MDS delle cifre: un’unica nuvola sovrapposta, con gli 1 separati a sinistra." src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-5-3.png" width="672" /></p>
 <pre class="r"><code>patchwork::wrap_plots(plot_pca, plot_umap) +
   patchwork::plot_layout(guides = &#39;collect&#39;)</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-5-4.png" width="672" /></p>
+<p><img alt="PCA e UMAP a confronto: la PCA mescola quasi tutte le cifre, UMAP le separa in gruppi." src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-5-4.png" width="672" /></p>
 </div>
 <div id="the-curse-of-dimensionality" class="section level1">
 <h1>La maledizione della dimensionalità</h1>
 <p>Poi scendiamo più a fondo nella «maledizione della dimensionalità». Confrontiamo le distanze tra le coppie di punti in spazi di dimensione diversa: 784D, 200D, 50D e 2D. Il confronto mostra bene quanto la dimensione influenzi il modo in cui percepiamo e analizziamo i dati.</p>
+
+<div class="guess" role="group" aria-label="Prova a indovinare" hidden>
+<p class="guess-q"><strong>Prova a indovinare</strong> Misuriamo la distanza tra coppie di cifre, prima con 2 numeri per cifra e poi con tutti i 784. Che cosa succede alla distanza tipica?</p>
+<div class="guess-options"><button type="button" aria-pressed="false">Si riduce</button><button type="button" aria-pressed="false">Resta più o meno uguale</button><button type="button" data-ok aria-pressed="false">Cresce</button></div>
+<p class="guess-a" role="status" hidden>Cresce: con la distanza usata qui, da circa 5 con 2 numeri a circa 100 con tutti i 784. Ogni dimensione in più aggiunge qualcosa.</p>
+</div>
 <pre class="r"><code># PCA
 method &lt;- &quot;manhattan&quot;
 mnist_pca &lt;- prcomp(mnist_data, center = TRUE)
@@ -192,7 +199,7 @@ mnist_distances %&gt;%
     plot.title = element_text(size = 28, face = &quot;bold&quot;),
     plot.caption = element_text(size = 10)
     )</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-6-1.png" width="672" /></p>
+<p><img alt="Distanze tra coppie di cifre in 2, 50, 200 e 784 dimensioni: i valori tipici crescono da circa 5 a circa 50, 80 e 100." src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-6-1.png" width="672" /></p>
 <p>calcoliamo la distanza</p>
 <pre class="r"><code>mnist_data_distance &lt;- 
     Rfast::Dist(mnist_data, vector = FALSE, method = &quot;euclidean&quot;)
@@ -206,7 +213,7 @@ mnist_data_distance %&gt;%
     geom_histogram(bins = 100, fill = blog_violet) +
     labs(x = paste0(&quot;Pairwise euclidean distances in &quot;, ncol(mnist_data), 
                     &quot; dimensions&quot;)) </code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-7-1.png" width="672" /></p>
+<p><img alt="Distanze tra coppie di cifre in tutte le 784 dimensioni: un’unica collina centrata vicino a 10." src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-7-1.png" width="672" /></p>
 </div>
 <div id="umap-clustering-examples" class="section level1">
 <h1>Esempi di raggruppamento con UMAP</h1>
@@ -222,7 +229,7 @@ patchwork::wrap_plots(
         facet_wrap(vars(label), scales = &quot;free&quot;)
         )
     )</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-8-1.png" width="672" /></p>
+<p><img alt="Quattro 1 scritti a mano, inclinati in direzioni diverse." src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-8-1.png" width="672" /></p>
 <pre class="r"><code>patchwork::wrap_plots(
     purrr::map(.x = c(1876, 1847, 1127), 
         .f =  ~ extract_value(.x) %&gt;% 
@@ -233,7 +240,7 @@ patchwork::wrap_plots(
     facet_wrap(vars(label), scales = &quot;free&quot;)
         )
     )</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-9-1.png" width="672" />
+<p><img alt="Un 9 e due 7 scritti così stretti da sembrare 1." src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-9-1.png" width="672" />
 # Conclusione</p>
 <p>Il viaggio negli spazi ad alta dimensione è pieno di insidie ma, come abbiamo visto, tecniche come PCA, UMAP e MDS sono strumenti potenti per orientarsi. Riducendo le dimensioni con criterio possiamo scoprire schemi e intuizioni che altrimenti resterebbero nascosti nella pura quantità dei dati.</p>
 </div>

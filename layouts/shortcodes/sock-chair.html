@@ -1,0 +1,83 @@
+<figure class="sk">
+  <p class="sk-title">{{ if eq .Page.Lang "it" }}Piega insieme a me{{ else }}Fold along with me{{ end }}</p>
+  <p class="sk-top"><label>{{ if eq .Page.Lang "it" }}Posti sulla sedia{{ else }}Spots on the chair{{ end }} <select autocomplete="off"></select></label></p>
+  <div class="sk-chair" role="img"></div>
+  <p class="sk-say" aria-live="polite"></p>
+  <div class="sk-ctl">
+    <button type="button" class="main" data-a="next">{{ if eq .Page.Lang "it" }}Prossimo calzino{{ else }}Next sock{{ end }}</button>
+    <button type="button" data-a="play">{{ if eq .Page.Lang "it" }}Fino in fondo{{ else }}Play to the end{{ end }}</button>
+    <button type="button" data-a="reset">{{ if eq .Page.Lang "it" }}Nuovo bucato{{ else }}New laundry{{ end }}</button>
+  </div>
+</figure>
+<style>
+.sk { margin: 32px 0; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); font-family: var(--sans); text-align: center; }
+.sk p { margin: 0 0 10px; text-align: center; }
+.sk-title { font-size: 1.25rem; font-weight: 700; }
+.sk select { min-height: 44px; margin-left: 6px; padding: 0 10px; border: 2px solid var(--accent); border-radius: 10px; background: var(--card); color: var(--text); font: 600 1rem var(--sans); }
+.sk-chair { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; min-height: 68px; padding: 12px; border-bottom: 6px solid #8a5a2b; border-radius: 12px 12px 0 0; background: var(--tint); }
+.sk-chair span { display: grid; place-items: center; width: 44px; height: 56px; border: 2px dashed var(--muted); border-radius: 10px; font-weight: 700; }
+.sk-chair span.full { border: 0; color: #fff; text-shadow: 0 1px 2px #000a; border-radius: 10px 10px 18px 8px; }
+.sk p.sk-say { min-height: 3em; margin-top: 12px; line-height: 1.5; }
+.sk-ctl { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.sk-ctl button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--tint); color: var(--text); font: 600 .9375rem var(--sans); cursor: pointer; }
+.sk-ctl button.main { background: var(--accent); color: var(--bg); }
+.sk-ctl button:disabled { opacity: .45; cursor: default; }
+</style>
+<script>
+(function () {
+  var box = document.currentScript.parentNode.querySelector('.sk') || document.querySelector('.sk');
+  var it = document.documentElement.lang.indexOf('it') === 0, PAIRS = 14;
+  var chair = box.querySelector('.sk-chair'), say = box.querySelector('.sk-say'), pick = box.querySelector('select');
+  var buttons = box.querySelectorAll('.sk-ctl button'), basket, on, folded, over, timer;
+  for (var c = 5; c <= 14; c++) pick.add(new Option(c, c, c === 9, c === 9));
+
+  function draw(text) {
+    chair.innerHTML = '';
+    for (var i = 0; i < +pick.value; i++) {
+      var s = chair.appendChild(document.createElement('span'));
+      if (on[i]) { s.className = 'full'; s.textContent = on[i]; s.style.background = 'hsl(' + on[i] * 360 / PAIRS + ' 55% 42%)'; }
+    }
+    chair.setAttribute('aria-label', (it ? 'Calzini sulla sedia: ' : 'Socks on the chair: ') + (on.filter(Boolean).join(', ') || (it ? 'nessuno' : 'none')));
+    say.textContent = text;
+    buttons[0].disabled = buttons[1].disabled = over;
+  }
+  function reset() {
+    clearInterval(timer);
+    basket = [];
+    for (var i = 1; i <= PAIRS; i++) basket.push(i, i);
+    for (var j = basket.length - 1; j > 0; j--) { var k = Math.random() * (j + 1) | 0, t = basket[j]; basket[j] = basket[k]; basket[k] = t; }
+    on = []; folded = 0; over = false;
+    draw(it ? '28 calzini nel cesto, 14 paia. Pesca il primo.' : '28 socks in the basket, 14 pairs. Draw the first one.');
+  }
+  function next() {
+    if (over) return;
+    var sock = basket.pop(), twin = on.indexOf(sock), text;
+    if (twin >= 0) {
+      on[twin] = 0; folded++;
+      text = it ? 'Calzino ' + sock + ': il gemello era sulla sedia. Paia nel cassetto: ' + folded + '.' : 'Sock ' + sock + ': its twin was waiting. Pairs in the drawer: ' + folded + '.';
+    } else {
+      var free = 0;
+      while (on[free]) free++;
+      if (free >= +pick.value) {
+        over = true;
+        text = it ? 'Calzino ' + sock + ': la sedia è piena. Il bucato finisce qui.' : 'Sock ' + sock + ': the chair is full. This laundry night is lost.';
+      } else {
+        on[free] = sock;
+        text = it ? 'Calzino ' + sock + ': nessun gemello, va sulla sedia.' : 'Sock ' + sock + ': no twin yet, onto the chair.';
+      }
+    }
+    if (folded === PAIRS) { over = true; text = it ? 'Tutte le 14 paia piegate. Ce l’hai fatta!' : 'All 14 pairs folded. You made it!'; }
+    if (over) clearInterval(timer);
+    draw(text);
+  }
+  box.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.a === 'reset') reset();
+    else if (b.dataset.a === 'next') { clearInterval(timer); next(); }
+    else { clearInterval(timer); timer = setInterval(next, 350); }
+  });
+  pick.addEventListener('change', reset);
+  reset();
+})();
+</script>

@@ -1,0 +1,165 @@
+---
+title: "Can You Fold All Your Socks?"
+author: "Emanuel Soda"
+date: "2024-01-07"
+slug: "can-you-fold-all-your-socks"
+authors:
+- Emanuel Soda
+description: "Fourteen pairs, one chair with nine spots, and one sock at a time: how often does the chair overflow?"
+categories: []
+tags:
+- probability
+- simulation
+- puzzle
+short:
+- "Can you pair 14 socks of laundry using a chair that only holds nine?"
+- "Simulate laundry night 100,000 times in R, then work out the exact chance."
+- "About 70% of the time with nine spots. With eleven, about 97%."
+editor_options:
+  chunk_output_type: console
+---
+
+
+
+<blockquote>
+<p><strong>No socks were harmed.</strong> The puzzle is a brain teaser, and every number below comes from shuffling imaginary laundry.</p>
+</blockquote>
+<div id="laundry-night" class="section level1">
+<h1>Laundry Night</h1>
+<div class="float">
+<img src="/images/socks/chair.svg" alt="Nine socks wait on a chair while a tenth arrives with nowhere to go." />
+<div class="figcaption">Nine socks wait on a chair while a tenth arrives with nowhere to go.</div>
+</div>
+<p>The basket holds 14 clean pairs of socks, all jumbled: 28 single socks. Next to it stands a chair with room for <strong>nine</strong> of them.</p>
+<p>You pull out one sock at a time, without looking.</p>
+<ul>
+<li><strong>No twin on the chair?</strong> The sock takes a free spot and waits.</li>
+<li><strong>Twin already there?</strong> Fold the pair, put it in the drawer, and the spot is free again.</li>
+</ul>
+<p>The night goes wrong the moment you hold a new sock and all nine spots are taken. So, <strong>what is the probability that you fold all 14 pairs without ever running out of room?</strong></p>
+<div class="guess" role="group" aria-label="Guess first" hidden="">
+<p class="guess-q">
+<strong>Guess first</strong> 14 pairs, 9 spots. What is the chance you fold them all?
+</p>
+<div class="guess-options">
+<button type="button" aria-pressed="false">
+About 30%
+</button>
+<button type="button" data-ok aria-pressed="false">
+About 70%
+</button>
+<button type="button" aria-pressed="false">
+About 95%
+</button>
+</div>
+<p class="guess-a" role="status" hidden>
+It is about 70%: roughly three laundry nights in ten end with a sock and nowhere to put it.
+</p>
+</div>
+</div>
+<div id="shuffle-it-100000-times" class="section level1">
+<h1>Shuffle It 100,000 Times</h1>
+<p>We could do the maths first. It is easier to do the laundry, very many times.</p>
+<p>A shuffled basket is just the 28 sock labels in random order. We go through them one by one and keep a list of who is waiting on the chair. Here is a neat trick: we do not stop when the ninth spot fills. We let the chair grow and remember <strong>the most socks it ever held</strong>. One night then answers the question for every chair size at once.</p>
+<pre class="r"><code># one laundry night: returns the most socks ever waiting on the chair
+fold_once &lt;- function(n_pairs = 14) {
+  basket &lt;- sample(rep(seq_len(n_pairs), 2))   # a shuffled basket
+  chair &lt;- integer(0)
+  most &lt;- 0
+  for (sock in basket) {
+    if (sock %in% chair) {
+      chair &lt;- chair[chair != sock]            # a pair: into the drawer
+    } else {
+      chair &lt;- c(chair, sock)                  # no twin yet: it waits
+    }
+    most &lt;- max(most, length(chair))
+  }
+  most
+}
+
+set.seed(14)
+peaks &lt;- replicate(1e5, fold_once())
+mean(peaks &lt;= 9)   # share of nights where nine spots were enough</code></pre>
+<pre><code>## [1] 0.69913</code></pre>
+<p>So nine spots are enough about <strong>69.9%</strong> of the time.</p>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/peaks-1.png" alt="How full the chair gets in 100,000 laundry nights: the peak is usually 8 or 9 socks, and about 30% of nights need 10 or more." width="672" /></p>
+<p>Each bar is a kind of night. The purple ones end well. The red ones are the nights that would have needed a tenth spot, or more. The chair never needs more than 14, because with 15 socks on it two would have to be twins.</p>
+</div>
+<div id="the-exact-answer" class="section level1">
+<h1>The Exact Answer</h1>
+<p>Simulations wobble a little. This puzzle is small enough to solve exactly, and the idea fits in two sentences.</p>
+<p>At any moment, all that matters is <strong>how many socks are waiting</strong> (call it <span class="math inline">\(k\)</span>) and <strong>how many pairs you have not seen at all</strong> (call it <span class="math inline">\(u\)</span>). The basket then holds <span class="math inline">\(k + 2u\)</span> socks: the <span class="math inline">\(k\)</span> twins of the waiting ones, plus both halves of every unseen pair.</p>
+<p>So the next sock does one of two things:</p>
+<p><span class="math display">\[\text{a twin: } \frac{k}{k + 2u} \quad (k \to k - 1) \qquad\qquad \text{a new sock: } \frac{2u}{k + 2u} \quad (k \to k + 1,\; u \to u - 1)\]</span></p>
+<p>The first is good news. The second is fine too, unless the chair is already full. Start from the easy end, where no unseen pairs are left and success is certain, and work backwards until you reach the full basket.</p>
+<pre class="r"><code>exact &lt;- function(n_pairs, n_spots) {
+  # win[u + 1, k + 1]: chance of finishing with
+  # u pairs not yet seen and k socks on the chair
+  win &lt;- matrix(0, n_pairs + 1, n_spots + 1)
+  win[1, ] &lt;- 1                                # nothing new left: always fine
+  for (u in seq_len(n_pairs)) {
+    for (k in 0:n_spots) {
+      left &lt;- 2 * u + k                        # socks still in the basket
+      p &lt;- 0
+      if (k &gt; 0)       p &lt;- p + k / left * win[u + 1, k]        # a twin
+      if (k &lt; n_spots) p &lt;- p + 2 * u / left * win[u, k + 2]    # a new sock
+      win[u + 1, k + 1] &lt;- p
+    }
+  }
+  win[n_pairs + 1, 1]
+}
+
+exact(14, 9)</code></pre>
+<pre><code>## [1] 0.7004899</code></pre>
+<p>The exact chance is <strong>70.0%</strong>, and the simulation landed right next to it.</p>
+</div>
+<div id="extra-credit-a-different-chair" class="section level1">
+<h1>Extra Credit: A Different Chair</h1>
+<p>What if the chair were bigger, or smaller?</p>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/chairs-1.png" alt="Chance of folding all 14 pairs against the number of spots on the chair: under 1% with 5, 70% with 9, 97% with 11, certain with 14. Simulation dots sit on the exact curve." width="672" /></p>
+<p>The dots are our simulated nights and the line is the exact formula. Five spots are nearly hopeless. Every spot you add helps a lot, until about eleven, where the laundry becomes boring.</p>
+</div>
+<div id="extra-credit-more-socks" class="section level1">
+<h1>Extra Credit: More Socks</h1>
+<p>Now change the number of pairs too.</p>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/extra-1.png" alt="Four curves for 7, 14, 28 and 56 pairs: with more pairs, the chair you need is a smaller share of the pairs and the rise from hopeless to certain is steeper." width="672" /></p>
+<p>To compare a small wash with a huge one, the bottom axis measures the chair as a share of the pairs. With more pairs, the curve turns into a cliff: below a certain share you almost surely fail, above it you almost surely succeed. Luck matters less when there are many socks.</p>
+<p>How many spots do you need to succeed at least 95% of the time?</p>
+<table>
+<thead>
+<tr class="header">
+<th align="center">pairs of socks</th>
+<th align="center">spots needed for 95%</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center">7</td>
+<td align="center">6</td>
+</tr>
+<tr class="even">
+<td align="center">14</td>
+<td align="center">11</td>
+</tr>
+<tr class="odd">
+<td align="center">28</td>
+<td align="center">20</td>
+</tr>
+<tr class="even">
+<td align="center">56</td>
+<td align="center">36</td>
+</tr>
+</tbody>
+</table>
+<p>From 7 pairs to 56 the wash grows eight times, but the chair you need grows only six times.</p>
+</div>
+<div id="try-it-yourself" class="section level1">
+<h1>Try It Yourself</h1>
+<p>Draw the socks one at a time, or let the night play out. Then try it with fewer spots.</p>
+<p>{{< sock-chair >}}</p>
+</div>
+<div id="what-the-socks-taught-us" class="section level1">
+<h1>What the Socks Taught Us</h1>
+<p>A question about laundry turned into two tools that work far beyond it. <strong>Simulation</strong>: if you can describe the rules, you can replay them and count. <strong>Working backwards</strong>: if only a couple of numbers matter at each step, you can get the exact answer without listing all the possible shuffles.</p>
+<p>And buy a bigger chair.</p>
+</div>

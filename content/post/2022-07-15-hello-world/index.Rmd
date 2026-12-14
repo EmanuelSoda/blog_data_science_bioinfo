@@ -36,7 +36,7 @@ Every programmer's first program prints *Hello World*. Every data scientist's fi
 knitr::opts_chunk$set(warning = FALSE, message = FALSE)
 ```
 
-```{r fig.height=3.5, fig.width=8}
+```{r fig.height=3.5, fig.width=8, fig.alt="Bar chart of the letters in Hello World: l appears 3 times, o twice, the others once."}
 library(tidyverse)
 source("../../../R/blog_theme.R")   # the blog's colours and fonts
 

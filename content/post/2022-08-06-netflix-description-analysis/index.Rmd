@@ -80,7 +80,7 @@ netflix_films <-
 
 How many shelves are there, and how full is each one?
 
-```{r}
+```{r, fig.alt="Number of films per category. International, Dramas and Comedies are the largest, each well above 1,000; Documentaries follow with about 800."}
 netflix_films %>%
   count(listed_in, sort = T) %>%
   mutate(listed_in = fct_reorder(listed_in, n)) %>%
@@ -137,7 +137,7 @@ $$
 
 Here $p_i$ is the share of films on shelf $i$ and $S$ is the number of shelves. It is 1 when all shelves are equally full and close to 0 when one shelf holds nearly everything.
 
-```{r}
+```{r, fig.alt="Shares of the three shelves: documentaries about 48%, children and family about 33%, horror about 19%."}
 # share of films on each shelf -> one evenness score
 shannon_index <- function(data_frame, class){
   result <- data_frame %>% 
@@ -178,7 +178,7 @@ We get `r shannon_index_netflix`, close to 1, so no shelf drowns out the others.
 
 Before training anyone, let us look over the critic's shoulder. Which words show up most on each shelf? We drop words like *the* and *and*, which appear everywhere and say nothing. They are called **stop words**.
 
-```{r fig.height=10}
+```{r fig.height=10, fig.alt="Most frequent words per shelf. Family: new, save, young, friends. Documentaries: documentary far ahead of life and world. Horror: young, home, woman, new."}
 # cut descriptions into words, drop stop words,
 # then keep the 15 most common on each shelf
 word_by_category <- 
@@ -327,6 +327,12 @@ saveRDS(sv_film_res, "../../../Data/sv_film_res.RData")
 
 Is the result any good? To know that, we need someone to beat. Meet the **lazy critic**, who ignores the description and always shouts the biggest shelf.
 
+<div class="guess" role="group" aria-label="Guess first" hidden>
+<p class="guess-q"><strong>Guess first</strong> A lazy critic ignores the descriptions and always names the biggest shelf. How often is that right?</p>
+<div class="guess-options"><button type="button" aria-pressed="false">About 33%</button><button type="button" data-ok aria-pressed="false">About 48%</button><button type="button" aria-pressed="false">About 76%</button></div>
+<p class="guess-a" role="status" hidden>The lazy critic is right 48% of the time, because one shelf holds almost half of the films. That is the score to beat.</p>
+</div>
+
 ```{r}
 # NUll model
 
@@ -350,7 +356,7 @@ null_res
 
 The lazy critic is right `r cv_lazy <- null_res$mean[null_res$.metric == "accuracy"]; scales::percent(cv_lazy, 1)` of the time. Ours:
 
-```{r}
+```{r, fig.alt="Ten-fold cross-validation scores: accuracy about 76%, ROC AUC 88%, sensitivity 73%, specificity 87%."}
 sv_film_res_metrics <-
     collect_metrics(sv_film_res) %>% 
   select(.metric, mean, std_err)  %>% 
@@ -386,7 +392,7 @@ The other numbers in the chart, averaged over the three shelves, are these:
 
 Here is a neat trick. Shuffle one word's column, so it turns into nonsense, and see how much worse the critic gets. The more it suffers, the more it was relying on that word.
 
-```{r fig.height=10}
+```{r fig.height=10, fig.alt="Words the model relies on most: documentary, pals, spooky, demons and animated come first."}
 library(vip)
 set.seed(345)
 # shuffle each word three times and measure the damage
@@ -437,7 +443,7 @@ films_final <- films_wf %>%
                                 sens, spec))
 ```
 
-```{r}
+```{r, fig.alt="Scores on unseen films: accuracy about 77%, ROC AUC 89%, sensitivity 75%, specificity 88%."}
 collect_metrics(films_final) %>% 
   select(.metric, .estimate)  %>% 
   mutate(.metric = case_when(
@@ -460,7 +466,7 @@ It scores `r t <- collect_metrics(films_final); scales::percent(t$.estimate[t$.m
 
 One number hides a lot, though. Where exactly does it go wrong? Read each row of this grid from the film's true shelf across to what the critic said.
 
-```{r fig.height=10, fig.width=10}
+```{r fig.height=10, fig.width=10, fig.alt="Table of real shelf against predicted shelf. Correct: 96 family, 167 documentaries, 52 horror. Horror films are most often mistaken for family films (21)."}
 # count what each film was and what the critic said
 mat <- collect_predictions(films_final) %>% 
   janitor::clean_names()   %>%

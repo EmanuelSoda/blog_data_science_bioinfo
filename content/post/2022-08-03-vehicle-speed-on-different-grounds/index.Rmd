@@ -56,7 +56,7 @@ frac<-na.omit(frac)
 ```
 
 # Plot
-```{r}
+```{r, fig.alt="Speeds by vehicle, coloured by ground. Bike runs from about 20 to 40, rollers from about 10 to 45, skateboard is slowest and most spread out, from about 0 to 35."}
 ggplot(frac, aes(x = vehicle, y = speed)) +
   geom_point(aes(colour = ground),
     position = position_jitterdodge(

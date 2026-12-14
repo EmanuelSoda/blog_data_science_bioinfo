@@ -76,7 +76,7 @@ mnist_data <- mnist_data[1:n_data_points, 1:ncol(mnist_data)]
 
 Visual representation plays a crucial role in understanding high-dimensional data. Using ggplot, we extract and plot 12 random digits from the MNIST dataset. This visual exploration is our first step in grasping the complexity of the data we're dealing with.
 
-```{r}
+```{r, fig.alt="Twelve handwritten digits, each a small grid of bright pixels on black."}
 list_rbind(map(sample.int(n = 2000, size = 12), extract_value)) %>% 
   ggplot(aes(x, y, fill = pixel_intensity)) +
   geom_tile() +
@@ -95,7 +95,7 @@ UMAP Exploration: Next, UMAP takes us further, offering a nuanced view that resp
 
 MDS Comparison: Finally, MDS, including both non-metric and Sammon mapping, gives us another angle to understand our dataset's underlying geometry.
 
-```{r}
+```{r, fig.alt=c("UMAP map of the digits: points form separate clumps, mostly one digit each, while 4, 7 and 9 sit close together.", "MDS map of the digits: one overlapping cloud, with the 1s standing apart on the left.", "PCA and UMAP side by side: PCA mixes most digits together, UMAP separates them into clumps.")}
 order <- as.character(0:9)
 # PCA
 mnist_pca <- prcomp(mnist_data, center = TRUE)
@@ -153,7 +153,13 @@ patchwork::wrap_plots(plot_pca, plot_umap) +
 
 We then dive deeper into the 'curse of dimensionality.' Here, we compare pairwise distances within our dataset across different dimensional spaces – 784D, 200D, 50D, and 2D. This comparison vividly illustrates how dimensionality influences the perception and analysis of data.
 
-```{r}
+<div class="guess" role="group" aria-label="Guess first" hidden>
+<p class="guess-q"><strong>Guess first</strong> We measure the distance between pairs of digits, first with 2 numbers per digit and then with all 784. What happens to the typical distance?</p>
+<div class="guess-options"><button type="button" aria-pressed="false">It shrinks</button><button type="button" aria-pressed="false">It stays about the same</button><button type="button" data-ok aria-pressed="false">It grows</button></div>
+<p class="guess-a" role="status" hidden>It grows: with the distance used here, from about 5 with 2 numbers to about 100 with all 784. Every extra dimension adds a little more.</p>
+</div>
+
+```{r, fig.alt="Distances between pairs of digits in 2, 50, 200 and 784 dimensions: typical values grow from about 5 to about 50, 80 and 100."}
 # PCA
 method <- "manhattan"
 mnist_pca <- prcomp(mnist_data, center = TRUE)
@@ -217,7 +223,7 @@ mnist_distances %>%
 
 compute the distance
 
-```{r}
+```{r, fig.alt="Distances between pairs of digits in all 784 dimensions: a single hill centred near 10."}
 mnist_data_distance <- 
     Rfast::Dist(mnist_data, vector = FALSE, method = "euclidean")
 
@@ -235,7 +241,7 @@ mnist_data_distance %>%
 # UMAP Clustering Examples
 To bring our exploration to a close, we examine specific examples of numbers obtained using UMAP clustering. This section highlights how different representations of the digit 'one' cluster together, providing a tangible example of UMAP's power in grouping similar data points. The second set of pictures shows that some 9s and 7s are very easy to mistake for ones.
 
-```{r}
+```{r, fig.alt="Four handwritten 1s leaning in different directions."}
 # mmoving from left too right we have tilted ones
 patchwork::wrap_plots(
     purrr::map(.x = c(871, 15, 649, 534), 
@@ -250,7 +256,7 @@ patchwork::wrap_plots(
 ```
 
 
-```{r}
+```{r, fig.alt="A 9 and two 7s written so narrowly that they look like 1s."}
 patchwork::wrap_plots(
     purrr::map(.x = c(1876, 1847, 1127), 
         .f =  ~ extract_value(.x) %>% 

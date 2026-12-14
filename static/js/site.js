@@ -203,3 +203,20 @@ function say(en, it) { return document.documentElement.lang.indexOf('it') === 0 
   }, { threshold: [0, 0.6] });
   document.querySelectorAll('.card, .start, .nav-logo').forEach(function (el) { seen.observe(el); });
 })();
+
+// "Guess first" boxes: pick an answer, then see the real one.
+document.querySelectorAll('.guess').forEach(function (box) {
+  var it = document.documentElement.lang.indexOf('it') === 0, why = box.querySelector('.guess-a');
+  box.hidden = false;
+  box.addEventListener('click', function (e) {
+    var pick = e.target.closest('button');
+    if (!pick || !why.hidden) return;
+    var ok = pick.hasAttribute('data-ok'), right = box.querySelector('[data-ok]');
+    pick.setAttribute('aria-pressed', 'true');
+    if (!ok) pick.textContent = '✗ ' + pick.textContent;
+    right.textContent = '✓ ' + right.textContent;
+    right.classList.add('right');
+    why.textContent = (ok ? (it ? 'Esatto. ' : 'Correct. ') : (it ? 'Non proprio. ' : 'Not quite. ')) + why.textContent;
+    why.hidden = false;
+  });
+});

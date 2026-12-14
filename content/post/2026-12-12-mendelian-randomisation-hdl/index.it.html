@@ -140,6 +140,13 @@ short:
 <li><span class="math inline">\(\alpha_j\)</span> è una scorciatoia dalla variante <span class="math inline">\(j\)</span> al rischio che non passa dall'HDL. Per ora poniamo a zero anche queste, così valgono tutte e tre le assunzioni.</li>
 </ul>
 <p>HDL e rischio saranno comunque correlati, perché lo stile di vita li spinge in direzioni opposte. Un buon metodo deve guardare oltre quella correlazione e rispondere zero.</p>
+
+<div class="guess" role="group" aria-label="Prova a indovinare" hidden>
+<p class="guess-q"><strong>Prova a indovinare</strong> In questo mondo simulato l’HDL non ha alcun effetto sul rischio. Che cosa mostrerà un semplice confronto tra persone?</p>
+<div class="guess-options"><button type="button" data-ok aria-pressed="false">HDL più alto, rischio più basso</button><button type="button" aria-pressed="false">Nessun legame</button><button type="button" aria-pressed="false">HDL più alto, rischio più alto</button></div>
+<p class="guess-a" role="status" hidden>Un HDL più alto va con un rischio più basso (pendenza -0.312), anche se l’effetto vero è zero. È un fattore nascosto legato allo stile di vita.</p>
+</div>
+
 <pre class="python"><code>rng = np.random.default_rng(1)
 
 J = 30                                # number of variants
@@ -358,7 +365,7 @@ print(f&quot;MR-Egger slope:     {coef[1]:.3f} +/- {1.96 * coef_se[1]:.3f}&quot;
 <pre><code>## MR-Egger intercept: -0.024 +/- 0.023</code></pre>
 <pre class="python"><code>print(f&quot;weighted median:    {med:.3f}&quot;)</code></pre>
 <pre><code>## weighted median:    -0.082</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/plot-1.png" width="691" /></p>
+<p><img alt="Effetto di ogni variante sull’HDL contro l’effetto sul rischio. Le varianti pleiotropiche stanno in basso e allontanano le stime dal valore vero 0: IVW -0.162, mediana pesata -0.082, MR-Egger 0.146." src="{{< blogdown/postref >}}index_files/figure-html/plot-1.png" width="691" /></p>
 <p>Guardiamo i risultati con onestà. MR-Egger dà 0,146 ± 0,315. È compatibile con la verità, ma l'intervallo è così largo da essere compatibile anche con un effetto consistente. La mediana pesata dà -0,082, contro -0,162 dell'IVW: dimezza circa la distorsione e non la elimina. Dodici varianti pleiotropiche su trenta sono tante da chiederle in un campione finito.</p>
 <p>In uno studio reale non potresti colorare i punti. I campanelli d'allarme sono il disaccordo tra i metodi e, qui, un'intercetta di -0,024 ± 0,023, appena distinguibile da zero.</p>
 <p>Nessuno dei due metodi è un lasciapassare. MR-Egger assume che la dimensione degli effetti diretti non sia legata a quella degli effetti sull'HDL, e ha intervalli larghi. La mediana pesata richiede che almeno metà del peso sia valida. Falliscono in modi diversi, ed è per questo che si riportano fianco a fianco.</p>

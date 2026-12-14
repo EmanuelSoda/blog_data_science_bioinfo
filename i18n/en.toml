@@ -34,14 +34,12 @@ other = "Main"
 other = "Switch colour mode"
 [cite]
 other = "Cite this post"
-[source]
-other = "Source code on GitHub"
 [readNext]
 other = "Read next"
 [comments]
 other = "Comments"
 [search]
-other = "Search posts"
+other = "Search"
 [noResults]
 other = "No posts match. Try another word."
 [lostTitle]
@@ -60,3 +58,5 @@ other = "Question"
 other = "How"
 [shortA]
 other = "Answer"
+[emailEmanuel]
+other = "Email Emanuel"

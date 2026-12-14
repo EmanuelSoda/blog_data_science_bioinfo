@@ -4,6 +4,7 @@
           <ul class="footer-links">
             {{ range .Site.Menus.main }}<li><a href="{{ .URL }}">{{ .Name }}</a></li>{{ end }}
             {{ with .Site.Home.OutputFormats.Get "RSS" }}<li><a href="{{ .RelPermalink }}">RSS</a></li>{{ end }}
+            <li><a href="mailto:emanuelsoda@gmail.com">{{ i18n "emailEmanuel" }}</a></li>
           </ul>
         </div>
       </footer>

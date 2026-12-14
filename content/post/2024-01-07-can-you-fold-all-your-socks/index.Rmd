@@ -1,103 +1,189 @@
 ---
-title: Can You Fold All Your Socks?
-author: Package Build
-date: '2024-01-07'
-slug: can-you-fold-all-your-socks
+title: "Can You Fold All Your Socks?"
+author: "Emanuel Soda"
+date: "2024-01-07"
+slug: "can-you-fold-all-your-socks"
 authors:
 - Emanuel Soda
+description: "Fourteen pairs, one chair with nine spots, and one sock at a time: how often does the chair overflow?"
 categories: []
-tags: []
-editor_options: 
+tags:
+- probability
+- simulation
+- puzzle
+short:
+- "Can you pair 14 socks of laundry using a chair that only holds nine?"
+- "Simulate laundry night 100,000 times in R, then work out the exact chance."
+- "About 70% of the time with nine spots. With eleven, about 97%."
+editor_options:
   chunk_output_type: console
 ---
 
-In my laundry basket, I have 14 pairs of socks that I need to pair up. To do this, I use a chair that can fit nine socks, at most. I randomly draw one clean sock at a time from the basket. If its matching counterpart is not already on the chair, then I place it in one of the nine spots. But if its counterpart is already on the chair, then I remove it from the chair (making that spot once again unoccupied) and place the folded pair in my drawer.
-
-What is the probability I can fold all 14 pairs without ever running out of room on my chair?
-
-Extra credit: What if I change the number of pairs of socks I own, as well as the number of socks that can fit on my chair?
-```{r}
+```{r include=FALSE}
+knitr::opts_chunk$set(warning = FALSE, message = FALSE)
 library(tidyverse)
+source("../../../R/blog_theme.R")
+theme_set(theme_blog(base_size = 16))
+```
 
-simulate_folding <- function(n_pair_socks = 14L, n_chair = 9L) {
-    basket_socks <- rep(seq_len(n_pair_socks), 2L)
-    chair_socks <- rep(0L, n_chair)
-    
-    # this runs until we have empty spots on the chair and 
-    # we have enough socks to fill the chair
-    while (length(basket_socks) > 0 & length(which(chair_socks == 0)) > 0) {
-        # place socks on chair
-        nsocks_to_sample <- min(length(which(chair_socks == 0)), length(basket_socks))
-        socks <- sample(basket_socks, nsocks_to_sample)
-        chair_socks[chair_socks == 0] <- socks
-        
-        # remove socks in chair from total socks (basket)
-        basket_socks <- basket_socks[!basket_socks %in% chair_socks]
-        # Find duplicate socks on the chair
-        dup <- chair_socks[duplicated(chair_socks)]
-        
-        # remove socks from the chair if duplicate
-        chair_socks[which(chair_socks %in% dup)] <- 0L 
-    
+> **No socks were harmed.** The puzzle is a brain teaser, and every number below comes from shuffling imaginary laundry.
+
+# Laundry Night
+
+![Nine socks wait on a chair while a tenth arrives with nowhere to go.](/images/socks/chair.svg)
+
+The basket holds 14 clean pairs of socks, all jumbled: 28 single socks. Next to it stands a chair with room for **nine** of them.
+
+You pull out one sock at a time, without looking.
+
+* **No twin on the chair?** The sock takes a free spot and waits.
+* **Twin already there?** Fold the pair, put it in the drawer, and the spot is free again.
+
+The night goes wrong the moment you hold a new sock and all nine spots are taken. So, **what is the probability that you fold all 14 pairs without ever running out of room?**
+
+<div class="guess" role="group" aria-label="Guess first" hidden>
+<p class="guess-q"><strong>Guess first</strong> 14 pairs, 9 spots. What is the chance you fold them all?</p>
+<div class="guess-options"><button type="button" aria-pressed="false">About 30%</button><button type="button" data-ok aria-pressed="false">About 70%</button><button type="button" aria-pressed="false">About 95%</button></div>
+<p class="guess-a" role="status" hidden>It is about 70%: roughly three laundry nights in ten end with a sock and nowhere to put it.</p>
+</div>
+
+# Shuffle It 100,000 Times
+
+We could do the maths first. It is easier to do the laundry, very many times.
+
+A shuffled basket is just the 28 sock labels in random order. We go through them one by one and keep a list of who is waiting on the chair. Here is a neat trick: we do not stop when the ninth spot fills. We let the chair grow and remember **the most socks it ever held**. One night then answers the question for every chair size at once.
+
+```{r fold}
+# one laundry night: returns the most socks ever waiting on the chair
+fold_once <- function(n_pairs = 14) {
+  basket <- sample(rep(seq_len(n_pairs), 2))   # a shuffled basket
+  chair <- integer(0)
+  most <- 0
+  for (sock in basket) {
+    if (sock %in% chair) {
+      chair <- chair[chair != sock]            # a pair: into the drawer
+    } else {
+      chair <- c(chair, sock)                  # no twin yet: it waits
     }
-    # return number of unfolded fold 
-    return(tibble(basket_socks = length(basket_socks), 
-                  chair_socks = length(which(chair_socks == 0))
-                  )
-           )
+    most <- max(most, length(chair))
+  }
+  most
 }
 
-simulations_tbl <- tibble(simulation = seq(1, 1e04)) %>% 
-    mutate(data = map(simulation, ~ simulate_folding()))  %>% 
-    unnest(data)
-
-simulations_tbl %>% 
-    #dplyr::filter(basket_socks == 0) %>% 
-    summarise(n_unfolded = mean(basket_socks == 0)*100) 
+set.seed(14)
+peaks <- replicate(1e5, fold_once())
+mean(peaks <= 9)   # share of nights where nine spots were enough
 ```
 
-```{r} 
+So nine spots are enough about **`r scales::percent(mean(peaks <= 9), 0.1)`** of the time.
+
+```{r peaks, echo=FALSE, fig.height=4, fig.alt="How full the chair gets in 100,000 laundry nights: the peak is usually 8 or 9 socks, and about 30% of nights need 10 or more."}
+tibble(most = peaks) %>% 
+  count(most) %>% 
+  ggplot(aes(factor(most), n / sum(n), fill = most <= 9)) +
+  geom_col() +
+  scale_fill_manual(values = c(blog_colours[2], blog_violet), labels = c("chair overflows", "all folded")) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(x = "most socks waiting at once", y = "share of nights", fill = NULL) +
+  theme(legend.position = "top")
 ```
 
+Each bar is a kind of night. The purple ones end well. The red ones are the nights that would have needed a tenth spot, or more. The chair never needs more than 14, because with 15 socks on it two would have to be twins.
 
+# The Exact Answer
 
+Simulations wobble a little. This puzzle is small enough to solve exactly, and the idea fits in two sentences.
 
+At any moment, all that matters is **how many socks are waiting** (call it $k$) and **how many pairs you have not seen at all** (call it $u$). The basket then holds $k + 2u$ socks: the $k$ twins of the waiting ones, plus both halves of every unseen pair.
 
+So the next sock does one of two things:
 
+$$
+\text{a twin: } \frac{k}{k + 2u} \quad (k \to k - 1) \qquad\qquad \text{a new sock: } \frac{2u}{k + 2u} \quad (k \to k + 1,\; u \to u - 1)
+$$
 
+The first is good news. The second is fine too, unless the chair is already full. Start from the easy end, where no unseen pairs are left and success is certain, and work backwards until you reach the full basket.
 
-
-
-
-
-
-
-
-```{r}
-chair <- c(chair,sample(socks, length(which(chair == 0)), replace = FALSE))
-n_pair_socks <- 14 
-socks <- rep(seq_len(n_pair_socks), 2) 
-chair <- sample(socks,9)
-while (length(socks) > 0 & length(which(chair == 0)) > 0) { 
-    dup <- chair[duplicated(chair)] 
-    chair <-chair[!chair %in% dup]
-    socks <- socks[!socks %in% dup]
-    chair <- c(chair,sample(socks, 9-length(chair), replace = FALSE)) 
+```{r exact}
+exact <- function(n_pairs, n_spots) {
+  # win[u + 1, k + 1]: chance of finishing with
+  # u pairs not yet seen and k socks on the chair
+  win <- matrix(0, n_pairs + 1, n_spots + 1)
+  win[1, ] <- 1                                # nothing new left: always fine
+  for (u in seq_len(n_pairs)) {
+    for (k in 0:n_spots) {
+      left <- 2 * u + k                        # socks still in the basket
+      p <- 0
+      if (k > 0)       p <- p + k / left * win[u + 1, k]        # a twin
+      if (k < n_spots) p <- p + 2 * u / left * win[u, k + 2]    # a new sock
+      win[u + 1, k + 1] <- p
+    }
+  }
+  win[n_pairs + 1, 1]
 }
+
+exact(14, 9)
 ```
 
+The exact chance is **`r scales::percent(exact(14, 9), 0.1)`**, and the simulation landed right next to it.
 
+# Extra Credit: A Different Chair
 
+What if the chair were bigger, or smaller?
 
+```{r chairs, echo=FALSE, fig.height=4, fig.alt="Chance of folding all 14 pairs against the number of spots on the chair: under 1% with 5, 70% with 9, 97% with 11, certain with 14. Simulation dots sit on the exact curve."}
+tibble(spots = 5:14) %>% 
+  mutate(exact = map_dbl(spots, ~ exact(14, .x)), simulated = map_dbl(spots, ~ mean(peaks <= .x))) %>% 
+  ggplot(aes(spots)) +
+  geom_line(aes(y = exact), colour = blog_violet, linewidth = 1.2) +
+  geom_point(aes(y = simulated), colour = blog_colours[5], size = 3) +
+  scale_x_continuous(breaks = 5:14) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(x = "spots on the chair", y = "chance of folding everything")
+```
 
+The dots are our simulated nights and the line is the exact formula. Five spots are nearly hopeless. Every spot you add helps a lot, until about eleven, where the laundry becomes boring.
 
+# Extra Credit: More Socks
 
+Now change the number of pairs too.
 
+```{r extra, echo=FALSE, fig.height=4.2, fig.alt="Four curves for 7, 14, 28 and 56 pairs: with more pairs, the chair you need is a smaller share of the pairs and the rise from hopeless to certain is steeper."}
+sizes <- expand_grid(pairs = c(7, 14, 28, 56), spots = 1:56) %>% 
+  filter(spots <= pairs) %>% 
+  mutate(chance = map2_dbl(pairs, spots, exact))
 
+ggplot(sizes, aes(spots / pairs, chance, colour = factor(pairs))) +
+  geom_line(linewidth = 1.2) +
+  scale_colour_blog() +
+  scale_x_continuous(labels = scales::percent) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(x = "spots on the chair, as a share of the pairs", y = "chance of folding everything", colour = "pairs") +
+  theme(legend.position = "top")
+```
 
+To compare a small wash with a huge one, the bottom axis measures the chair as a share of the pairs. With more pairs, the curve turns into a cliff: below a certain share you almost surely fail, above it you almost surely succeed. Luck matters less when there are many socks.
 
+How many spots do you need to succeed at least 95% of the time?
 
+```{r table, echo=FALSE}
+need <- sizes %>% 
+  filter(chance >= 0.95) %>% 
+  group_by(pairs) %>% 
+  summarise(spots = min(spots))
+knitr::kable(need, col.names = c("pairs of socks", "spots needed for 95%"), align = "cc")
+```
 
+From 7 pairs to 56 the wash grows eight times, but the chair you need grows only six times.
 
+# Try It Yourself
 
+Draw the socks one at a time, or let the night play out. Then try it with fewer spots.
 
+`r blogdown::shortcode_html("sock-chair")`
+
+# What the Socks Taught Us
+
+A question about laundry turned into two tools that work far beyond it. **Simulation**: if you can describe the rules, you can replay them and count. **Working backwards**: if only a couple of numbers matter at each step, you can get the exact answer without listing all the possible shuffles.
+
+And buy a bigger chair.

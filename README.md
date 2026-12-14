@@ -13,6 +13,7 @@ The source of the blog by [Emanuel Soda](https://github.com/EmanuelSoda) and
 | 2026-12-12 | [Nature's Lottery: Mendelian Randomisation and the Good Cholesterol](content/post/2026-12-12-mendelian-randomisation-hdl/index.Rmd) |
 | 2026-06-16 | [Moving Mountains: Optimal Transport from Monge to Single Cells](content/post/2026-06-16-optimal-transport-from-monge-to-single-cells/index.Rmd) |
 | 2025-12-22 | [Good King Markov and his island kingdom](content/post/2025-12-22-king-markov-and-his-island-kingdom/index.Rmd) |
+| 2024-01-07 | [Can You Fold All Your Socks?](content/post/2024-01-07-can-you-fold-all-your-socks/index.Rmd) |
 | 2024-01-04 | [Unraveling the Mystery of the Goat Tower](content/post/2024-01-04-unraveling-the-mystery-of-the-goat-tower-a-probabilistic-approach/index.Rmd) |
 | 2024-01-04 | [Solving the Tribonacci Riddle](content/post/2024-01-04-solving-the-tribonacci-riddle-finding-2024-in-the-sequence/index.Rmd) |
 | 2023-05-28 | [Navigating the Maze of High-Dimensional Data](content/post/2023-05-28-the-curse-of-dimensionality/index.Rmd) |

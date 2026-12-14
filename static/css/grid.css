@@ -388,7 +388,6 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .cite summary { min-height: 44px; line-height: 44px; font-weight: 700; color: var(--accent); cursor: pointer; }
 .cite p { overflow-wrap: anywhere; }
 .cite pre { overflow-x: auto; }
-.source a { color: var(--link); display: inline-block; min-height: 44px; line-height: 44px; }
 .next { margin-top: 40px; }
 .next h2 { margin: 0 0 16px; font-size: 1.5rem; }
 .next .pager { margin-top: 0; }
@@ -402,14 +401,13 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 24px; }
 .toolbar .filters { margin: 0; }
 .toolbar .search { flex: 0 1 320px; min-height: 56px; margin: 0 0 0 auto; }
-@media (max-width: 599px) { .toolbar .search { flex-basis: 100%; min-height: 44px; } }
 /* a slimmer row, close under the headline */
 .intro:has(+ .toolbar) { margin-bottom: 14px; padding-bottom: 14px; }
 .toolbar { margin-bottom: 18px; }
 .toolbar .filters { padding: 3px; }
 .toolbar .filters button { min-height: 36px; min-width: 46px; padding: 0 13px; font-size: .875rem; }
 .toolbar .search { flex-basis: 240px; min-height: 44px; font-size: .875rem; }
-@media (max-width: 599px) { .toolbar .search { flex-basis: 100%; font-size: 1rem; } } /* under 16px, iPhone zooms into the box */
+@media (max-width: 599px) { .toolbar { flex-wrap: nowrap; gap: 8px; } .toolbar .filters { flex: none; } .toolbar .search { flex: 1 1 0; min-width: 0; padding: 0 14px; font-size: 1rem; } } /* under 16px, iPhone zooms into the box */
 /* three lines at the top of a post: the question, the method, the answer */
 .short { margin: 0 0 32px; padding: 18px 22px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 18px; background: color-mix(in srgb, var(--card) 72%, transparent); box-shadow: inset 0 1px 1px #ffffff33, 0 4px 16px #00000014; font-family: var(--sans); }
 .short h2 { margin: 0 0 8px; font-size: .8125rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
@@ -419,3 +417,12 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .short dt { font-weight: 700; }
 .short dd { margin: 0; }
 @media (max-width: 599px) { .short { padding: 16px; } .short dl div { grid-template-columns: 1fr; gap: 0; } }
+.guess { margin: 32px 0; padding: 18px 22px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 18px; background: color-mix(in srgb, var(--card) 72%, transparent); font-family: var(--sans); text-align: left; }
+.guess[hidden], .guess-a[hidden] { display: none; }
+.guess p { margin: 0; font-size: 1.0625rem; line-height: 1.55; text-align: left; }
+.guess-q strong { display: block; margin-bottom: 4px; font-size: .8125rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.guess-options { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+.guess button { min-height: 44px; padding: 8px 18px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--text); font: 600 .9375rem var(--sans); cursor: pointer; }
+.guess button[aria-pressed="true"] { border-color: var(--accent); background: var(--tint); }
+.guess button.right { border-color: var(--accent); background: var(--accent); color: var(--bg); }
+.guess p.guess-a { margin-top: 14px; }

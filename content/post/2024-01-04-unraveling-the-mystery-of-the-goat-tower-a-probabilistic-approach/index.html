@@ -104,7 +104,14 @@ probability</code></pre>
     geom_col(fill = blog_violet) +
     scale_y_continuous(labels = scales::comma) +
     labs(x= &quot;# of Goat on the roof&quot;, y= &quot;Number of positive simulation&quot;)</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/visualization-1.png" width="672" /></p>
+<p><img alt="How many of 10 goats end up on the roof across the simulations: one goat is the most common result, then two, then none." src="{{< blogdown/postref >}}index_files/figure-html/visualization-1.png" width="672" /></p>
+
+<div class="guess" role="group" aria-label="Guess first" hidden>
+<p class="guess-q"><strong>Guess first</strong> Now take 100 goats and 100 floors. Compared with 10 and 10, what happens to the chance that nobody ends up on the roof?</p>
+<div class="guess-options"><button type="button" data-ok aria-pressed="false">It goes down</button><button type="button" aria-pressed="false">It stays the same</button><button type="button" aria-pressed="false">It goes up</button></div>
+<p class="guess-a" role="status" hidden>It goes down. There is still one floor per goat, but a bigger crowd makes it more likely that at least one is left on the roof.</p>
+</div>
+
 <p>Another significant advantage of using simulation lies in its flexibility. We can easily alter the number of goats and floors and observe how these changes affect the outcome. Intriguingly, our simulations reveal that even when the proportion of floors to goats remains constant, increasing their numbers leads to a higher likelihood of goats ending up on the roof. This finding is thought-provoking. It suggests that in situations where resources are seemingly sufficient, the sheer number of individuals involved can still lead to resource shortages without effective collaboration. This mirrors a real-world scenario: even in the presence of ample resources, the lack of cooperation can result in many individuals being left without what they need. It highlights the importance of collaboration, especially in large groups, to ensure equitable resource distribution.</p>
 <pre class="r"><code>multi_sim &lt;- function(number_goat_floar){
     goat_on_roof &lt;- replicate(1e+05, count_got_on_roof(x=number_goat_floar))
@@ -125,7 +132,7 @@ multi_goat %&gt;%
     scale_fill_blog() +
     labs(x = &quot;# of goat on the roof&quot;, y = &quot;Number of positive simulation&quot;,
          fill = &quot;# of goats \n and floors&quot;)</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-3-1.png" width="672" /></p>
+<p><img alt="Goats left on the roof for 10 to 100 goats and floors: the larger the crowd, the more goats are typically left out." src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-3-1.png" width="672" /></p>
 </div>
 <div id="the-exact-answer" class="section level3">
 <h3><strong>The Exact Answer</strong></h3>

@@ -63,7 +63,7 @@ mnist_data &lt;- mnist_data[1:n_data_points, 1:ncol(mnist_data)]</code></pre>
   scale_fill_viridis_c(option = &quot;inferno&quot;) +
   theme_void() +
   facet_wrap(vars(label), scales = &quot;free&quot;)</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-4-1.png" width="672" /></p>
+<p><img alt="Twelve handwritten digits, each a small grid of bright pixels on black." src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-4-1.png" width="672" /></p>
 </div>
 <div id="dimensionality-reduction-techniques" class="section level1">
 <h1>Dimensionality Reduction Techniques</h1>
@@ -100,7 +100,7 @@ plot_umap &lt;- ggplot(mnist_umap_tibble, aes(UMAP1, UMAP2, color = label)) +
   geom_text(aes(label = label), size = 7, show.legend = FALSE) +
   scale_colour_blog() 
 plot_umap</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-5-1.png" width="672" /></p>
+<p><img alt="UMAP map of the digits: points form separate clumps, mostly one digit each, while 4, 7 and 9 sit close together." src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-5-1.png" width="672" /></p>
 <pre class="r"><code>plotly::ggplotly(ggplot(mnist_umap_tibble, aes(UMAP1, UMAP2, color = label, label = label_with_order)) +
   geom_point(size = 7, show.legend = FALSE) +
   scale_colour_blog() )</code></pre>
@@ -126,14 +126,21 @@ mds_iso &lt;-  as_tibble(MASS::isoMDS(mnist_data_distance)$points) %&gt;%
 ## stress after   0 iters: 0.28951</code></pre>
 <pre class="r"><code>ggplot(mds_sammon, aes(MDS1, MDS2, color = label)) +
     geom_point(size = 2, alpha = 0.7) + scale_colour_blog() </code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-5-3.png" width="672" /></p>
+<p><img alt="MDS map of the digits: one overlapping cloud, with the 1s standing apart on the left." src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-5-3.png" width="672" /></p>
 <pre class="r"><code>patchwork::wrap_plots(plot_pca, plot_umap) +
   patchwork::plot_layout(guides = &#39;collect&#39;)</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-5-4.png" width="672" /></p>
+<p><img alt="PCA and UMAP side by side: PCA mixes most digits together, UMAP separates them into clumps." src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-5-4.png" width="672" /></p>
 </div>
 <div id="the-curse-of-dimensionality" class="section level1">
 <h1>The Curse of Dimensionality</h1>
 <p>We then dive deeper into the ‘curse of dimensionality.’ Here, we compare pairwise distances within our dataset across different dimensional spaces – 784D, 200D, 50D, and 2D. This comparison vividly illustrates how dimensionality influences the perception and analysis of data.</p>
+
+<div class="guess" role="group" aria-label="Guess first" hidden>
+<p class="guess-q"><strong>Guess first</strong> We measure the distance between pairs of digits, first with 2 numbers per digit and then with all 784. What happens to the typical distance?</p>
+<div class="guess-options"><button type="button" aria-pressed="false">It shrinks</button><button type="button" aria-pressed="false">It stays about the same</button><button type="button" data-ok aria-pressed="false">It grows</button></div>
+<p class="guess-a" role="status" hidden>It grows: with the distance used here, from about 5 with 2 numbers to about 100 with all 784. Every extra dimension adds a little more.</p>
+</div>
+
 <pre class="r"><code># PCA
 method &lt;- &quot;manhattan&quot;
 mnist_pca &lt;- prcomp(mnist_data, center = TRUE)
@@ -193,7 +200,7 @@ mnist_distances %&gt;%
     plot.title = element_text(size = 28, face = &quot;bold&quot;),
     plot.caption = element_text(size = 10)
     )</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-6-1.png" width="672" /></p>
+<p><img alt="Distances between pairs of digits in 2, 50, 200 and 784 dimensions: typical values grow from about 5 to about 50, 80 and 100." src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-6-1.png" width="672" /></p>
 <p>compute the distance</p>
 <pre class="r"><code>mnist_data_distance &lt;- 
     Rfast::Dist(mnist_data, vector = FALSE, method = &quot;euclidean&quot;)
@@ -207,7 +214,7 @@ mnist_data_distance %&gt;%
     geom_histogram(bins = 100, fill = blog_violet) +
     labs(x = paste0(&quot;Pairwise euclidean distances in &quot;, ncol(mnist_data), 
                     &quot; dimensions&quot;)) </code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-7-1.png" width="672" /></p>
+<p><img alt="Distances between pairs of digits in all 784 dimensions: a single hill centred near 10." src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-7-1.png" width="672" /></p>
 </div>
 <div id="umap-clustering-examples" class="section level1">
 <h1>UMAP Clustering Examples</h1>
@@ -223,7 +230,7 @@ patchwork::wrap_plots(
         facet_wrap(vars(label), scales = &quot;free&quot;)
         )
     )</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-8-1.png" width="672" /></p>
+<p><img alt="Four handwritten 1s leaning in different directions." src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-8-1.png" width="672" /></p>
 <pre class="r"><code>patchwork::wrap_plots(
     purrr::map(.x = c(1876, 1847, 1127), 
         .f =  ~ extract_value(.x) %&gt;% 
@@ -234,7 +241,7 @@ patchwork::wrap_plots(
     facet_wrap(vars(label), scales = &quot;free&quot;)
         )
     )</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-9-1.png" width="672" />
+<p><img alt="A 9 and two 7s written so narrowly that they look like 1s." src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-9-1.png" width="672" />
 # Conclusion</p>
 <p>The journey through high-dimensional spaces is fraught with challenges, but as we’ve seen, techniques like PCA, UMAP, and MDS offer powerful tools to navigate this complexity. By reducing dimensions thoughtfully, we can uncover patterns and insights that would otherwise remain hidden in the sheer scale of data.</p>
 </div>

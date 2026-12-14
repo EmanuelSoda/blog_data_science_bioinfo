@@ -51,9 +51,6 @@
   url    = {{ "{" }}{{ .Permalink }}}
 }</code></pre>
     </details>
-    {{ with .File }}{{ $src := print .Dir "index.Rmd" }}{{ if fileExists (print "content/" $src) }}
-    <p class="source"><a href="https://github.com/EmanuelSoda/blog_data_science_bioinfo/blob/main/content/{{ $src }}">{{ i18n "source" }}</a></p>
-    {{ end }}{{ end }}
 
     {{/* the two posts before this one; the oldest wraps round to the newest */}}
     {{ $all := where (where .Site.RegularPages "Section" "post") "Slug" "ne" "hello-world" }}

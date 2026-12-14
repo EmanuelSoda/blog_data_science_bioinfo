@@ -41,7 +41,7 @@ To make this intuition concrete, it helps to forget equations for a moment and t
 >
 > There was, however, a problem. King Markov hated schedules. He refused to plan his travels in advance or keep records of past visits. He wanted a rule he could follow week by week, using only local information, that would nonetheless guarantee fairness in the long run.
 
-```{python Island, echo=FALSE}
+```{python Island, echo=FALSE, fig.alt="Ten islands in a ring, numbered 1 to 10, drawn larger as their population grows."}
 n = 10
 base_radius = 1
 gap = 3
@@ -109,6 +109,12 @@ Each week, the King does the following:
 
 No global planning. No bookkeeping. Just a local rule applied repeatedly.
 
+<div class="guess" role="group" aria-label="Guess first" hidden>
+<p class="guess-q"><strong>Guess first</strong> The King is on island 10 and the coin proposes island 9. What is the chance that he moves?</p>
+<div class="guess-options"><button type="button" aria-pressed="false">50%</button><button type="button" data-ok aria-pressed="false">90%</button><button type="button" aria-pressed="false">100%</button></div>
+<p class="guess-a" role="status" hidden>He has 9 shells and 10 stones. He throws away 9 stones and draws from 9 shells and 1 stone, so he moves 9 times out of 10.</p>
+</div>
+
 # Simulating the King’s Travels
 
 Let us simulate the King’s movements over $10$ weeks, starting from island $1$
@@ -154,7 +160,7 @@ frame = pd.DataFrame({"island": unique + 1, "weeks": counts})
 frame
 ```
 
-```{python vis, echo=TRUE}
+```{python vis, echo=TRUE, fig.alt="The same ring coloured by weeks spent: the more populous the island, the longer the King stayed, most on island 10."}
 # --- colors from counts ---
 cmap = plt.cm.viridis
 norm = mpl.colors.Normalize(vmin=float(np.min(counts)), vmax=float(np.max(counts)))
@@ -183,7 +189,7 @@ ax.axis("off")
 plt.show()
 ```
 
-```{python}
+```{python, fig.alt="Island visited week by week over 1,000 weeks: a jagged path that spends most time on the higher numbers."}
 max_week = 1000
 df = pd.DataFrame({"island": positions[0:max_week] + 1, "weeks": range(max_week)})
 plt.figure()

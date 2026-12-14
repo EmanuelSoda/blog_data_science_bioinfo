@@ -92,7 +92,7 @@ knitr::opts_chunk$set(warning = FALSE, message = FALSE)</code></pre>
   scale_fill_gradient(low = &quot;#cfcaf7&quot;, high = blog_violet) +
   scale_size_continuous(range = c(4, 7)) +
   labs(x = &quot;Number of films&quot;, y = NULL)</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-6-1.png" width="672" /></p>
+<p><img alt="Number of films per category. International, Dramas and Comedies are the largest, each well above 1,000; Documentaries follow with about 800." src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-6-1.png" width="672" /></p>
 <p>Far too many for a beginner critic, and some are almost empty. A critic who has seen only a handful of examples of a shelf has little to learn from. So we give it three shelves that sound easy to tell apart:</p>
 <ul>
 <li><strong>Documentaries</strong></li>
@@ -177,7 +177,7 @@ netflix_films  %&gt;%
         axis.text.y = element_blank(),
         text = element_text(size = 18)) +
   coord_flip()  </code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-8-1.png" width="672" /></p>
+<p><img alt="Shares of the three shelves: documentaries about 48%, children and family about 33%, horror about 19%." src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-8-1.png" width="672" /></p>
 <p>We get 0.94, close to 1, so no shelf drowns out the others. Still, documentaries are the biggest pile. Remember that for later.</p>
 </div>
 <div id="which-words-give-it-away" class="section level1">
@@ -208,7 +208,7 @@ ggplot(word_by_category, aes(n, word, fill = listed_in)) +
   labs(y = NULL, x = &quot;Number of word&quot;) +
   theme(text = element_text(size = 18)) +
   scale_size_continuous(range = c(3, 10))</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-9-1.png" width="672" /></p>
+<p><img alt="Most frequent words per shelf. Family: new, save, young, friends. Documentaries: documentary far ahead of life and world. Horror: young, home, woman, new." src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-9-1.png" width="672" /></p>
 <p>Documentaries practically confess: many of them simply say <em>documentary</em>. The other two shelves are subtler.</p>
 <p>You may spot near-twins such as <em>find</em> and <em>finds</em>. Cutting words down to a common root is called <a href="https://en.wikipedia.org/wiki/Stemming">stemming</a>. We let the twins be.</p>
 </div>
@@ -324,6 +324,13 @@ sv_film_res &lt;- films_wf %&gt;%
     control = control_grid(save_pred = TRUE, verbose = TRUE)
   )</code></pre>
 <p>Is the result any good? To know that, we need someone to beat. Meet the <strong>lazy critic</strong>, who ignores the description and always shouts the biggest shelf.</p>
+
+<div class="guess" role="group" aria-label="Guess first" hidden>
+<p class="guess-q"><strong>Guess first</strong> A lazy critic ignores the descriptions and always names the biggest shelf. How often is that right?</p>
+<div class="guess-options"><button type="button" aria-pressed="false">About 33%</button><button type="button" data-ok aria-pressed="false">About 48%</button><button type="button" aria-pressed="false">About 76%</button></div>
+<p class="guess-a" role="status" hidden>The lazy critic is right 48% of the time, because one shelf holds almost half of the films. That is the score to beat.</p>
+</div>
+
 <pre class="r"><code># NUll model
 
 model_null &lt;- null_model() %&gt;% 
@@ -369,7 +376,7 @@ sv_film_res_metrics %&gt;%
   scale_y_continuous(labels = scales::percent) +
   labs(y = &quot;10 folds cross validated value&quot;, x = NULL)  +
   scale_fill_blog()</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-17-1.png" width="672" /></p>
+<p><img alt="Ten-fold cross-validation scores: accuracy about 76%, ROC AUC 88%, sensitivity 73%, specificity 87%." src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-17-1.png" width="672" /></p>
 <p>Our critic is right 76% of the time. No Oscar, but far better than shouting.</p>
 <div class="float">
 <img src="/images/netflix/lazy.svg" alt="Reading one line is worth almost thirty points." />
@@ -418,7 +425,7 @@ films_imp &lt;- films_wf %&gt;%
   scale_color_gradient(low = &quot;#b6b0f2&quot;, high = blog_violet)  +
   guides(color = guide_colourbar(barwidth = 20, 
                                  title.position = &quot;top&quot;)) </code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-18-1.png" width="672" /></p>
+<p><img alt="Words the model relies on most: documentary, pals, spooky, demons and animated come first." src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-18-1.png" width="672" /></p>
 <p>At the top are words that give a shelf away at once: <em>animated</em>, <em>spooky</em>, <em>demons</em>. With a thousand words to lean on, no single one carries much, because when one is scrambled others cover for it. Take the exact order lightly, too: each word was shuffled only three times and many are neck and neck.</p>
 </div>
 <div id="the-exam" class="section level1">
@@ -446,7 +453,7 @@ films_final &lt;- films_wf %&gt;%
     scale_y_continuous(labels = scales::percent) +
     labs(y = NULL, x = NULL)  +
     scale_fill_blog()</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-20-1.png" width="672" /></p>
+<p><img alt="Scores on unseen films: accuracy about 77%, ROC AUC 89%, sensitivity 75%, specificity 88%." src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-20-1.png" width="672" /></p>
 <p>It scores 77%, as good as in its rehearsals. So it did not simply memorise the training films.</p>
 <p>One number hides a lot, though. Where exactly does it go wrong? Read each row of this grid from the film’s true shelf across to what the critic said.</p>
 <pre class="r"><code># count what each film was and what the critic said
@@ -470,7 +477,7 @@ mat$table %&gt;%
        x = &quot;The model said&quot;, y = &quot;It really is&quot;) +
   coord_fixed() +
   theme(panel.grid = element_blank())</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-21-1.png" width="960" /></p>
+<p><img alt="Table of real shelf against predicted shelf. Correct: 96 family, 167 documentaries, 52 horror. Horror films are most often mistaken for family films (21)." src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-21-1.png" width="960" /></p>
 <p>The critic gets 85% of the documentaries right, 72% of the family films and 67% of the horror films. Of the 78 horror films in the exam, 21 are taken for family films and 5 for documentaries. A haunted house and a family house use the same word, and our critic cannot hear the creepy music.</p>
 <div class="float">
 <img src="/images/netflix/report.svg" alt="The report card. Horror is still bottom of the class." />

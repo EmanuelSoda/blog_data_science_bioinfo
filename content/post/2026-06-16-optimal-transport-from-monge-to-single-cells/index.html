@@ -124,7 +124,7 @@ fig.colorbar(im2, ax=axes[2], fraction=0.046)</code></pre>
 <pre><code>## &lt;matplotlib.colorbar.Colorbar object at 0x7f9808e16390&gt;</code></pre>
 <pre class="python"><code>fig.tight_layout()
 plt.show()</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/toy_vis-1.png" alt="" width="1440" /></p>
+<p><img alt="Three panels: piles on the left and holes on the right of a line, the cost of each move, and the optimal plan, a narrow diagonal band." src="{{< blogdown/postref >}}index_files/figure-html/toy_vis-1.png" width="1440" /></p>
 <p>The bright diagonal band in the transport plan tells the story: mass on the left is carried rightward to the nearest available holes, never further than it has to go. That is optimal transport in one line of intuition — <em>move as little as possible, as short a distance as possible.</em></p>
 </div>
 <div id="why-single-cells-need-optimal-transport" class="section level1">
@@ -158,7 +158,7 @@ ax.set_xlabel(&quot;expression axis 1&quot;); ax.set_ylabel(&quot;expression axi
 ax.set_title(&quot;Two snapshots of a bifurcating population&quot;)
 ax.legend()
 plt.show()</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/sim_vis-3.png" alt="" width="672" /></p>
+<p><img alt="Two snapshots of cells: one early cloud on the left, and two separate later groups on the right, one above and one below." src="{{< blogdown/postref >}}index_files/figure-html/sim_vis-3.png" width="672" /></p>
 <p>We never observe an arrow from any progenitor to any descendant. All we have are the two clouds. Now we ask optimal transport for the cheapest way to move the <span class="math inline">\(t_0\)</span> cloud onto the <span class="math inline">\(t_1\)</span> cloud, using squared distance in expression space as the cost.</p>
 <pre class="python"><code>C = np.sum((X0[:, None, :] - X1[None, :, :]) ** 2, axis=2)  # pairwise sq. dist.
 C = C / C.max()
@@ -183,11 +183,18 @@ ax.set_xlabel(&quot;expression axis 1&quot;); ax.set_ylabel(&quot;expression axi
 ax.set_title(&quot;The optimal coupling between time points&quot;)
 ax.legend()
 plt.show()</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/coupling_vis-5.png" alt="" width="672" /></p>
+<p><img alt="Lines linking early cells to later ones: upper cells connect to the upper group, lower cells to the lower group." src="{{< blogdown/postref >}}index_files/figure-html/coupling_vis-5.png" width="672" /></p>
 <p>Notice that the plan does not connect progenitors to <em>both</em> lineages indiscriminately. Cells sitting in the upper part of the <span class="math inline">\(t_0\)</span> cloud send most of their mass upward; cells in the lower part send it downward. The geometry of the early population already encodes a bias toward one fate or the other, and optimal transport reads it out for free.</p>
 </div>
 <div id="predicting-fate-before-it-happens" class="section level1">
 <h1>Predicting Fate Before It Happens</h1>
+
+<div class="guess" role="group" aria-label="Guess first" hidden>
+<p class="guess-q"><strong>Guess first</strong> Each early cell has a starting position. How strongly does it go with the fate that the matching predicts? (0 means not at all, 1 perfectly.)</p>
+<div class="guess-options"><button type="button" aria-pressed="false">About 0.1</button><button type="button" aria-pressed="false">About 0.5</button><button type="button" data-ok aria-pressed="false">About 0.85</button></div>
+<p class="guess-a" role="status" hidden>The correlation is 0.855: where a cell starts says a lot about where the matching sends it.</p>
+</div>
+
 <p>We can make that last observation quantitative. For each progenitor <span class="math inline">\(i\)</span>, the row <span class="math inline">\(P_{i,\cdot}\)</span> — once normalized — is a probability distribution over its possible descendants. Weighting by the (known) fate labels of the <span class="math inline">\(t_1\)</span> cells gives each progenitor a predicted probability of becoming an <em>upper-lineage</em> cell:</p>
 <pre class="python"><code>cond = P / P.sum(axis=1, keepdims=True)   # P(descendant j | ancestor i)
 pred_upper = cond @ fate_upper            # expected fate per progenitor
@@ -203,7 +210,7 @@ fig.colorbar(sc, ax=ax, label=&quot;predicted P(upper lineage)&quot;)</code></pr
 <pre class="python"><code>ax.set_xlabel(&quot;expression axis 1&quot;); ax.set_ylabel(&quot;expression axis 2&quot;)
 ax.set_title(&quot;Each progenitor coloured by its inferred fate&quot;)
 plt.show()</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/fate_vis-7.png" alt="" width="672" /></p>
+<p><img alt="Early cells coloured by predicted fate: red for the upper lineage at the top, blue for the lower one at the bottom, pale in between." src="{{< blogdown/postref >}}index_files/figure-html/fate_vis-7.png" width="672" /></p>
 <p>The colour gradient runs cleanly along the fate axis: progenitors near the top are predicted to mature into the upper lineage, those near the bottom into the lower one, and the cells in between are genuinely undecided. We recovered a developmental bias from two unlabeled snapshots, using nothing but geometry and the principle of least effort. No cell was ever tracked; the coupling did the tracking for us.</p>
 </div>
 <div id="the-bigger-picture" class="section level1">

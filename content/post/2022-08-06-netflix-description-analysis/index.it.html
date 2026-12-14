@@ -92,7 +92,7 @@ knitr::opts_chunk$set(warning = FALSE, message = FALSE)</code></pre>
   scale_fill_gradient(low = &quot;#cfcaf7&quot;, high = blog_violet) +
   scale_size_continuous(range = c(4, 7)) +
   labs(x = &quot;Number of films&quot;, y = NULL)</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-6-1.png" width="672" /></p>
+<p><img alt="Numero di film per categoria. International, Dramas e Comedies sono le più grandi, tutte ben oltre 1.000; seguono i documentari con circa 800." src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-6-1.png" width="672" /></p>
 <p>Troppi per un critico alle prime armi, e alcuni sono quasi vuoti. Un critico che ha visto solo una manciata di esempi di uno scaffale ha poco da imparare. Quindi gli diamo tre scaffali che sembrano facili da distinguere:</p>
 <ul>
 <li><strong>Documentari</strong></li>
@@ -177,7 +177,7 @@ netflix_films  %&gt;%
         axis.text.y = element_blank(),
         text = element_text(size = 18)) +
   coord_flip()  </code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-8-1.png" width="672" /></p>
+<p><img alt="Quote dei tre scaffali: documentari circa 48%, film per bambini e famiglie circa 33%, horror circa 19%." src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-8-1.png" width="672" /></p>
 <p>Otteniamo 0,94, vicino a 1: nessuno scaffale sommerge gli altri. I documentari restano comunque il mucchio più grande. Ricordiamolo per dopo.</p>
 </div>
 <div id="which-words-give-it-away" class="section level1">
@@ -208,7 +208,7 @@ ggplot(word_by_category, aes(n, word, fill = listed_in)) +
   labs(y = NULL, x = &quot;Number of word&quot;) +
   theme(text = element_text(size = 18)) +
   scale_size_continuous(range = c(3, 10))</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-9-1.png" width="672" /></p>
+<p><img alt="Parole più frequenti per scaffale. Famiglia: new, save, young, friends. Documentari: documentary molto davanti a life e world. Horror: young, home, woman, new." src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-9-1.png" width="672" /></p>
 <p>I documentari praticamente confessano: molti dicono semplicemente <em>documentary</em>. Gli altri due scaffali sono più sottili.</p>
 <p>Potresti notare quasi gemelle come <em>find</em> e <em>finds</em>. Ridurre le parole a una radice comune si chiama <a href="https://en.wikipedia.org/wiki/Stemming">stemming</a>. Lasciamo in pace le gemelle.</p>
 </div>
@@ -324,6 +324,13 @@ sv_film_res &lt;- films_wf %&gt;%
     control = control_grid(save_pred = TRUE, verbose = TRUE)
   )</code></pre>
 <p>Il risultato è buono? Per saperlo serve qualcuno da battere. Ecco il <strong>critico pigro</strong>, che ignora la descrizione e urla sempre lo scaffale più grande.</p>
+
+<div class="guess" role="group" aria-label="Prova a indovinare" hidden>
+<p class="guess-q"><strong>Prova a indovinare</strong> Un critico pigro ignora le descrizioni e risponde sempre con lo scaffale più grande. Quante volte indovina?</p>
+<div class="guess-options"><button type="button" aria-pressed="false">Circa il 33%</button><button type="button" data-ok aria-pressed="false">Circa il 48%</button><button type="button" aria-pressed="false">Circa il 76%</button></div>
+<p class="guess-a" role="status" hidden>Il critico pigro indovina il 48% delle volte, perché uno scaffale contiene quasi metà dei film. È il punteggio da battere.</p>
+</div>
+
 <pre class="r"><code># NUll model
 
 model_null &lt;- null_model() %&gt;% 
@@ -369,7 +376,7 @@ sv_film_res_metrics %&gt;%
   scale_y_continuous(labels = scales::percent) +
   labs(y = &quot;10 folds cross validated value&quot;, x = NULL)  +
   scale_fill_blog()</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-17-1.png" width="672" /></p>
+<p><img alt="Punteggi della validazione incrociata a 10 parti: accuratezza circa 76%, ROC AUC 88%, sensibilità 73%, specificità 87%." src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-17-1.png" width="672" /></p>
 <p>Il nostro critico ha ragione il 76% delle volte. Niente Oscar, ma molto meglio che urlare.</p>
 <div class="float">
 <img src="/images/netflix/lazy.svg" alt="Leggere una riga vale quasi trenta punti." />
@@ -418,7 +425,7 @@ films_imp &lt;- films_wf %&gt;%
   scale_color_gradient(low = &quot;#b6b0f2&quot;, high = blog_violet)  +
   guides(color = guide_colourbar(barwidth = 20, 
                                  title.position = &quot;top&quot;)) </code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-18-1.png" width="672" /></p>
+<p><img alt="Parole su cui il modello si basa di più: in testa documentary, pals, spooky, demons e animated." src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-18-1.png" width="672" /></p>
 <p>In cima ci sono parole che tradiscono subito uno scaffale: <em>animated</em>, <em>spooky</em>, <em>demons</em>. Con mille parole a disposizione nessuna pesa molto da sola, perché quando una viene mescolata le altre la coprono. Anche l'ordine esatto va preso con leggerezza: ogni parola è stata mescolata solo tre volte e molte sono testa a testa.</p>
 </div>
 <div id="the-exam" class="section level1">
@@ -446,7 +453,7 @@ films_final &lt;- films_wf %&gt;%
     scale_y_continuous(labels = scales::percent) +
     labs(y = NULL, x = NULL)  +
     scale_fill_blog()</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-20-1.png" width="672" /></p>
+<p><img alt="Punteggi su film mai visti: accuratezza circa 77%, ROC AUC 89%, sensibilità 75%, specificità 88%." src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-20-1.png" width="672" /></p>
 <p>Fa il 77%, come nelle prove. Quindi non ha semplicemente imparato a memoria i film di addestramento.</p>
 <p>Un solo numero però nasconde molto. Dove sbaglia esattamente? Leggi ogni riga di questa griglia dallo scaffale vero del film fino a ciò che ha detto il critico.</p>
 <pre class="r"><code># count what each film was and what the critic said
@@ -470,7 +477,7 @@ mat$table %&gt;%
        x = &quot;The model said&quot;, y = &quot;It really is&quot;) +
   coord_fixed() +
   theme(panel.grid = element_blank())</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-21-1.png" width="960" /></p>
+<p><img alt="Tabella scaffale vero contro scaffale previsto. Corretti: 96 famiglia, 167 documentari, 52 horror. Gli horror vengono scambiati soprattutto per film per famiglie (21)." src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-21-1.png" width="960" /></p>
 <p>Il critico azzecca l'85% dei documentari, il 72% dei film per famiglie e il 67% degli horror. Dei 78 horror dell'esame, 21 vengono presi per film per famiglie e 5 per documentari. Una casa stregata e una casa di famiglia usano la stessa parola, e il nostro critico non sente la musica inquietante.</p>
 <div class="float">
 <img src="/images/netflix/report.svg" alt="La pagella. L'horror è ancora l'ultimo della classe." />

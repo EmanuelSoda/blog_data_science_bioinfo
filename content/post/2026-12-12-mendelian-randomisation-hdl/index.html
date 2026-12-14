@@ -140,6 +140,13 @@ short:
 <li><span class="math inline">\(\alpha_j\)</span> is a shortcut from variant <span class="math inline">\(j\)</span> to risk that does not go through HDL. We also set these to zero for now, so all three assumptions hold.</li>
 </ul>
 <p>HDL and risk will still be correlated, because lifestyle pushes them in opposite directions. A good method should look past that correlation and report zero.</p>
+
+<div class="guess" role="group" aria-label="Guess first" hidden>
+<p class="guess-q"><strong>Guess first</strong> In this simulated world HDL does nothing to risk. What will a plain comparison of people show?</p>
+<div class="guess-options"><button type="button" data-ok aria-pressed="false">Higher HDL goes with lower risk</button><button type="button" aria-pressed="false">No link at all</button><button type="button" aria-pressed="false">Higher HDL goes with higher risk</button></div>
+<p class="guess-a" role="status" hidden>Higher HDL goes with lower risk (slope -0.312), although the true effect is zero. A hidden lifestyle factor does it.</p>
+</div>
+
 <pre class="python"><code>rng = np.random.default_rng(1)
 
 J = 30                                # number of variants
@@ -358,7 +365,7 @@ print(f&quot;MR-Egger slope:     {coef[1]:.3f} +/- {1.96 * coef_se[1]:.3f}&quot;
 <pre><code>## MR-Egger intercept: -0.024 +/- 0.023</code></pre>
 <pre class="python"><code>print(f&quot;weighted median:    {med:.3f}&quot;)</code></pre>
 <pre><code>## weighted median:    -0.082</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/plot-1.png" width="691" /></p>
+<p><img alt="Effect of each variant on HDL against its effect on risk. Pleiotropic variants sit low and pull the estimates from the truth of 0: IVW -0.162, weighted median -0.082, MR-Egger 0.146." src="{{< blogdown/postref >}}index_files/figure-html/plot-1.png" width="691" /></p>
 <p>Look at the results honestly. MR-Egger gives 0.146 ± 0.315. That is compatible with the truth, but the interval is so wide that it is also compatible with a sizeable effect. The weighted median gives -0.082, against -0.162 for IVW: it cuts the bias about in half and does not remove it. Twelve pleiotropic variants out of thirty is a lot to ask of it in a finite sample.</p>
 <p>In a real study you would not get to colour the points. The warning signs are the disagreement between methods and, here, an intercept of -0.024 ± 0.023, which is just distinguishable from zero.</p>
 <p>Neither method is a free pass. MR-Egger assumes that the size of the direct effects is unrelated to the size of the effects on HDL, and its intervals are wide. The weighted median needs at least half of the weight to be valid. They fail in different ways, which is why they are reported side by side.</p>

@@ -26,3 +26,5 @@ Di solito parto da un'immagine concreta, ne costruisco una piccola versione in c
 Condivido questo blog con Maria Rosaria Nucera, che ha scritto con me l'articolo sulla velocità dei mezzi.
 
 Codice: [Emanuel su GitHub](https://github.com/EmanuelSoda/) · [Maria Rosaria su GitHub](https://github.com/MariaRosariaNucera/)
+
+Contatti: [emanuelsoda@gmail.com](mailto:emanuelsoda@gmail.com)
