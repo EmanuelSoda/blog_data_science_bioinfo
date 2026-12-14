@@ -754,7 +754,7 @@ main:not(.searching) .grid.posts .card.again, main:not(.searching) .when-searchi
 @keyframes pop { 30% { translate: 0 -10px; scale: 1.05 .96; } 55% { translate: 0 0; scale: .96 1.04; } 76% { scale: 1.02 .985; } }
 @media (prefers-reduced-motion: no-preference) {
   @media (hover: none) { :is(.card, .series-card, .intro-author, .start).playing { animation: pop .8s ease-out; } }
-  :is(.card, .series-card, .intro-author, .start, .pager a, .btn, .guess button, .article-content button, .copy, .to-top, .theme, .filters button, .search).pressed { animation: pop .55s ease-out; }
+  :is(.card, .series-card, .intro-author, .start, .pager a, .btn, .guess button, .article-content button, .copy, .to-top, .theme, .search).pressed { animation: pop .55s ease-out; }
 }
 /* search looks and moves like the filters: same weight and size, a magnifier, the purple tint when in use */
 .search, .toolbar .search { padding-left: 42px; font-weight: 500; font-size: .875rem; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b8e9d' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") 16px center / 17px no-repeat; }
@@ -780,3 +780,11 @@ dialog.zoom img { border-radius: var(--r); box-shadow: 0 0 0 8px #ffffff24, 0 0 
 /* fluid: nothing sticks in the "pointed at" pose after a tap, and the drifting words are drawn once and only moved */
 @media (hover: none) { .series-card:hover, .series-card:nth-child(even):hover, .intro-author:hover, .intro-author:nth-child(even):hover, .card:hover { transform: none; } }
 .numbers span { will-change: transform; }
+/* phones: the drop only slides (no resizing each frame), and the bar is drawn without filters or a triple halo */
+@media (hover: none) {
+  .ready .glide { transition: translate .42s cubic-bezier(.34, 1.4, .64, 1), opacity .2s; }
+  .glide { will-change: translate, scale; box-shadow: var(--lg-rim); }
+  .nav, .filters { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; text-shadow: 0 0 4px var(--bg); }
+}
+/* the filter words stay still, like the menu words: only the glass highlight moves */
+.filters button, .filters button:active, .toolbar .filters button:active { transform: none; scale: none; }

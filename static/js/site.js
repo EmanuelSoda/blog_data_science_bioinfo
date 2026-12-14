@@ -74,8 +74,9 @@ function say(en, it) { return document.documentElement.lang.indexOf('it') === 0 
     var go = function (el) {
       if (lit) lit.classList.remove('lit');
       lit = el;
-      pill.style.opacity = el ? 1 : 0;
-      if (!el) return;
+      if (!el) { pill.style.opacity = 0; return; }
+      var hidden = !(+pill.style.opacity);
+      if (hidden) pill.style.transition = 'none';
       el.classList.add('lit');
       // liquid: the drop stretches while it travels, then wobbles back
       var far = pill.offsetWidth && Math.abs(el.offsetLeft - (parseFloat(pill.style.translate) || 0)) > 4;
@@ -85,6 +86,7 @@ function say(en, it) { return document.documentElement.lang.indexOf('it') === 0 
       pill.style.width = el.offsetWidth + 'px';
       pill.style.height = el.offsetHeight + 'px';
       pill.style.translate = el.offsetLeft + 'px ' + el.offsetTop + 'px';
+      if (hidden) { void pill.offsetWidth; pill.style.transition = ''; pill.style.opacity = 1; }
     };
     var home = function () { go(rest()); };
     box.classList.add('slide');
@@ -96,7 +98,11 @@ function say(en, it) { return document.documentElement.lang.indexOf('it') === 0 
     box.addEventListener('pointercancel', home);
     box.addEventListener('focusin', function (e) { var el = e.target.closest(items); if (el) go(el); });
     box.addEventListener('focusout', home);
-    box.addEventListener('click', function () { setTimeout(home); });
+    box.addEventListener('click', function (e) {
+      var el = e.target.closest(items);
+      if (el && el.tagName === 'A') go(el); else setTimeout(home);
+    });
+    addEventListener('pageshow', home); // coming back with the Back button
     addEventListener('resize', home);
     addEventListener('load', home);
     document.fonts.ready.then(home);
@@ -288,7 +294,7 @@ function say(en, it) { return document.documentElement.lang.indexOf('it') === 0 
   var touch = false;
   addEventListener('pointerdown', function (e) { touch = e.pointerType === 'touch'; }, true);
   document.addEventListener('click', function (e) {
-    var el = touch && e.target.closest('.card, .series-card, .intro-author, .start, .pager a, .btn, .theme, .filters button, .search, .guess button, .article-content button, .to-top');
+    var el = touch && e.target.closest('.card, .series-card, .intro-author, .start, .pager a, .btn, .nav-links a, .lang, .theme, .search, .guess button, .article-content button, .to-top');
     if (!el) return;
     el.classList.remove('pressed');
     void el.offsetWidth; // so a second tap starts the movement again
