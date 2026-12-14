@@ -750,3 +750,30 @@ main:not(.searching) .grid.posts .card.again, main:not(.searching) .when-searchi
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .card, .intro-author, .short, .guess, .article-content .callout, .footer-inner { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 /* inside a glass card a second lens only sees the card and turns grey, so the buttons there keep the rim alone */
 .intro-author .btn-ghost { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+/* touch: cards pop as they scroll into view, and anything tapped pops under the finger */
+@keyframes pop { 30% { translate: 0 -10px; scale: 1.05 .96; } 55% { translate: 0 0; scale: .96 1.04; } 76% { scale: 1.02 .985; } }
+@media (prefers-reduced-motion: no-preference) {
+  @media (hover: none) { :is(.card, .series-card, .intro-author, .start).playing { animation: pop .8s ease-out; } }
+  :is(.card, .series-card, .intro-author, .start, .pager a, .btn, .guess button, .article-content button, .copy, .to-top, .theme, .filters button, .lang, .nav-links a, .nav-logo, .search).pressed { animation: pop .55s ease-out; }
+}
+/* search looks and moves like the filters: same weight and size, a magnifier, the purple tint when in use */
+.search, .toolbar .search { padding-left: 42px; font-weight: 500; font-size: .875rem; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b8e9d' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") 16px center / 17px no-repeat; }
+.search::placeholder { opacity: 1; }
+.search:focus { background-color: var(--lg-tint); outline: none; border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
+@media (hover: none) { .search, .toolbar .search { font-size: 1rem; } } /* below 16px an iPhone zooms in on the field */
+@media (prefers-reduced-motion: no-preference) {
+  .search { transition: scale .6s var(--liquid), background-color .2s, border-color .2s; }
+  .search:hover { animation: jelly .7s ease-out; }
+  .search:active { scale: 1.03 .95; transition-duration: .15s; }
+}
+/* a picture in a post opens as a drop of clear glass: a bright rim around it, the page still seen behind */
+dialog.zoom { background: rgba(10, 11, 16, .78); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+dialog.zoom img { border-radius: var(--r); box-shadow: 0 0 0 8px #ffffff24, 0 0 0 9px #ffffff80, 0 24px 60px #0008; }
+@media (prefers-reduced-motion: no-preference) {
+  dialog.zoom[open] { animation: veil .35s ease-out; }
+  dialog.zoom.closing { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; transition: background-color .35s; }
+  .article-content img.zoomable { transition: scale .6s var(--liquid); }
+  .article-content img.zoomable:hover { scale: 1.015; }
+  .article-content img.zoomable:active { scale: .97 .95; transition-duration: .15s; }
+}
+@keyframes veil { from { background-color: transparent; } }

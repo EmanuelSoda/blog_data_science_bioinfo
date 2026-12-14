@@ -9,7 +9,26 @@ function say(en, it) { return document.documentElement.lang.indexOf('it') === 0 
   box.className = 'zoom';
   box.innerHTML = '<button type="button" autofocus>✕</button><img alt="">';
   box.firstChild.setAttribute('aria-label', say('Close', 'Chiudi'));
-  box.addEventListener('click', function () { box.close(); });
+  var big = box.lastChild, from, closing = false;
+  var moves = !matchMedia('(prefers-reduced-motion: reduce)').matches && !!big.animate;
+  // the transform that lays the big picture exactly over the small one it came from
+  function over() {
+    var a = from.getBoundingClientRect(), b = big.getBoundingClientRect();
+    return 'translate(' + (a.left + a.width / 2 - b.left - b.width / 2) + 'px,' + (a.top + a.height / 2 - b.top - b.height / 2) + 'px) scale(' + a.width / b.width + ',' + a.height / b.height + ')';
+  }
+  // flow back into the page, then close
+  function shut() {
+    if (!moves) return box.close();
+    if (closing) return;
+    closing = true;
+    box.classList.add('closing');
+    var back = big.animate([{ transform: 'none' }, { transform: 'scale(1.03,.97)', offset: .2 }, { transform: over() }], { duration: 380, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+    var done = function () { if (!closing) return; closing = false; box.close(); box.classList.remove('closing'); back.cancel(); };
+    back.onfinish = done;
+    setTimeout(done, 500); // close even if the animation never ticks
+  }
+  box.addEventListener('click', shut);
+  box.addEventListener('cancel', function (e) { e.preventDefault(); shut(); }); // the Escape key
   document.body.appendChild(box);
   pictures.forEach(function (img) {
     if (img.closest('a, button')) return;   // a linked picture keeps its link
@@ -17,8 +36,13 @@ function say(en, it) { return document.documentElement.lang.indexOf('it') === 0 
       if (img.dataset.onDot) return;        // the tap was for a chart's dot
       box.lastChild.src = img.currentSrc || img.src;
       box.lastChild.alt = img.alt;
+      from = img;
       box.showModal();
       box.scrollTo((box.scrollWidth - box.clientWidth) / 2, 0);
+      // liquid: the picture flows out of the page and wobbles into place like a drop
+      if (moves) big.decode().catch(function () {}).then(function () {
+        big.animate([{ transform: over(), borderRadius: '40px' }, { transform: 'scale(1.045,.965)', offset: .5 }, { transform: 'scale(.978,1.02)', offset: .68 }, { transform: 'scale(1.012,.99)', offset: .83 }, { transform: 'scale(.997,1.002)', offset: .93 }, { transform: 'none' }], { duration: 750, easing: 'ease-out' });
+      });
     }
     img.classList.add('zoomable');
     img.tabIndex = 0;
@@ -67,7 +91,9 @@ function say(en, it) { return document.documentElement.lang.indexOf('it') === 0 
     home();
     requestAnimationFrame(function () { requestAnimationFrame(function () { box.classList.add('ready'); }); });
     box.addEventListener('pointerover', function (e) { var el = e.target.closest(items); if (el) go(el); else if (back && e.target.closest(back)) home(); });
-    box.addEventListener('pointerleave', home);
+    // a finger "leaves" as soon as it lifts, which would pull the drop back before it is seen
+    box.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') home(); });
+    box.addEventListener('pointercancel', home);
     box.addEventListener('focusin', function (e) { var el = e.target.closest(items); if (el) go(el); });
     box.addEventListener('focusout', home);
     box.addEventListener('click', function () { setTimeout(home); });
@@ -256,6 +282,25 @@ function say(en, it) { return document.documentElement.lang.indexOf('it') === 0 
   });
 })();
 
+// Touch screens have no hover: a tap plays the movement, and a link waits just long enough to show it.
+(function () {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var touch = false;
+  addEventListener('pointerdown', function (e) { touch = e.pointerType === 'touch'; }, true);
+  document.addEventListener('click', function (e) {
+    var el = touch && e.target.closest('.card, .series-card, .intro-author, .start, .pager a, .btn, .nav-links a, .nav-logo, .lang, .theme, .filters button, .search, .guess button, .article-content button, .to-top');
+    if (!el) return;
+    el.classList.remove('pressed');
+    void el.offsetWidth; // so a second tap starts the movement again
+    el.classList.add('pressed');
+    setTimeout(function () { el.classList.remove('pressed'); }, 600);
+    var a = el.closest('a[href]');
+    if (!a || e.defaultPrevented || a.target || a.origin !== location.origin || (a.hash && a.pathname === location.pathname)) return;
+    e.preventDefault();
+    setTimeout(function () { location.href = a.href; }, 280);
+  });
+})();
+
 // Home page only: faint numbers, equations, genes and ideas drifting up behind everything. Skipped for readers who ask for less motion.
 (function () {
   if (!document.querySelector('.filters') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -290,7 +335,7 @@ function say(en, it) { return document.documentElement.lang.indexOf('it') === 0 
   var seen = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) { e.target.classList.toggle('playing', e.intersectionRatio >= 0.6); });
   }, { threshold: [0, 0.6] });
-  document.querySelectorAll('.card, .series-card, .start, .nav-logo').forEach(function (el) { seen.observe(el); });
+  document.querySelectorAll('.card, .series-card, .intro-author, .start, .nav-logo').forEach(function (el) { seen.observe(el); });
 })();
 
 // "Guess first" boxes: pick an answer, then see the real one.
