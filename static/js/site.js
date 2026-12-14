@@ -351,6 +351,32 @@ function say(en, it) { return document.documentElement.lang.indexOf('it') === 0 
   addEventListener('wheel', start, { passive: true });
 })();
 
+// Charts drawn by R have a fixed width. On a narrow screen, redraw them to fit, legend on top.
+(function () {
+  var fit = function () {
+    if (!window.Plotly) return;
+    document.querySelectorAll('.article-content .plotly.html-widget').forEach(function (el) {
+      var width = el.parentElement.clientWidth;
+      // every chart on a phone, and on a wider screen only one drawn wider than its column.
+      // Once per width: an iPhone sends "resize" whenever its toolbar slides away
+      if (!el._fullLayout || !width || el.dataset.fitted === String(width) || (innerWidth >= 600 && el._fullLayout.width <= width)) return;
+      el.dataset.fitted = width;
+      el.style.width = '100%';
+      el.style.height = Math.round(Math.max(380, width * 1.25)) + 'px';
+      Plotly.relayout(el, {
+        width: width, height: parseInt(el.style.height, 10),
+        'margin.l': 36, 'margin.r': 8,
+        'legend.orientation': 'h', 'legend.x': 0, 'legend.xanchor': 'left', 'legend.y': 1.02, 'legend.yanchor': 'bottom',
+        'legend.title.text': ''
+      });
+      Plotly.restyle(el, { 'marker.size': 7 }); // dots sized for a wide chart would pile up here
+    });
+  };
+  addEventListener('load', function () { setTimeout(fit, 50); });
+  addEventListener('resize', fit);
+  document.addEventListener('toggle', fit, true); // a chart inside a box that has just been opened
+})();
+
 // "Guess first" boxes: pick an answer, then see the real one.
 document.querySelectorAll('.guess').forEach(function (box) {
   var it = document.documentElement.lang.indexOf('it') === 0, why = box.querySelector('.guess-a');

@@ -795,3 +795,11 @@ dialog.zoom img { border-radius: var(--r); box-shadow: 0 0 0 8px #ffffff24, 0 0 
   .ds-num { grid-column: 2; grid-row: 1; justify-self: end; align-self: start; font-weight: 600; }
   .ds-track { grid-column: 1 / -1; grid-row: 2; }
 }
+/* phones: nothing in a post is wider than the screen; chart buttons are for a mouse */
+@media (max-width: 599px) { .article-content .html-widget { max-width: 100%; } .article-content .modebar { display: none; } }
+/* phones: ragged right text (justified lines leave holes in a narrow column, as Apple avoids) and tighter tables */
+@media (max-width: 599px) {
+  .article-content p, .article-content li, .article-content dd, .intro-author-text { text-align: left; }
+  .article-content table { font-size: .8125rem; }
+  .article-content th, .article-content td { padding: 8px 6px; text-align: left; vertical-align: top; overflow-wrap: break-word; }
+}
