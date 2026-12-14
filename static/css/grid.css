@@ -430,6 +430,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .series-list h2 { font-size: 1.1875rem; margin: 0 0 12px; }
 .series { margin: 0 0 24px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); font-family: var(--sans); }
 .series h2 { margin: 0 0 4px; font-size: 1rem; }
+.series .series-part { margin: 0 0 4px; color: var(--muted); font-size: .875rem; }
 .series ol { margin: 0; padding-left: 1.4em; }
 .series li a { display: flex; align-items: center; min-height: 44px; }
 .series a[aria-current] { font-weight: 700; color: var(--text); text-decoration: none; }

@@ -1,0 +1,10 @@
+{{/* "Part n of total" for a post in a series, or nothing; called with a page */}}
+{{ $p := . }}
+{{ with $p.Params.series }}
+{{ with $p.Site.GetPage (printf "/series/%s" (urlize (index . 0))) }}
+{{ $parts := .Pages.ByDate }}
+{{ $n := 0 }}
+{{ range $i, $x := $parts }}{{ if eq $x.Permalink $p.Permalink }}{{ $n = add $i 1 }}{{ end }}{{ end }}
+{{ if $n }}{{ i18n "seriesPart" (dict "n" $n "total" (len $parts)) }}{{ end }}
+{{ end }}
+{{ end }}

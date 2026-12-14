@@ -12,7 +12,10 @@
     </svg>
   </div>{{ end }}{{ end }}
   <div class="card-text">
-    {{ with $p.Params.tags }}<small>{{ delimit . " · " }}</small>{{ end }}
+    {{ $meta := slice }}
+    {{ with trim (partial "part.html" $p) " \n\t\r" }}{{ $meta = $meta | append . }}{{ end }}
+    {{ with $p.Params.tags }}{{ $meta = $meta | append (delimit . " · ") }}{{ end }}
+    {{ with $meta }}<small>{{ delimit . " · " }}</small>{{ end }}
     <h2>{{ $p.Title }}</h2>
     {{ with $p.Description }}<p>{{ . }}</p>{{ end }}
     <time>{{ with $p.Params.authors }}{{ delimit . " &amp; " | safeHTML }} · {{ end }}{{ time.Format ":date_medium" $p.Date }}</time>

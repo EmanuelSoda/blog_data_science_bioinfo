@@ -33,6 +33,7 @@
     {{ with $.Site.GetPage (printf "/series/%s" (urlize (index . 0))) }}
     <nav class="series" aria-labelledby="series-name">
       <h2 id="series-name">{{ i18n "seriesOne" }} <a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+      {{ with trim (partial "part.html" $) " \n\t\r" }}<p class="series-part">{{ . }}</p>{{ end }}
       <ol>{{ range .Pages.ByDate }}<li><a href="{{ .RelPermalink }}"{{ if eq .Permalink $.Permalink }} aria-current="page"{{ end }}>{{ .Title }}</a></li>{{ end }}</ol>
     </nav>
     {{ end }}

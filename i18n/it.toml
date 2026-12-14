@@ -67,3 +67,5 @@ other = "Serie"
 [seriesParts]
 one = "1 parte"
 other = "{{ .Count }} parti"
+[seriesPart]
+other = "Parte {{ .n }} di {{ .total }}"
