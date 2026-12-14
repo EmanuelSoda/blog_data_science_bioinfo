@@ -1,6 +1,6 @@
 {{/* one post card; called with (dict "page" <page> "site" $.Site "badge" <optional text>) */}}
 {{ $p := .page }}
-<a class="card" href="{{ $p.RelPermalink }}" data-topics="{{ with $p.File }}{{ delimit (index $.site.Params.topics .ContentBaseName | default slice) " " }}{{ end }}">
+<a class="card{{ if .again }} again{{ end }}" href="{{ $p.RelPermalink }}" data-topics="{{ with $p.File }}{{ delimit (index $.site.Params.topics .ContentBaseName | default slice) " " }}{{ end }}">
   {{ with .badge }}<span class="badge">{{ . }}</span>{{ end }}
   {{ $img := "" }}{{ with $p.Params.image }}{{ $img = $p.Resources.GetMatch (print "index_files/figure-html/" .) }}{{ end }}
   {{ $base := "" }}{{ with $p.File }}{{ $base = .ContentBaseName }}{{ end }}{{ $cover := printf "images/covers/%s.svg" $base }}

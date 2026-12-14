@@ -563,3 +563,10 @@ html:has(dialog.zoom[open]) { overflow: hidden; }
 @media (prefers-contrast: more) {
   .nav, .start, .filters, .search, .to-top, .toc-inline, .toc-side, dialog.zoom button { background: var(--card); border-color: var(--text); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
+/* home: the two latest posts are not repeated below, unless a search or filter is on */
+main:not(.searching) .grid.posts .card.again, main:not(.searching) .when-searching, .searching .when-browsing { display: none; }
+/* phones: the series are one row to swipe, with the next tile peeking in */
+@media (max-width: 599px) {
+  .toolbar ~ .series-list .series-cards { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 2px; }
+  .toolbar ~ .series-list .series-card { flex: 0 0 44%; scroll-snap-align: start; }
+}

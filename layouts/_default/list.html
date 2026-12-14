@@ -60,9 +60,9 @@
   {{/* a series reads from part one, everything else newest first */}}
   {{ $ordered := slice }}{{ if eq .Section "series" }}{{ if eq .Kind "term" }}{{ $ordered = $pages.ByDate }}{{ end }}{{ else }}{{ with $pages }}{{ $ordered = .ByDate.Reverse }}{{ end }}{{ end }}
   {{/* the home page's full list keeps the latest two as well, so that search and filters find them */}}
-  {{ if .IsHome }}<h2 class="home-h">{{ i18n "allPosts" }}</h2>{{ end }}
+  {{ if .IsHome }}<h2 class="home-h"><span class="when-browsing">{{ i18n "morePosts" }}</span><span class="when-searching">{{ i18n "allPosts" }}</span></h2>{{ end }}
   <div class="grid posts">
-    {{ range $ordered }}{{ partial "card.html" (dict "page" . "site" $.Site) }}{{ end }}
+    {{ range $ordered }}{{ partial "card.html" (dict "page" . "site" $.Site "again" (and $.IsHome (in $featuredLinks .RelPermalink))) }}{{ end }}
   </div>
   {{ if .IsHome }}
   <section class="meet">
