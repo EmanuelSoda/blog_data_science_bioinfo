@@ -1,0 +1,151 @@
+HOW TO WRITE A POST LIKE THE OTHERS
+For Mary
+
+There are three parts:
+  1. The style
+  2. The skeleton to copy
+  3. The checklist before publishing
+
+Tip: if you use an AI assistant, give it this whole file, your idea or code,
+and ask it to follow it. The best example to copy from is:
+  content/post/2026-12-14-pineapple-police/index.Rmd
+
+
+============================================================
+1. THE STYLE
+============================================================
+
+- Tell a light story. Have a character or a problem, and talk to the reader as "you".
+- Explain the idea first, then give it its technical name.
+- After every output or figure, say what it means, inside the story.
+  Not a "how to read this" list.
+- Use everyday comparisons and short sentences.
+- One question per post. Say the answer plainly at the end.
+- If data is simulated or invented, say so at the top.
+- Put the maths and long code that not everyone needs in a "For the curious" box.
+- Every number in the text must match what the code prints.
+- If a drawing shows the same things twice, show the same items in the same number.
+
+
+============================================================
+2. THE SKELETON
+============================================================
+
+Make this folder (date + title in small letters with dashes):
+
+  content/post/2027-01-15-my-post-title/
+
+Put a file called index.Rmd in it, copy everything between the two lines
+below, and replace what is in CAPITALS.
+
+---------------------------- COPY FROM HERE ----------------------------
+---
+title: "YOUR TITLE"
+author: "Maria Nucera"
+date: "2027-01-15T00:00:00+01:00"
+slug: "your-title-with-dashes"
+authors:
+- Maria Nucera
+description: "ONE OR TWO SENTENCES. A HOOK, NOT A SUMMARY."
+categories: []
+tags:
+- FIRST TAG
+- SECOND TAG
+# only if the post is part of a series:
+# series: ["NAME OF THE SERIES"]
+short:
+- "THE QUESTION?"
+- "HOW YOU ANSWERED IT, IN ONE LINE."
+- "THE ANSWER, WITH THE MAIN NUMBER."
+---
+
+> **A note before we start.** SAY IF THE DATA OR STORY IS INVENTED.
+
+# THE PROBLEM
+
+START THE STORY HERE. WHO HAS A PROBLEM, AND WHY SHOULD WE CARE?
+
+![DESCRIBE THE PICTURE FOR SOMEONE WHO CANNOT SEE IT.](/images/MYPOST/problem.svg)
+
+You have two questions to answer:
+
+1. FIRST QUESTION?
+2. SECOND QUESTION?
+
+# THE IDEA
+
+EXPLAIN IT WITH AN EVERYDAY COMPARISON, THEN NAME IT.
+
+<div class="defbox" role="note">
+<p class="defbox-title">Definition: THE TERM</p>
+<p>THE DEFINITION IN PLAIN WORDS.</p>
+</div>
+
+<details class="curious">
+<summary>For the curious: WHERE THE IDEA COMES FROM</summary>
+
+EXTRA HISTORY OR MATHS, WITH A LINK TO THE PAPER.
+
+</details>
+
+# LET US TRY IT
+
+<div class="guess" role="group" aria-label="Guess first" hidden>
+<p class="guess-q"><strong>Guess first</strong> YOUR QUESTION?</p>
+<div class="guess-options"><button type="button" aria-pressed="false">WRONG ANSWER</button><button type="button" data-ok aria-pressed="false">RIGHT ANSWER</button><button type="button" aria-pressed="false">WRONG ANSWER</button></div>
+<p class="guess-a" role="status" hidden>WHY THAT IS THE ANSWER.</p>
+</div>
+
+```{r}
+# COMMENT THE CODE SO A BEGINNER CAN FOLLOW IT
+set.seed(42)
+```
+
+SAY WHAT CAME OUT, AS PART OF THE STORY.
+
+# WHAT WE LEARNED
+
+THE ANSWER IN PLAIN WORDS. SAY WHAT THIS DOES NOT PROVE.
+
+# References
+
+- AUTHOR (YEAR). TITLE. LINK.
+---------------------------- COPY TO HERE ----------------------------
+
+
+============================================================
+3. BEFORE PUBLISHING
+============================================================
+
+[ ] Knit the post, so index.html is created next to index.Rmd.
+    The website shows index.html, so commit both files.
+
+[ ] Italian version: index.it.html in the same folder.
+
+[ ] Pictures: in static/images/MYPOST/, each with a description.
+
+[ ] Cover (the drawing on the card): an SVG, 400 x 200, at
+      static/images/covers/2027-01-15-my-post-title.svg
+    Same name as the post folder. To make it move when pointed at,
+    add a few lines in static/css/grid.css (search for "data-cover").
+
+[ ] Social picture (shown when the link is shared): a PNG at
+      static/images/social/2027-01-15-my-post-title.png
+
+[ ] Topic filter: in config.yaml, under "topics:", add one line, for example
+      2027-01-15-my-post-title: [R, genetics]
+    Choose from: R, Python, genetics, ml, stats, puzzles.
+
+[ ] Hard words get a short definition when pointed at. Add new ones,
+    in English and Italian, in static/js/glossary.js.
+
+[ ] README.md: add a row to the table of posts.
+
+[ ] Read it on your phone size too: nothing should run off the side.
+
+[ ] Run git pull first, then push. Pushing to main publishes the post.
+
+These appear by themselves, so you do not add them:
+  the "By Mary" label, "Part N" for a series, the reading time,
+  "The short version" box (from "short:"), "Cite this post",
+  "Read next", comments and the table of contents.
