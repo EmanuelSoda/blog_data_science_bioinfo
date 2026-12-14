@@ -5,6 +5,20 @@
   {{ $pages := .Pages }}
   {{/* Hello World is pinned under the headline, so it stays out of the home grid */}}
   {{ if .IsHome }}{{ $pages = where (where .Site.RegularPages "Section" "post") "Slug" "ne" "hello-world" }}{{ end }}
+  {{/* on the home page, the newest post of each author gets a card above the grid, and leaves the grid */}}
+  {{ $featured := slice }}
+  {{ $featuredLinks := slice }}
+  {{ if .IsHome }}
+    {{ range slice "Emanuel Soda" "Maria Rosaria Nucera" }}
+      {{ $first := "Emanuel" }}{{ if eq . "Maria Rosaria Nucera" }}{{ $first = "Maria Rosaria" }}{{ end }}
+      {{ range first 1 (where $pages.ByDate.Reverse "Params.authors" "intersect" (slice .)) }}
+        {{ if not (in $featuredLinks .RelPermalink) }}
+          {{ $featured = $featured | append (dict "page" . "badge" (i18n "latest" $first)) }}
+          {{ $featuredLinks = $featuredLinks | append .RelPermalink }}
+        {{ end }}
+      {{ end }}
+    {{ end }}
+  {{ end }}
   {{ if .IsHome }}
   <header class="intro">
     <p class="kicker">{{ i18n "kicker" }}</p>
@@ -22,7 +36,7 @@
     {{ end }}
   </header>
   {{ end }}
-  {{ if eq .Kind "term" }}<header class="intro"><p class="kicker">{{ i18n "author" }}</p><h1>{{ .Title }}</h1></header>{{ end }}
+  {{ if eq .Kind "term" }}<header class="intro"><p class="kicker">{{ if eq .Data.Singular "series" }}{{ i18n "seriesOne" }}{{ else }}{{ i18n "author" }}{{ end }}</p><h1>{{ .Title }}</h1></header>{{ end }}
   {{ if .IsHome }}
   <div class="toolbar">
     <div class="filters" role="group" aria-label="{{ i18n "filter" }}" hidden>
@@ -33,27 +47,17 @@
   </div>
   <p class="none" role="status" hidden>{{ i18n "noResults" }}</p>
   {{ end }}
+  {{ if $featured }}
+  <div class="grid latest">
+    {{ range $featured }}{{ partial "card.html" (dict "page" .page "site" $.Site "badge" .badge) }}{{ end }}
+  </div>
+  {{ end }}
+  {{ if .IsHome }}{{ partial "series.html" . }}{{ end }}
+  {{ if and (eq .Kind "taxonomy") (eq .Data.Plural "series") }}{{ partial "series.html" . }}{{ $pages = slice }}{{ end }}
+  {{/* a series reads from part one, everything else newest first */}}
+  {{ $ordered := slice }}{{ if eq .Section "series" }}{{ if eq .Kind "term" }}{{ $ordered = $pages.ByDate }}{{ end }}{{ else }}{{ with $pages }}{{ $ordered = .ByDate.Reverse }}{{ end }}{{ end }}
   <div class="grid">
-    {{ range $i, $p := $pages.ByDate.Reverse }}
-    <a class="card{{ if and $.IsHome (eq $i 0) }} hero{{ end }}" href="{{ .RelPermalink }}" data-topics="{{ with $p.File }}{{ delimit (index $.Site.Params.topics .ContentBaseName | default slice) " " }}{{ end }}">
-      {{ if and $.IsHome (eq $i 0) }}<span class="badge">{{ i18n "latest" }}</span>{{ end }}
-      {{ $img := "" }}{{ with .Params.image }}{{ $img = $p.Resources.GetMatch (print "index_files/figure-html/" .) }}{{ end }}
-      {{ $base := "" }}{{ with $p.File }}{{ $base = .ContentBaseName }}{{ end }}{{ $cover := printf "images/covers/%s.svg" $base }}
-      {{ if fileExists (print "static/" $cover) }}{{ readFile (print "static/" $cover) | replaceRE "<svg " (printf `<svg class="cover" data-cover="%s" aria-hidden="true" focusable="false" ` $base) | safeHTML }}{{ else }}{{ with $img }}<img src="{{ .RelPermalink }}" alt="" loading="lazy">{{ else }}<div class="noimg" aria-hidden="true">
-        <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" focusable="false">
-          <path class="a" d="M0 170C70 170 90 45 150 45S230 170 300 170H400"/>
-          <path class="b" d="M0 170H110C180 170 200 80 260 80S330 170 400 170"/>
-          <path class="axis" d="M0 170H400"/>
-        </svg>
-      </div>{{ end }}{{ end }}
-      <div class="card-text">
-        {{ with .Params.tags }}<small>{{ delimit . " · " }}</small>{{ end }}
-        <h2>{{ .Title }}</h2>
-        {{ with .Description }}<p>{{ . }}</p>{{ end }}
-        <time>{{ with .Params.authors }}{{ delimit . " &amp; " | safeHTML }} · {{ end }}{{ time.Format ":date_medium" .Date }}</time>
-      </div>
-    </a>
-    {{ end }}
+    {{ range $ordered }}{{ if not (in $featuredLinks .RelPermalink) }}{{ partial "card.html" (dict "page" . "site" $.Site) }}{{ end }}{{ end }}
   </div>
   {{ if .IsHome }}
   <section class="meet">

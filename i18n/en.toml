@@ -21,7 +21,7 @@ other = "Filter posts by topic"
 [all]
 other = "All"
 [latest]
-other = "Latest post"
+other = "Latest by {{ . }}"
 [meet]
 other = "Meet the two of us"
 [pros]
@@ -60,3 +60,10 @@ other = "How"
 other = "Answer"
 [emailEmanuel]
 other = "Email Emanuel"
+[series]
+other = "Series"
+[seriesOne]
+other = "Series"
+[seriesParts]
+one = "1 part"
+other = "{{ .Count }} parts"

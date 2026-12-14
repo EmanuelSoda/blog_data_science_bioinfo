@@ -28,6 +28,16 @@
     </aside>
     {{ end }}
 
+    {{/* parts in the order they were published */}}
+    {{ with .Params.series }}
+    {{ with $.Site.GetPage (printf "/series/%s" (urlize (index . 0))) }}
+    <nav class="series" aria-labelledby="series-name">
+      <h2 id="series-name">{{ i18n "seriesOne" }} <a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+      <ol>{{ range .Pages.ByDate }}<li><a href="{{ .RelPermalink }}"{{ if eq .Permalink $.Permalink }} aria-current="page"{{ end }}>{{ .Title }}</a></li>{{ end }}</ol>
+    </nav>
+    {{ end }}
+    {{ end }}
+
     {{ if $hasToc }}
     <details class="toc toc-inline">
       <summary>{{ i18n "toc" }}</summary>

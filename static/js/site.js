@@ -51,11 +51,10 @@ function say(en, it) { return document.documentElement.lang.indexOf('it') === 0 
     var plain = function (t) { return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
     var show = function () {
       var shown = 0;
-      document.querySelectorAll('.grid .card').forEach(function (card, i) {
+      document.querySelectorAll('.grid .card').forEach(function (card) {
         var text = plain(card.textContent + ' ' + (full[card.getAttribute('href')] || ''));
         card.hidden = (!!topic && card.dataset.topics.split(' ').indexOf(topic) < 0) ||
           !words.every(function (w) { return text.indexOf(w) > -1; });
-        card.classList.toggle('hero', !topic && !words.length && i === 0);
         if (!card.hidden) shown++;
       });
       document.querySelector('.none').hidden = shown > 0;

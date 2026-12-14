@@ -21,7 +21,7 @@ other = "Filtra gli articoli per argomento"
 [all]
 other = "Tutti"
 [latest]
-other = "Ultimo articolo"
+other = "Ultimo di {{ . }}"
 [meet]
 other = "Conosci noi due"
 [pros]
@@ -60,3 +60,10 @@ other = "Come"
 other = "Risposta"
 [emailEmanuel]
 other = "Scrivi a Emanuel"
+[series]
+other = "Serie"
+[seriesOne]
+other = "Serie"
+[seriesParts]
+one = "1 parte"
+other = "{{ .Count }} parti"

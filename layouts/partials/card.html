@@ -1,0 +1,20 @@
+{{/* one post card; called with (dict "page" <page> "site" $.Site "badge" <optional text>) */}}
+{{ $p := .page }}
+<a class="card" href="{{ $p.RelPermalink }}" data-topics="{{ with $p.File }}{{ delimit (index $.site.Params.topics .ContentBaseName | default slice) " " }}{{ end }}">
+  {{ with .badge }}<span class="badge">{{ . }}</span>{{ end }}
+  {{ $img := "" }}{{ with $p.Params.image }}{{ $img = $p.Resources.GetMatch (print "index_files/figure-html/" .) }}{{ end }}
+  {{ $base := "" }}{{ with $p.File }}{{ $base = .ContentBaseName }}{{ end }}{{ $cover := printf "images/covers/%s.svg" $base }}
+  {{ if fileExists (print "static/" $cover) }}{{ readFile (print "static/" $cover) | replaceRE "<svg " (printf `<svg class="cover" data-cover="%s" aria-hidden="true" focusable="false" ` $base) | safeHTML }}{{ else }}{{ with $img }}<img src="{{ .RelPermalink }}" alt="" loading="lazy">{{ else }}<div class="noimg" aria-hidden="true">
+    <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" focusable="false">
+      <path class="a" d="M0 170C70 170 90 45 150 45S230 170 300 170H400"/>
+      <path class="b" d="M0 170H110C180 170 200 80 260 80S330 170 400 170"/>
+      <path class="axis" d="M0 170H400"/>
+    </svg>
+  </div>{{ end }}{{ end }}
+  <div class="card-text">
+    {{ with $p.Params.tags }}<small>{{ delimit . " · " }}</small>{{ end }}
+    <h2>{{ $p.Title }}</h2>
+    {{ with $p.Description }}<p>{{ . }}</p>{{ end }}
+    <time>{{ with $p.Params.authors }}{{ delimit . " &amp; " | safeHTML }} · {{ end }}{{ time.Format ":date_medium" $p.Date }}</time>
+  </div>
+</a>
