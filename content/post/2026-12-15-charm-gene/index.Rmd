@@ -64,6 +64,17 @@ You have two questions to answer:
 
 This is the first of four posts. We build one fictional study and keep it for the whole series. By the end we will have run a small genome-wide study and built a "DNA score" for the app. We are not looking for real attractiveness genes. We are learning the methods that geneticists use for real traits, from height to heart disease.
 
+# Who Else Judges Looks?
+
+Before trusting a panel's scores, you might wonder whether beauty is just in the eye of the beholder. Researchers have asked some unusual judges:
+
+- **Newborn babies.** Infants less than 3 days old were shown pairs of faces. They looked longer at the face that adults had rated more attractive ([Slater et al., 1998](https://doi.org/10.1016/S0163-6383(98)90011-X)). Babies of 2 to 8 months did the same ([Langlois et al., 1987](https://doi.org/10.1037/0012-1649.23.3.363)). Nobody had told them about magazines yet.
+- **Monkeys.** Female rhesus macaques looked longer at photos of males whose faces had been made redder ([Waitt et al., 2003](https://doi.org/10.1098/rsbl.2003.0065)). For a macaque, red is the new handsome.
+- **Zebra finches.** Give a male a red leg band and females prefer him. Light blue or light green bands make both males and females less popular ([Burley et al., 1982](https://doi.org/10.1016/S0003-3472(82)80055-9)). The right jewellery really does help.
+- **Fish.** Female platyfish preferred males that scientists had fitted with artificial swords on their tails, although platyfish males have no swords at all. Their sword-wearing cousins, the swordtails, are thought to have evolved the sword to please a taste that was already there ([Basolo, 1990](https://doi.org/10.1126/science.250.4982.808)).
+
+So judges of looks agree more than you might expect, even when they are a few days old or covered in feathers. That makes an attractiveness score worth studying. It does not show that any of it is genetic, which is the question for the rest of this series.
+
 # A Spelling Difference in the DNA
 
 DNA is a text written with four letters: A, C, G and T. Two people's texts are almost identical, but here and there one letter differs. At a given spot, you might read an **A** where your neighbour reads a **G**.
@@ -289,3 +300,11 @@ Copy the code above into a Python notebook and change one thing at a time:
 Dr Cupido is not convinced. "If one gene adds a quarter of a point," she says, "a hundred genes must add twenty-five."
 
 In *Is Pretty Privilege in Your Genes?*, we look at all 20 variants that shape the score, and at the word she keeps misusing: **heritability**.
+
+# References
+
+- Basolo AL (1990). Female preference predates the evolution of the sword in swordtail fish. *Science* 250, 808–810. <https://doi.org/10.1126/science.250.4982.808>
+- Burley N, Krantzberg G, Radman P (1982). Influence of colour-banding on the conspecific preferences of zebra finches. *Animal Behaviour* 30, 444–455. <https://doi.org/10.1016/S0003-3472(82)80055-9>
+- Langlois JH, Roggman LA, Casey RJ, et al. (1987). Infant preferences for attractive faces: rudiments of a stereotype? *Developmental Psychology* 23, 363–369. <https://doi.org/10.1037/0012-1649.23.3.363>
+- Slater A, Von der Schulenburg C, Brown E, et al. (1998). Newborn infants prefer attractive faces. *Infant Behavior and Development* 21, 345–354. <https://doi.org/10.1016/S0163-6383(98)90011-X>
+- Waitt C, Little AC, Wolfensohn S, et al. (2003). Evidence from rhesus macaques suggests that male coloration plays a role in female primate mate choice. *Proceedings of the Royal Society B* 270 (Suppl. 2), S144–S146. <https://doi.org/10.1098/rsbl.2003.0065>
