@@ -1,0 +1,290 @@
+---
+title: "Il gene del fascino"
+author: "Maria Nucera"
+date: "2026-12-15T00:10:00+01:00"
+slug: "charm-gene"
+authors:
+- Maria Nucera
+description: "La fondatrice di un'app di incontri è sicura che una sola lettera del DNA renda irresistibili. Un singolo SNP può renderti più attraente?"
+categories: []
+tags:
+- SNP
+- genotipo
+- regressione lineare
+- simulazione
+series: ["La genetica dell'attrazione"]
+short:
+- "Una sola variante genetica, il «gene del fascino», rende le persone più attraenti?"
+- "Simuliamo 8.000 volontari in Python e facciamo una regressione del loro voto sulla variante."
+- "Ogni copia aggiunge 0,25 punti, le prove sono schiaccianti, eppure la variante spiega solo il 2% delle differenze."
+editor_options:
+  chunk_output_type: console
+---
+
+
+
+<blockquote>
+<p><strong>Nessuno è stato giudicato per scrivere questo articolo.</strong> L’app, la sua fondatrice, i volontari e i loro voti sono inventati, e tutti i numeri escono da una simulazione eseguita da questa pagina. La statistica, invece, è quella vera della ricerca genetica moderna.</p>
+</blockquote>
+<div id="una-fondatrice-con-una-teoria" class="section level1">
+<h1>Una fondatrice con una teoria</h1>
+<p>La dottoressa Valentina Cupido gestisce un’app di incontri che si chiama <em>Love at First SNP</em>. Ha una teoria e l’ha ripetuta in ogni intervista: da qualche parte nel nostro DNA c’è un <strong>gene del fascino</strong>. Chi lo porta è semplicemente più attraente.</p>
+<p>Per dimostrarlo ha reclutato 8.000 volontari. Ognuno ha dato un campione di saliva e una foto, e una giuria ha votato la foto da 0 a 10. Lavori da poco con i dati dell’app, e il foglio di calcolo è appena arrivato sulla tua scrivania.</p>
+<div class="float">
+<img src="/images/attraction/p1-lineup.svg" alt="Tre volontari: uno senza copie della variante del fascino, uno con una copia e uno con due. Più copie, più fascino, almeno nella testa della dottoressa Cupido." />
+<div class="figcaption">Tre volontari: uno senza copie della variante del fascino, uno con una copia e uno con due. Più copie, più fascino, almeno nella testa della dottoressa Cupido.</div>
+</div>
+<p>Hai due domande a cui rispondere:</p>
+<ol style="list-style-type: decimal">
+<li>Chi porta la variante del fascino ottiene davvero voti più alti?</li>
+<li>Se sì, quanto ci dice la variante su una singola persona?</li>
+</ol>
+<p>Questo è il primo di quattro articoli. Costruiamo un unico studio inventato e lo teniamo per tutta la serie. Alla fine avremo fatto un piccolo studio sull’intero genoma e costruito un «punteggio DNA» per l’app. Non cerchiamo veri geni della bellezza: impariamo i metodi che i genetisti usano per caratteri reali, dall’altezza alle malattie cardiache.</p>
+</div>
+<div id="un-errore-di-battitura-nel-dna" class="section level1">
+<h1>Un errore di battitura nel DNA</h1>
+<p>Il DNA è un testo scritto con quattro lettere: A, C, G e T. I testi di due persone sono quasi identici, ma qua e là una lettera cambia. In un certo punto tu potresti leggere una <strong>A</strong> dove il tuo vicino legge una <strong>G</strong>.</p>
+<div class="defbox" role="note">
+<p class="defbox-title">
+Definizione: SNP
+</p>
+<p>
+Un <strong>polimorfismo a singolo nucleotide</strong>, o SNP (si legge «snip»), è una posizione del genoma in cui le persone possono avere lettere diverse. Ogni versione si chiama <strong>allele</strong>.
+</p>
+</div>
+<p>Hai due copie di ogni cromosoma, una da ciascun genitore, quindi in ogni SNP hai due lettere. Chiamiamo <strong>G</strong> l’<em>allele effetto</em>, quello che sospettiamo aggiunga fascino. Allora ogni persona ne ha 0, 1 o 2 copie:</p>
+<table>
+<thead>
+<tr class="header">
+<th align="center">Genotipo</th>
+<th align="center">Copie dell’allele effetto</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center">AA</td>
+<td align="center">0</td>
+</tr>
+<tr class="even">
+<td align="center">AG</td>
+<td align="center">1</td>
+</tr>
+<tr class="odd">
+<td align="center">GG</td>
+<td align="center">2</td>
+</tr>
+</tbody>
+</table>
+<p>Quel numero di copie è il <strong>dosaggio genotipico</strong>. Trasforma le lettere in numeri, e alla statistica servono numeri.</p>
+<details class="curious">
+<summary>
+Per i curiosi: perché due copie?
+</summary>
+<p>Gli esseri umani sono <em>diploidi</em>: abbiamo 23 coppie di cromosomi. Le prime 22 coppie, gli <em>autosomi</em>, hanno due copie uguali. I cromosomi sessuali, X e Y, sono un caso a parte che qui ignoriamo. Quando uno SNP ha solo due lettere possibili si dice <em>biallelico</em>, e il dosaggio 0, 1 o 2 lo descrive del tutto. La più rara delle due lettere è l’<em>allele minore</em>, e quanto spesso compare in una popolazione è la <strong>frequenza dell’allele minore</strong>, o MAF.</p>
+</details>
+</div>
+<div id="costruiamo-i-volontari" class="section level1">
+<h1>Costruiamo i volontari</h1>
+<p>Dati veri porrebbero problemi di privacy, e non sapremmo mai la risposta giusta. Così <strong>simuliamo</strong> lo studio. Siccome le regole le scriviamo noi, dopo potremo controllare se i nostri metodi le ritrovano.</p>
+<p>Le regole sono queste:</p>
+<ul>
+<li>Ogni volontario viene misurato in <strong>200 SNP</strong>.</li>
+<li><strong>20</strong> di questi cambiano davvero il voto: lo SNP 1, il gene del fascino, e altri 19 scelti a caso. Gli altri 180 non fanno nulla.</li>
+<li>Ogni copia dell’allele del fascino aggiunge <strong>0,25 punti</strong>. Il suo allele si trova sul 30% dei cromosomi.</li>
+<li>Un secondo ingrediente, lo <strong>stile</strong> il giorno della foto (taglio di capelli, camicia, buona luce), sposta anche lui il voto.</li>
+<li>Il resto è fortuna: l’umore della giuria, l’angolo della foto, tutto quello che non abbiamo misurato.</li>
+<li>Regoliamo la forza della fortuna in modo che i geni spieghino il <strong>35%</strong> delle differenze tra le persone. La seconda parte spiega che cosa vuol dire.</li>
+</ul>
+<pre class="python"><code>import numpy as np
+import pandas as pd
+import statsmodels.api as sm
+
+np.random.seed(42)                     # fixed seed: the same volunteers every time
+
+n = 8000                               # volunteers
+n_snps = 200                           # genetic variants measured on each of them
+
+# How common the effect allele of each SNP is: between 5% and 50%
+mafs = np.random.uniform(0.05, 0.50, n_snps)
+mafs[0] = 0.30                         # SNP 1, the &quot;charm gene&quot;: 30%
+
+# Each person gets 0, 1 or 2 copies of every effect allele
+G = np.random.binomial(2, mafs, size=(n, n_snps))
+
+# Centre the dosages, so that the average person gets a genetic value of 0
+G_centered = G - 2 * mafs
+
+# Genetic effects: SNP 1 plus 19 other SNPs chosen at random. The other 180 do nothing.
+beta = np.zeros(n_snps)
+others = np.random.choice(np.arange(1, n_snps), size=19, replace=False)
+beta[others] = np.random.normal(0, 0.2, size=19)
+beta[0] = 0.25                         # each copy of the charm allele adds 0.25 points
+
+# The genetic part of every person&#39;s score
+genetic_value = G_centered @ beta
+
+# Style on the day of the photo: a standardised score, mean 0, standard deviation 1
+environment = np.random.normal(0, 1, n)
+environment_effect = 0.4 * environment
+
+# Pick the leftover noise so that genes explain 35% of the variation
+var_g = np.var(genetic_value)
+target_h2 = 0.35
+var_non_genetic = var_g * (1 - target_h2) / target_h2
+residual_var = var_non_genetic - np.var(environment_effect)
+residual = np.random.normal(0, np.sqrt(residual_var), n)
+
+# The attractiveness score: an average of 5 plus genes, style and luck
+phenotype = 5 + genetic_value + environment_effect + residual
+
+# One table: one row per volunteer, then one column per SNP
+df = pd.concat([
+    pd.DataFrame({&quot;attractiveness&quot;: phenotype, &quot;environment&quot;: environment}),
+    pd.DataFrame(G, columns=[f&quot;SNP_{j+1}&quot; for j in range(n_snps)]),
+], axis=1)
+
+print(df.shape[0], &quot;volunteers,&quot;, n_snps, &quot;SNPs,&quot;,
+      f&quot;scores from {phenotype.min():.1f} to {phenotype.max():.1f}, average {phenotype.mean():.1f}&quot;)</code></pre>
+<pre><code>## 8000 volunteers, 200 SNPs, scores from 0.5 to 9.4, average 5.0</code></pre>
+<p>La matrice dei genotipi <code>G</code> ha 8.000 righe, una per volontario, e 200 colonne, una per SNP. Tutti i voti cadono tra 0 e 10, come quelli di una vera giuria.</p>
+<div class="dataset" role="group" aria-label="Lo studio in breve">
+<p class="ds-title">
+Lo studio in breve
+</p>
+<ul class="ds-stats">
+<li>
+<strong>8.000</strong> <span>volontari</span><small>una foto e un campione di saliva ciascuno</small>
+</li>
+<li>
+<strong>200</strong> <span>SNP</span><small>misurati su tutti</small>
+</li>
+<li>
+<strong>20</strong> <span>che contano</span><small>un segreto fino alla terza parte</small>
+</li>
+</ul>
+<ul class="ds-list ds-plain">
+<li>
+<span class="ds-name"><strong>AA · 0 copie</strong><small>3.916 volontari</small></span><span class="ds-meter"><span class="ds-label">Voto medio</span><span class="ds-track" aria-hidden="true"><span style="width:48.4%"></span></span><span class="ds-num">4,84</span></span>
+</li>
+<li>
+<span class="ds-name"><strong>AG · 1 copia</strong><small>3.341 volontari</small></span><span class="ds-meter"><span class="ds-label">Voto medio</span><span class="ds-track" aria-hidden="true"><span style="width:51.1%"></span></span><span class="ds-num">5,11</span></span>
+</li>
+<li>
+<span class="ds-name"><strong>GG · 2 copie</strong><small>743 volontari</small></span><span class="ds-meter"><span class="ds-label">Voto medio</span><span class="ds-track" aria-hidden="true"><span style="width:53.1%"></span></span><span class="ds-num">5,31</span></span>
+</li>
+</ul>
+<p class="ds-note">
+Due copie sono più rare di nessuna, perché l’allele del fascino si trova solo sul 30% dei cromosomi. Il voto medio sale di circa un quarto di punto per ogni copia.
+</p>
+</div>
+</div>
+<div id="il-gene-del-fascino-a-processo" class="section level1">
+<h1>Il gene del fascino a processo</h1>
+<p>L’affermazione della dottoressa Cupido, nella lingua della statistica, è un’<strong>ipotesi</strong>: chi ha più copie dell’allele del fascino ha voti più alti. Il test più semplice è tracciare la retta che passa meglio tra i voti in funzione del numero di copie. È una <strong>regressione lineare</strong>:</p>
+<p><span class="math display">\[
+\text{voto} = \beta_0 + \beta_1 \times \text{copie} + \text{rumore}
+\]</span></p>
+<p><span class="math inline">\(\beta_1\)</span> è la pendenza: quanti punti aggiunge, in media, una copia in più.</p>
+<div class="guess" role="group" aria-label="Prova a indovinare" hidden="">
+<p class="guess-q">
+<strong>Prova a indovinare</strong> La variante del fascino funziona davvero: ogni copia aggiunge 0,25 punti. Quanta parte delle differenze tra gli 8.000 voti spiega?
+</p>
+<div class="guess-options">
+<button type="button" aria-pressed="false">
+Circa il 60%
+</button>
+<button type="button" aria-pressed="false">
+Circa il 20%
+</button>
+<button type="button" data-ok aria-pressed="false">
+Circa il 2%
+</button>
+</div>
+<p class="guess-a" role="status" hidden>
+Circa il 2%. Un quarto di punto è poco rispetto a quanto sono sparpagliati i voti, che vanno da 0,5 a 9,4.
+</p>
+</div>
+<pre class="python"><code>X = sm.add_constant(df[&quot;SNP_1&quot;])         # a column of 1s for the intercept, then the dosage
+model = sm.OLS(df[&quot;attractiveness&quot;], X).fit()
+
+print(f&quot;slope (beta): {model.params[&#39;SNP_1&#39;]:.3f} points per copy&quot;)
+print(f&quot;p-value:      {model.pvalues[&#39;SNP_1&#39;]:.1e}&quot;)
+print(f&quot;R-squared:    {model.rsquared:.3f}&quot;)</code></pre>
+<pre><code>## slope (beta): 0.252 points per copy
+## p-value:      3.3e-35
+## R-squared:    0.019</code></pre>
+<p>Tre numeri, tre risposte diverse.</p>
+<ul>
+<li><strong>La pendenza, 0,25.</strong> Ogni copia in più dell’allele del fascino aggiunge circa un quarto di punto. Noi abbiamo messo 0,25, e la regressione l’ha ritrovato.</li>
+<li><strong>Il p-value, 3,3 × 10<sup>-35</sup>.</strong> Se la variante non facesse nulla, una pendenza così lontana da zero non capiterebbe praticamente mai per caso. Le prove sono schiaccianti.</li>
+<li><strong>R², 0,019.</strong> La variante spiega circa il 2% delle differenze tra le persone. L’altro 98% viene da altro.</li>
+</ul>
+<p>Quindi la dottoressa Cupido ha ragione, e ha anche torto. Il gene del fascino esiste. Solo che fa ben poco.</p>
+<details class="curious">
+<summary>
+Per i curiosi: la tabella completa della regressione
+</summary>
+<p><code>statsmodels</code> stampa un lungo resoconto. Queste sono le righe che contano qui: <code>coef</code> è la pendenza, <code>P&gt;|t|</code> il p-value, e <code>R-squared</code> sta in alto a destra.</p>
+<pre class="python"><code>print(model.summary().tables[0])
+print(model.summary().tables[1])</code></pre>
+<pre><code>##                             OLS Regression Results                            
+## ==============================================================================
+## Dep. Variable:         attractiveness   R-squared:                       0.019
+## Model:                            OLS   Adj. R-squared:                  0.019
+## Method:                 Least Squares   F-statistic:                     154.8
+## Date:                Tue, 15 Dec 2026   Prob (F-statistic):           3.26e-35
+## Time:                        02:29:13   Log-Likelihood:                -12673.
+## No. Observations:                8000   AIC:                         2.535e+04
+## Df Residuals:                    7998   BIC:                         2.536e+04
+## Df Model:                           1                                         
+## Covariance Type:            nonrobust                                         
+## ==============================================================================
+## ==============================================================================
+##                  coef    std err          t      P&gt;|t|      [0.025      0.975]
+## ------------------------------------------------------------------------------
+## const          4.8443      0.018    269.559      0.000       4.809       4.880
+## SNP_1          0.2517      0.020     12.442      0.000       0.212       0.291
+## ==============================================================================</code></pre>
+</details>
+</div>
+<div id="due-copie-non-sono-una-garanzia" class="section level1">
+<h1>Due copie non sono una garanzia</h1>
+<p>Guardiamo i voti veri e propri, divisi per numero di copie.</p>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/boxplot-1.png" alt="Box plots of attractiveness scores for volunteers with 0, 1 and 2 copies of the charm allele. The middle line rises a little with each copy, but the three boxes overlap almost completely." width="720" /></p>
+<p>La linea al centro di ogni scatola sale di un quarto di punto per copia. Ma le scatole si sovrappongono quasi del tutto. Prendi a caso un volontario senza copie e uno con due: quello <strong>senza</strong> allele del fascino è il più attraente dei due il 39% delle volte.</p>
+<div class="float">
+<img src="/images/attraction/p1-destiny.svg" alt="I geni non sono un destino: un volontario senza copie dell’allele del fascino può tranquillamente battere uno che ne ha due." />
+<div class="figcaption">I geni non sono un destino: un volontario senza copie dell’allele del fascino può tranquillamente battere uno che ne ha due.</div>
+</div>
+<p>È l’idea più importante di tutta la serie:</p>
+<div class="defbox" role="note">
+<p class="defbox-title">
+I geni spostano le medie, non i destini
+</p>
+<p>
+Una variante con un effetto reale sposta la <strong>media</strong> di un gruppo. Dice molto poco di <strong>una persona</strong> in particolare.
+</p>
+</div>
+</div>
+<div id="che-cosa-abbiamo-imparato" class="section level1">
+<h1>Che cosa abbiamo imparato</h1>
+<p>Il gene del fascino esiste, almeno nella nostra simulazione. La regressione ha trovato il suo effetto, 0,25 punti per copia, con un p-value così piccolo che quasi non entra nella pagina. Questo risponde alla prima domanda: sì, in media chi lo porta ha voti più alti.</p>
+<p>La seconda risposta è quella sorprendente. La stessa variante spiega solo il 2% circa delle differenze tra le persone. Un p-value minuscolo ti dice che un effetto è reale, non che è grande. Con 8.000 volontari anche un effetto piccolo si vede benissimo.</p>
+<p>Che cosa non dimostra: che nella vita reale l’attrattiva abbia a che fare con il DNA. Le regole le abbiamo scritte noi.</p>
+<details class="curious">
+<summary>
+Prova tu
+</summary>
+<p>Copia il codice qui sopra in un notebook Python e cambia una cosa alla volta:</p>
+<ol style="list-style-type: decimal">
+<li>Cambia la frequenza dell’allele del fascino, <code>mafs[0]</code>, da 0,30 a 0,10. Quanti volontari hanno ora due copie?</li>
+<li>Raddoppia l’effetto, <code>beta[0]</code>, da 0,25 a 0,50. Che cosa succede alla pendenza e a R²?</li>
+<li>Trova una combinazione di frequenza dell’allele ed effetto che dia un p-value piccolissimo <strong>e</strong> un R² sotto lo 0,5%.</li>
+</ol>
+</details>
+</div>
+<div id="la-prossima-volta" class="section level1">
+<h1>La prossima volta</h1>
+<p>La dottoressa Cupido non è convinta. «Se un gene aggiunge un quarto di punto», dice, «cento geni ne aggiungono venticinque».</p>
+<p>In <em>Cento piccole spinte</em> guardiamo tutte e 20 le varianti che modellano il voto, e la parola che lei continua a usare male: <strong>ereditabilità</strong>.</p>
+</div>

@@ -1,0 +1,279 @@
+---
+title: "A Hundred Tiny Nudges"
+author: "Maria Nucera"
+date: "2026-12-15T00:20:00+01:00"
+slug: "hundred-tiny-nudges"
+authors:
+- Maria Nucera
+description: "If one gene adds a quarter of a point, do a hundred genes add twenty-five? How many small genetic effects add up to a complex trait, and what heritability really means."
+categories: []
+tags:
+- polygenic traits
+- heritability
+- variance
+- simulation
+series: ["The Genetics of Attraction"]
+short:
+- "How do many small genetic effects add up, and how much of attractiveness is in the genes?"
+- "Look inside the simulation at all 20 effects, then split the variation of the scores into genes, style and luck."
+- "Genes explain 35% of the differences between people. That says nothing about how much of one person's looks come from DNA."
+editor_options:
+  chunk_output_type: console
+---
+
+```{r reticulate, include=FALSE}
+library(reticulate)
+knitr::opts_chunk$set(results = "hold")   # print all output of a chunk below its code
+```
+
+```{python setup, include=FALSE}
+import matplotlib
+import matplotlib.pyplot as plt
+
+plt.rcParams["figure.dpi"] = 110
+INK, MUTED = "#111827", "#374151"
+VIOLET, RED, TEAL, YELLOW = "#4a3fd6", "#e0392f", "#0f766e", "#ffd23f"
+
+def dress(ax, title, xlabel, ylabel):
+    """Same look for every figure: a box, no grid, bold title on the left."""
+    ax.set_title(title, loc="left", fontsize=14, color=INK, pad=12, fontweight="bold")
+    ax.set_xlabel(xlabel, color=INK, fontsize=12.5)
+    ax.set_ylabel(ylabel, color=INK, fontsize=12.5)
+    ax.grid(False)
+    ax.tick_params(colors=MUTED, labelsize=11.5, width=1.4)
+    for side in ax.spines.values():
+        side.set_visible(True)
+        side.set_color(MUTED)
+        side.set_linewidth(1.4)
+```
+
+> **Still invented.** The volunteers, the app and the scores are simulated by this page, exactly as in [Part 1](/2026/12/15/charm-gene/). The ideas are the ones geneticists use for real traits.
+
+# Dr Cupido Does the Maths
+
+In [Part 1](/2026/12/15/charm-gene/) you found the charm gene. Each copy adds 0.25 points to a volunteer's attractiveness score, but the gene explains only about 2% of the differences between people.
+
+Dr Cupido, founder of the dating app *Love at First SNP*, was not discouraged. "One gene, a quarter of a point," she wrote on the whiteboard. "So a hundred genes give twenty-five points. We just need to find the others."
+
+You have two questions to answer:
+
+1. How do many small genetic effects add up?
+2. How much of attractiveness is "in the genes", and what does that even mean?
+
+<details class="curious">
+<summary>The code that builds the volunteers (same as Part 1)</summary>
+
+```{python data}
+import numpy as np
+import pandas as pd
+import statsmodels.api as sm
+
+np.random.seed(42)                     # fixed seed: the same volunteers every time
+
+n = 8000                               # volunteers
+n_snps = 200                           # genetic variants measured on each of them
+
+# How common the effect allele of each SNP is: between 5% and 50%
+mafs = np.random.uniform(0.05, 0.50, n_snps)
+mafs[0] = 0.30                         # SNP 1, the "charm gene": 30%
+
+# Each person gets 0, 1 or 2 copies of every effect allele
+G = np.random.binomial(2, mafs, size=(n, n_snps))
+
+# Centre the dosages, so that the average person gets a genetic value of 0
+G_centered = G - 2 * mafs
+
+# Genetic effects: SNP 1 plus 19 other SNPs chosen at random. The other 180 do nothing.
+beta = np.zeros(n_snps)
+others = np.random.choice(np.arange(1, n_snps), size=19, replace=False)
+beta[others] = np.random.normal(0, 0.2, size=19)
+beta[0] = 0.25                         # each copy of the charm allele adds 0.25 points
+
+# The genetic part of every person's score
+genetic_value = G_centered @ beta
+
+# Style on the day of the photo: a standardised score, mean 0, standard deviation 1
+environment = np.random.normal(0, 1, n)
+environment_effect = 0.4 * environment
+
+# Pick the leftover noise so that genes explain 35% of the variation
+var_g = np.var(genetic_value)
+target_h2 = 0.35
+var_non_genetic = var_g * (1 - target_h2) / target_h2
+residual_var = var_non_genetic - np.var(environment_effect)
+residual = np.random.normal(0, np.sqrt(residual_var), n)
+
+# The attractiveness score: an average of 5 plus genes, style and luck
+phenotype = 5 + genetic_value + environment_effect + residual
+
+# One table: one row per volunteer, then one column per SNP
+df = pd.concat([
+    pd.DataFrame({"attractiveness": phenotype, "environment": environment}),
+    pd.DataFrame(G, columns=[f"SNP_{j+1}" for j in range(n_snps)]),
+], axis=1)
+
+print(df.shape[0], "volunteers,", n_snps, "SNPs,",
+      f"scores from {phenotype.min():.1f} to {phenotype.max():.1f}, average {phenotype.mean():.1f}")
+```
+
+</details>
+
+# Many Small Nudges
+
+Most traits you can measure on a person, such as height, blood pressure or, in our story, attractiveness, are not controlled by one gene. They are pushed a little by many genes at once. Such a trait is called **polygenic**.
+
+![The same volunteer, nudged step by step. No single variant turns him from plain to dashing; small pushes add up.](/images/attraction/p2-nudges.svg)
+
+The simplest way to combine the pushes is to **add them up**. Each variant $j$ has an effect $\beta_j$, and each person $i$ carries $X_{ij}$ copies of it (0, 1 or 2):
+
+<div class="defbox" role="note">
+<p class="defbox-title">Definition: the additive model</p>
+<p>A person's <strong>genetic value</strong> is the sum, over all variants, of the number of copies times the effect of each copy.</p>
+
+$$
+G_i = \sum_{j=1}^{m} \beta_j X_{ij}
+$$
+
+</div>
+
+There is a catch in Dr Cupido's arithmetic. The nudges do not all point the same way. Some variants push the score up, some push it down, and most people carry a mixture of both.
+
+<div class="guess" role="group" aria-label="Guess first" hidden>
+<p class="guess-q"><strong>Guess first</strong> Our simulation has 20 variants that change the score, including the charm gene. How many of them push the score <em>down</em>?</p>
+<div class="guess-options"><button type="button" aria-pressed="false">None</button><button type="button" aria-pressed="false">2</button><button type="button" data-ok aria-pressed="false">9</button></div>
+<p class="guess-a" role="status" hidden>9 of the 20. The effects were drawn at random around zero, so roughly half are negative.</p>
+</div>
+
+# Looking Under the Hood
+
+In real life, nobody knows the true effects. We do, because we wrote them. Let's open the simulation and draw all 200 of them.
+
+```{python architecture, echo=FALSE, fig.width=8, fig.height=3.8, fig.alt="Bar chart of the true effect of each of the 200 SNPs. 180 bars are exactly zero. 20 bars stick out, 11 upwards and 9 downwards; the charm gene, SNP 1, is highlighted at 0.25, and several others are larger."}
+fig, ax = plt.subplots(figsize=(8, 3.8))
+colours = [YELLOW if j == 0 else (VIOLET if b > 0 else RED) for j, b in enumerate(beta)]
+ax.bar(np.arange(1, n_snps + 1), beta, color=colours, edgecolor=INK, linewidth=0.6, width=1.6)
+ax.axhline(0, color=MUTED, linewidth=1)
+ax.annotate("SNP 1, the charm gene", (1, 0.25), xytext=(40, -0.36), color=INK, fontsize=11,
+            arrowprops=dict(arrowstyle="->", color=INK))
+dress(ax, "The true effects, revealed", "SNP", "points per copy")
+plt.tight_layout()
+plt.show()
+```
+
+```{python under-hood, include=FALSE}
+n_down = int((beta < 0).sum())
+n_bigger = int((np.abs(beta) > 0.25).sum())
+low, high = [float(v) for v in np.percentile(genetic_value, [5, 95])]
+```
+
+Three things stand out.
+
+- **Most SNPs do nothing.** 180 of the 200 bars are flat at zero.
+- **The charm gene is not special.** `r py$n_bigger` of the other variants have a larger effect, up or down. Dr Cupido simply found one first.
+- **The pushes cancel.** `r py$n_down` of the 20 effects are negative. Nine people in ten have a genetic value between `r sprintf("%.1f", py$low)` and `r sprintf("+%.1f", py$high)` points, nowhere near twenty-five.
+
+```{python genetic-value, echo=FALSE, fig.width=7.5, fig.height=3.8, fig.alt="Histogram of the genetic value of the 8,000 volunteers. It is bell-shaped and centred on zero, with nearly everyone between minus 2 and plus 2 points."}
+fig, ax = plt.subplots(figsize=(7.5, 3.8))
+ax.hist(genetic_value, bins=50, color=VIOLET, alpha=0.75, edgecolor="white", linewidth=0.5)
+ax.axvline(0, color=INK, linestyle="--", linewidth=1.4)
+dress(ax, "Genetic value of the 8,000 volunteers", "points added or removed by genes", "volunteers")
+plt.tight_layout()
+plt.show()
+```
+
+The genetic values form a bell curve. That is what happens whenever you add up many small, independent pushes: most people get a fair mix of ups and downs, and only a few draw mostly ups or mostly downs.
+
+# How Much Is in the Genes?
+
+Dr Cupido's favourite word is **heritability**. She uses it to mean "how much of your looks you got from your parents". That is not what it means.
+
+<div class="defbox" role="note">
+<p class="defbox-title">Definition: heritability</p>
+<p>The share of the <strong>differences between people</strong> in a population that comes from differences in their genes.</p>
+
+$$
+h^2 = \frac{V_A}{V_P}
+$$
+
+$V_A$ is the variance of the genetic values and $V_P$ the variance of the scores.
+
+</div>
+
+Variance is a measure of spread: how far, on average, people sit from the middle. So heritability compares two spreads. We built the study to have a heritability close to 0.35. Let's check:
+
+```{python heritability}
+h2 = np.var(genetic_value) / np.var(phenotype)
+print(f"heritability in our volunteers: {h2:.3f}")
+```
+
+```{python var-p, include=FALSE}
+var_p = float(np.var(phenotype))
+```
+
+The scores spread out for three reasons: genes, style and luck. We can measure the spread each of them adds.
+
+```{python variance, fig.width=7, fig.height=3.8, fig.alt="Bar chart of the variance of the scores due to each ingredient: genes about 0.50, style about 0.16, luck about 0.74."}
+parts = {"genes": np.var(genetic_value), "style": np.var(environment_effect), "luck": np.var(residual)}
+fig, ax = plt.subplots(figsize=(7, 3.8))
+ax.bar(list(parts), list(parts.values()), color=[VIOLET, TEAL, "#c7cbd4"], edgecolor=INK, linewidth=1.4)
+for k, (name, value) in enumerate(parts.items()):
+    ax.text(k, value + 0.02, f"{value:.2f}", ha="center", color=INK, fontsize=12)
+drawn = ax.set_ylim(0, 1.15 * max(parts.values()))
+dress(ax, "Where the differences come from", "", "variance of the score")
+plt.tight_layout()
+plt.show()
+```
+
+Luck is the largest piece, then genes, then style. The three add up (almost exactly) to the total spread of `r sprintf("%.2f", py$var_p)`.
+
+<div class="guess" role="group" aria-label="Guess first" hidden>
+<p class="guess-q"><strong>Guess first</strong> Marco scored 6 out of 10. Heritability is 35%. How many of Marco's 6 points come from his genes?</p>
+<div class="guess-options"><button type="button" aria-pressed="false">2.1 points, 35% of 6</button><button type="button" aria-pressed="false">3.9 points, the other 65%</button><button type="button" data-ok aria-pressed="false">The question has no answer</button></div>
+<p class="guess-a" role="status" hidden>Heritability describes differences in a group, not the make-up of one person. Marco's score is not cut into a genetic slice and an environmental slice.</p>
+</div>
+
+Heritability also depends on the **environment**, not just on the genes. Keep the same 8,000 genomes and change only how much style matters:
+
+```{python environment}
+for strength in [0.0, 0.4, 1.2]:          # 0.4 is what we used
+    score = genetic_value + strength * environment + residual
+    print(f"style worth {strength:.1f} points: heritability {np.var(genetic_value) / np.var(score):.2f}")
+```
+
+Same genes, same effects, yet heritability halves when style matters more. In a world where everyone dressed the same, genes would explain more of the differences. In a world of makeovers, less.
+
+<details class="curious">
+<summary>For the curious: narrow and broad heritability</summary>
+
+What we computed is **narrow-sense heritability**: only the *additive* genetic variance, the part that our sum $G_i$ captures. **Broad-sense heritability**, $H^2$, also counts genetic effects that do not simply add up, such as two variants that only matter together. In our simulation every effect is additive, so the two are the same. For real traits they are usually estimated from twins and families, or from many SNPs at once with methods such as GCTA ([Yang et al., 2011](https://doi.org/10.1016/j.ajhg.2010.11.011)). [Visscher, Hill and Wray (2008)](https://doi.org/10.1038/nrg2322) explain the common misunderstandings.
+
+</details>
+
+# What We Learned
+
+Many small effects add up, but they do not add up to Dr Cupido's twenty-five points. Most variants do nothing, those that matter push in both directions, and the sum of their pushes forms a bell curve centred on zero.
+
+Genes explain 35% of the differences between our volunteers. That number describes the group, under these conditions. It does not say that 35% of anyone's attractiveness is genetic, and it would change if the environment changed.
+
+What this does not prove: that real traits have 20 causal variants. Real ones often have thousands, each with a far smaller effect.
+
+<details class="curious">
+<summary>Try it yourself</summary>
+
+1. Raise the number of causal SNPs from 20 to 50 (change `size=19` to `size=49`). How does the bar chart change?
+2. Make the effects bigger, with `np.random.normal(0, 0.4, ...)`. What happens to the genetic variance? Why does heritability stay at 0.35?
+3. Build two populations with the same genes but a different amount of luck. Compare their heritability.
+4. In your simulation, which adds more spread: genes or style?
+
+</details>
+
+# Next Time
+
+So far we have cheated. We opened the simulation and read the true effects. A real geneticist never gets to do that.
+
+In *Finding the Genes of Attraction*, we close the lid and ask: using only the DNA and the scores, can we find which 20 of the 200 SNPs matter? That is a genome-wide association study.
+
+# References
+
+- Visscher PM, Hill WG, Wray NR (2008). Heritability in the genomics era: concepts and misconceptions. *Nature Reviews Genetics* 9, 255–266. <https://doi.org/10.1038/nrg2322>
+- Yang J, Lee SH, Goddard ME, Visscher PM (2011). GCTA: a tool for genome-wide complex trait analysis. *American Journal of Human Genetics* 88, 76–82. <https://doi.org/10.1016/j.ajhg.2010.11.011>

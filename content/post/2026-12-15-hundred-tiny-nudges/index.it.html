@@ -1,0 +1,241 @@
+---
+title: "Cento piccole spinte"
+author: "Maria Nucera"
+date: "2026-12-15T00:20:00+01:00"
+slug: "hundred-tiny-nudges"
+authors:
+- Maria Nucera
+description: "Se un gene aggiunge un quarto di punto, cento geni ne aggiungono venticinque? Come tanti piccoli effetti genetici formano un carattere complesso, e che cosa vuol dire davvero ereditabilità."
+categories: []
+tags:
+- caratteri poligenici
+- ereditabilità
+- varianza
+- simulazione
+series: ["La genetica dell'attrazione"]
+short:
+- "Come si sommano tanti piccoli effetti genetici, e quanto dell'attrattiva sta nei geni?"
+- "Guardiamo dentro la simulazione tutti e 20 gli effetti, poi dividiamo la variabilità dei voti tra geni, stile e fortuna."
+- "I geni spiegano il 35% delle differenze tra le persone. Questo non dice nulla su quanto dell'aspetto di una persona venga dal DNA."
+editor_options:
+  chunk_output_type: console
+---
+
+
+
+<blockquote>
+<p><strong>Sempre inventato.</strong> I volontari, l’app e i voti sono simulati da questa pagina, esattamente come nella <a href="/it/2026/12/15/charm-gene/">prima parte</a>. Le idee sono quelle che i genetisti usano per i caratteri reali.</p>
+</blockquote>
+<div id="la-dottoressa-cupido-fa-i-conti" class="section level1">
+<h1>La dottoressa Cupido fa i conti</h1>
+<p>Nella <a href="/it/2026/12/15/charm-gene/">prima parte</a> hai trovato il gene del fascino. Ogni copia aggiunge 0,25 punti al voto di un volontario, ma il gene spiega solo il 2% circa delle differenze tra le persone.</p>
+<p>La dottoressa Cupido, fondatrice dell’app di incontri <em>Love at First SNP</em>, non si è scoraggiata. «Un gene, un quarto di punto», ha scritto sulla lavagna. «Quindi cento geni fanno venticinque punti. Basta trovare gli altri».</p>
+<p>Hai due domande a cui rispondere:</p>
+<ol style="list-style-type: decimal">
+<li>Come si sommano tanti piccoli effetti genetici?</li>
+<li>Quanto dell’attrattiva sta «nei geni», e che cosa vuol dire?</li>
+</ol>
+<details class="curious">
+<summary>
+Il codice che costruisce i volontari (lo stesso della prima parte)
+</summary>
+<pre class="python"><code>import numpy as np
+import pandas as pd
+import statsmodels.api as sm
+
+np.random.seed(42)                     # fixed seed: the same volunteers every time
+
+n = 8000                               # volunteers
+n_snps = 200                           # genetic variants measured on each of them
+
+# How common the effect allele of each SNP is: between 5% and 50%
+mafs = np.random.uniform(0.05, 0.50, n_snps)
+mafs[0] = 0.30                         # SNP 1, the &quot;charm gene&quot;: 30%
+
+# Each person gets 0, 1 or 2 copies of every effect allele
+G = np.random.binomial(2, mafs, size=(n, n_snps))
+
+# Centre the dosages, so that the average person gets a genetic value of 0
+G_centered = G - 2 * mafs
+
+# Genetic effects: SNP 1 plus 19 other SNPs chosen at random. The other 180 do nothing.
+beta = np.zeros(n_snps)
+others = np.random.choice(np.arange(1, n_snps), size=19, replace=False)
+beta[others] = np.random.normal(0, 0.2, size=19)
+beta[0] = 0.25                         # each copy of the charm allele adds 0.25 points
+
+# The genetic part of every person&#39;s score
+genetic_value = G_centered @ beta
+
+# Style on the day of the photo: a standardised score, mean 0, standard deviation 1
+environment = np.random.normal(0, 1, n)
+environment_effect = 0.4 * environment
+
+# Pick the leftover noise so that genes explain 35% of the variation
+var_g = np.var(genetic_value)
+target_h2 = 0.35
+var_non_genetic = var_g * (1 - target_h2) / target_h2
+residual_var = var_non_genetic - np.var(environment_effect)
+residual = np.random.normal(0, np.sqrt(residual_var), n)
+
+# The attractiveness score: an average of 5 plus genes, style and luck
+phenotype = 5 + genetic_value + environment_effect + residual
+
+# One table: one row per volunteer, then one column per SNP
+df = pd.concat([
+    pd.DataFrame({&quot;attractiveness&quot;: phenotype, &quot;environment&quot;: environment}),
+    pd.DataFrame(G, columns=[f&quot;SNP_{j+1}&quot; for j in range(n_snps)]),
+], axis=1)
+
+print(df.shape[0], &quot;volunteers,&quot;, n_snps, &quot;SNPs,&quot;,
+      f&quot;scores from {phenotype.min():.1f} to {phenotype.max():.1f}, average {phenotype.mean():.1f}&quot;)</code></pre>
+<pre><code>## 8000 volunteers, 200 SNPs, scores from 0.5 to 9.4, average 5.0</code></pre>
+</details>
+</div>
+<div id="tante-piccole-spinte" class="section level1">
+<h1>Tante piccole spinte</h1>
+<p>Quasi tutti i caratteri che si possono misurare su una persona, come l’altezza, la pressione o, nella nostra storia, l’attrattiva, non dipendono da un solo gene. Sono spinti un poco da tanti geni insieme. Un carattere così si dice <strong>poligenico</strong>.</p>
+<div class="float">
+<img src="/images/attraction/p2-nudges.svg" alt="Lo stesso volontario, spinto un passo alla volta. Nessuna variante da sola lo trasforma da anonimo ad affascinante: sono tante piccole spinte che si sommano." />
+<div class="figcaption">Lo stesso volontario, spinto un passo alla volta. Nessuna variante da sola lo trasforma da anonimo ad affascinante: sono tante piccole spinte che si sommano.</div>
+</div>
+<p>Il modo più semplice di combinare le spinte è <strong>sommarle</strong>. Ogni variante <span class="math inline">\(j\)</span> ha un effetto <span class="math inline">\(\beta_j\)</span>, e ogni persona <span class="math inline">\(i\)</span> ne porta <span class="math inline">\(X_{ij}\)</span> copie (0, 1 o 2):</p>
+<div class="defbox" role="note">
+<p class="defbox-title">
+Definizione: il modello additivo
+</p>
+<p>
+Il <strong>valore genetico</strong> di una persona è la somma, su tutte le varianti, del numero di copie per l’effetto di ogni copia.
+</p>
+<p><span class="math display">\[
+G_i = \sum_{j=1}^{m} \beta_j X_{ij}
+\]</span></p>
+</div>
+<p>Nei conti della dottoressa Cupido c’è un trucco. Le spinte non vanno tutte nella stessa direzione. Alcune varianti alzano il voto, altre lo abbassano, e quasi tutti portano un po’ delle une e un po’ delle altre.</p>
+<div class="guess" role="group" aria-label="Prova a indovinare" hidden="">
+<p class="guess-q">
+<strong>Prova a indovinare</strong> La nostra simulazione ha 20 varianti che cambiano il voto, compreso il gene del fascino. Quante lo spingono <em>verso il basso</em>?
+</p>
+<div class="guess-options">
+<button type="button" aria-pressed="false">
+Nessuna
+</button>
+<button type="button" aria-pressed="false">
+2
+</button>
+<button type="button" data-ok aria-pressed="false">
+9
+</button>
+</div>
+<p class="guess-a" role="status" hidden>
+9 su 20. Gli effetti sono stati estratti a caso intorno allo zero, quindi circa metà sono negativi.
+</p>
+</div>
+</div>
+<div id="sotto-il-cofano" class="section level1">
+<h1>Sotto il cofano</h1>
+<p>Nella vita reale nessuno conosce gli effetti veri. Noi sì, perché li abbiamo scritti. Apriamo la simulazione e disegniamoli tutti e 200.</p>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/architecture-1.png" alt="Bar chart of the true effect of each of the 200 SNPs. 180 bars are exactly zero. 20 bars stick out, 11 upwards and 9 downwards; the charm gene, SNP 1, is highlighted at 0.25, and several others are larger." width="768" /></p>
+<p>Saltano all’occhio tre cose.</p>
+<ul>
+<li><strong>Quasi tutti gli SNP non fanno nulla.</strong> 180 barre su 200 sono piatte, a zero.</li>
+<li><strong>Il gene del fascino non è speciale.</strong> 8 delle altre varianti hanno un effetto più grande, in su o in giù. La dottoressa Cupido ha semplicemente trovato prima quello.</li>
+<li><strong>Le spinte si compensano.</strong> 9 dei 20 effetti sono negativi. Nove persone su dieci hanno un valore genetico tra -1,2 e +1,2 punti, lontanissimo da venticinque.</li>
+</ul>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/genetic-value-3.png" alt="Histogram of the genetic value of the 8,000 volunteers. It is bell-shaped and centred on zero, with nearly everyone between minus 2 and plus 2 points." width="720" /></p>
+<p>I valori genetici formano una curva a campana. Succede ogni volta che si sommano tante piccole spinte indipendenti: quasi tutti ricevono un buon miscuglio di su e giù, e solo pochi pescano quasi solo su o quasi solo giù.</p>
+</div>
+<div id="quanto-sta-nei-geni" class="section level1">
+<h1>Quanto sta nei geni?</h1>
+<p>La parola preferita della dottoressa Cupido è <strong>ereditabilità</strong>. La usa per dire «quanto del tuo aspetto hai preso dai genitori». Non è questo che significa.</p>
+<div class="defbox" role="note">
+<p class="defbox-title">
+Definizione: ereditabilità
+</p>
+<p>
+La quota delle <strong>differenze tra le persone</strong> di una popolazione che viene da differenze nei loro geni.
+</p>
+<p><span class="math display">\[
+h^2 = \frac{V_A}{V_P}
+\]</span></p>
+<p><span class="math inline">\(V_A\)</span> è la varianza dei valori genetici e <span class="math inline">\(V_P\)</span> la varianza dei voti.</p>
+</div>
+<p>La varianza è una misura di dispersione: quanto, in media, le persone stanno lontane dal centro. Quindi l’ereditabilità confronta due dispersioni. Abbiamo costruito lo studio perché avesse un’ereditabilità vicina a 0,35. Controlliamo:</p>
+<pre class="python"><code>h2 = np.var(genetic_value) / np.var(phenotype)
+print(f&quot;heritability in our volunteers: {h2:.3f}&quot;)</code></pre>
+<pre><code>## heritability in our volunteers: 0.350</code></pre>
+<p>I voti si sparpagliano per tre motivi: geni, stile e fortuna. Possiamo misurare quanta dispersione aggiunge ciascuno.</p>
+<pre class="python"><code>parts = {&quot;genes&quot;: np.var(genetic_value), &quot;style&quot;: np.var(environment_effect), &quot;luck&quot;: np.var(residual)}
+fig, ax = plt.subplots(figsize=(7, 3.8))
+ax.bar(list(parts), list(parts.values()), color=[VIOLET, TEAL, &quot;#c7cbd4&quot;], edgecolor=INK, linewidth=1.4)
+for k, (name, value) in enumerate(parts.items()):
+    ax.text(k, value + 0.02, f&quot;{value:.2f}&quot;, ha=&quot;center&quot;, color=INK, fontsize=12)
+drawn = ax.set_ylim(0, 1.15 * max(parts.values()))
+dress(ax, &quot;Where the differences come from&quot;, &quot;&quot;, &quot;variance of the score&quot;)
+plt.tight_layout()
+plt.show()</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/variance-5.png" alt="Bar chart of the variance of the scores due to each ingredient: genes about 0.50, style about 0.16, luck about 0.74." width="672" /></p>
+<p>La fortuna è il pezzo più grande, poi i geni, poi lo stile. I tre si sommano (quasi esattamente) alla dispersione totale di 1,42.</p>
+<div class="guess" role="group" aria-label="Prova a indovinare" hidden="">
+<p class="guess-q">
+<strong>Prova a indovinare</strong> Marco ha preso 6 su 10. L’ereditabilità è il 35%. Quanti dei 6 punti di Marco vengono dai suoi geni?
+</p>
+<div class="guess-options">
+<button type="button" aria-pressed="false">
+2,1 punti, il 35% di 6
+</button>
+<button type="button" aria-pressed="false">
+3,9 punti, l’altro 65%
+</button>
+<button type="button" data-ok aria-pressed="false">
+La domanda non ha risposta
+</button>
+</div>
+<p class="guess-a" role="status" hidden>
+L’ereditabilità descrive le differenze in un gruppo, non la composizione di una persona. Il voto di Marco non si taglia in una fetta genetica e una ambientale.
+</p>
+</div>
+<p>L’ereditabilità dipende anche dall’<strong>ambiente</strong>, non solo dai geni. Teniamo gli stessi 8.000 genomi e cambiamo solo quanto conta lo stile:</p>
+<pre class="python"><code>for strength in [0.0, 0.4, 1.2]:          # 0.4 is what we used
+    score = genetic_value + strength * environment + residual
+    print(f&quot;style worth {strength:.1f} points: heritability {np.var(genetic_value) / np.var(score):.2f}&quot;)</code></pre>
+<pre><code>## style worth 0.0 points: heritability 0.40
+## style worth 0.4 points: heritability 0.35
+## style worth 1.2 points: heritability 0.18</code></pre>
+<p>Stessi geni, stessi effetti, eppure l’ereditabilità si dimezza quando lo stile conta di più. In un mondo in cui tutti si vestissero uguale, i geni spiegherebbero più differenze. In un mondo di trasformazioni da reality, meno.</p>
+<details class="curious">
+<summary>
+Per i curiosi: ereditabilità in senso stretto e in senso lato
+</summary>
+<p>Quella che abbiamo calcolato è l’<strong>ereditabilità in senso stretto</strong>: solo la varianza genetica <em>additiva</em>, la parte che la nostra somma <span class="math inline">\(G_i\)</span> cattura. L’<strong>ereditabilità in senso lato</strong>, <span class="math inline">\(H^2\)</span>, conta anche gli effetti genetici che non si sommano semplicemente, come due varianti che contano solo insieme. Nella nostra simulazione ogni effetto è additivo, quindi le due coincidono. Per i caratteri reali di solito si stimano da gemelli e famiglie, oppure da molti SNP insieme con metodi come GCTA (<a href="https://doi.org/10.1016/j.ajhg.2010.11.011">Yang et al., 2011</a>). <a href="https://doi.org/10.1038/nrg2322">Visscher, Hill e Wray (2008)</a> spiegano i malintesi più comuni.</p>
+</details>
+</div>
+<div id="che-cosa-abbiamo-imparato" class="section level1">
+<h1>Che cosa abbiamo imparato</h1>
+<p>Tanti piccoli effetti si sommano, ma non arrivano ai venticinque punti della dottoressa Cupido. Quasi tutte le varianti non fanno nulla, quelle che contano spingono in entrambe le direzioni, e la somma delle spinte forma una curva a campana centrata sullo zero.</p>
+<p>I geni spiegano il 35% delle differenze tra i nostri volontari. Quel numero descrive il gruppo, in queste condizioni. Non dice che il 35% dell’attrattiva di qualcuno sia genetico, e cambierebbe se cambiasse l’ambiente.</p>
+<p>Che cosa non dimostra: che i caratteri reali abbiano 20 varianti causali. Spesso ne hanno migliaia, ciascuna con un effetto molto più piccolo.</p>
+<details class="curious">
+<summary>
+Prova tu
+</summary>
+<ol style="list-style-type: decimal">
+<li>Porta gli SNP causali da 20 a 50 (cambia <code>size=19</code> in <code>size=49</code>). Come cambia il grafico a barre?</li>
+<li>Rendi gli effetti più grandi, con <code>np.random.normal(0, 0.4, ...)</code>. Che cosa succede alla varianza genetica? Perché l’ereditabilità resta a 0,35?</li>
+<li>Costruisci due popolazioni con gli stessi geni ma una quantità diversa di fortuna. Confronta la loro ereditabilità.</li>
+<li>Nella tua simulazione, chi aggiunge più dispersione: i geni o lo stile?</li>
+</ol>
+</details>
+</div>
+<div id="la-prossima-volta" class="section level1">
+<h1>La prossima volta</h1>
+<p>Finora abbiamo barato. Abbiamo aperto la simulazione e letto gli effetti veri. Un vero genetista non può mai farlo.</p>
+<p>In <em>A caccia dei geni dell’attrazione</em> richiudiamo il coperchio e ci chiediamo: usando solo il DNA e i voti, possiamo scoprire quali 20 dei 200 SNP contano? È uno studio di associazione sull’intero genoma.</p>
+</div>
+<div id="bibliografia" class="section level1">
+<h1>Bibliografia</h1>
+<ul>
+<li>Visscher PM, Hill WG, Wray NR (2008). Heritability in the genomics era: concepts and misconceptions. <em>Nature Reviews Genetics</em> 9, 255–266. <a href="https://doi.org/10.1038/nrg2322" class="uri">https://doi.org/10.1038/nrg2322</a></li>
+<li>Yang J, Lee SH, Goddard ME, Visscher PM (2011). GCTA: a tool for genome-wide complex trait analysis. <em>American Journal of Human Genetics</em> 88, 76–82. <a href="https://doi.org/10.1016/j.ajhg.2010.11.011" class="uri">https://doi.org/10.1016/j.ajhg.2010.11.011</a></li>
+</ul>
+</div>

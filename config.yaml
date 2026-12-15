@@ -93,6 +93,10 @@ params:
     2026-12-12-mendelian-randomisation-hdl: [Python, genetics, stats]
     2026-12-13-map-of-films: [R, ml]
     2026-12-14-pineapple-police: [Python, ml]
+    2026-12-15-charm-gene: [Python, genetics, stats]
+    2026-12-15-hundred-tiny-nudges: [Python, genetics, stats]
+    2026-12-15-genes-of-attraction-gwas: [Python, genetics, stats]
+    2026-12-15-swipe-right-score: [Python, genetics, ml, stats]
   MathJaxCDN: https://cdnjs.cloudflare.com/ajax/libs
   MathJaxVersion: 3.2.2
   description: Notes on data science and bioinformatics.

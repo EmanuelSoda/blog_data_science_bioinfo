@@ -1,0 +1,291 @@
+---
+title: "The Charm Gene"
+author: "Maria Nucera"
+date: "2026-12-15T00:10:00+01:00"
+slug: "charm-gene"
+authors:
+- Maria Nucera
+description: "A dating app founder is sure that one letter of DNA makes people irresistible. Can a single SNP make you more attractive?"
+categories: []
+tags:
+- SNP
+- genotype
+- linear regression
+- simulation
+series: ["The Genetics of Attraction"]
+short:
+- "Does one genetic variant, the “charm gene”, make people more attractive?"
+- "Simulate 8,000 volunteers in Python and fit a regression of their score on the variant."
+- "Each copy adds 0.25 points, the evidence is overwhelming, and yet the variant explains only 2% of the differences."
+editor_options:
+  chunk_output_type: console
+---
+
+```{r reticulate, include=FALSE}
+library(reticulate)
+knitr::opts_chunk$set(results = "hold")   # print all output of a chunk below its code
+```
+
+```{python setup, include=FALSE}
+import matplotlib
+import matplotlib.pyplot as plt
+
+plt.rcParams["figure.dpi"] = 110
+INK, MUTED = "#111827", "#374151"
+VIOLET, RED, TEAL, YELLOW = "#4a3fd6", "#e0392f", "#0f766e", "#ffd23f"
+
+def dress(ax, title, xlabel, ylabel):
+    """Same look for every figure: a box, no grid, bold title on the left."""
+    ax.set_title(title, loc="left", fontsize=14, color=INK, pad=12, fontweight="bold")
+    ax.set_xlabel(xlabel, color=INK, fontsize=12.5)
+    ax.set_ylabel(ylabel, color=INK, fontsize=12.5)
+    ax.grid(False)
+    ax.tick_params(colors=MUTED, labelsize=11.5, width=1.4)
+    for side in ax.spines.values():
+        side.set_visible(True)
+        side.set_color(MUTED)
+        side.set_linewidth(1.4)
+```
+
+> **Nobody was rated in the making of this post.** The app, its founder, the volunteers and their scores are invented, and every number comes from a simulation run by this page. The statistics are the real ones used in modern genetic research.
+
+# A Founder with a Theory
+
+Dr Valentina Cupido runs a dating app called *Love at First SNP*. She has a theory, and she has repeated it in every interview: somewhere in our DNA there is a **charm gene**. People who carry it are simply more attractive.
+
+To prove it, she recruited 8,000 volunteers. Each one gave a saliva sample and a photo, and a panel rated the photo from 0 to 10. You are the app's new data scientist, and the spreadsheet has just landed on your desk.
+
+![Three volunteers: one with no copies of the charm variant, one with one copy and one with two. More copies, more charm, at least in Dr Cupido's head.](/images/attraction/p1-lineup.svg)
+
+You have two questions to answer:
+
+1. Do people who carry the charm variant really score higher?
+2. If they do, how much does the variant tell you about any one person?
+
+This is the first of four posts. We build one fictional study and keep it for the whole series. By the end we will have run a small genome-wide study and built a "DNA score" for the app. We are not looking for real attractiveness genes. We are learning the methods that geneticists use for real traits, from height to heart disease.
+
+# A Spelling Difference in the DNA
+
+DNA is a text written with four letters: A, C, G and T. Two people's texts are almost identical, but here and there one letter differs. At a given spot, you might read an **A** where your neighbour reads a **G**.
+
+<div class="defbox" role="note">
+<p class="defbox-title">Definition: SNP</p>
+<p>A <strong>single nucleotide polymorphism</strong>, or SNP (say “snip”), is a position in the genome where people can carry different letters. Each version is called an <strong>allele</strong>.</p>
+</div>
+
+You carry two copies of every chromosome, one from each parent, so at each SNP you have two letters. Call **G** the *effect allele*, the one we suspect of adding charm. Then each person has 0, 1 or 2 copies of it:
+
+| Genotype | Copies of the effect allele |
+| :---: | :---: |
+| AA | 0 |
+| AG | 1 |
+| GG | 2 |
+
+That number of copies is the **genotype dosage**. It turns letters into numbers, and numbers are what statistics needs.
+
+<details class="curious">
+<summary>For the curious: why two copies?</summary>
+
+Humans are *diploid*: we have 23 pairs of chromosomes. The first 22 pairs, the *autosomes*, come in two matching copies. The sex chromosomes, X and Y, are a special case that we ignore here. When a SNP has only two possible letters, it is called *biallelic*, and the dosage 0, 1 or 2 describes it completely. The rarer of the two letters is the *minor allele*, and how often it appears in a population is the **minor allele frequency**, or MAF.
+
+</details>
+
+# Building the Volunteers
+
+Real data would raise privacy questions, and we would never know the right answer. So we **simulate** the study instead. Because we write the rules, we can later check whether our methods find them.
+
+The rules are these:
+
+- Each volunteer is measured at **200 SNPs**.
+- **20** of them really change the score: SNP 1, the charm gene, and 19 others chosen at random. The remaining 180 do nothing.
+- Each copy of the charm allele adds **0.25 points**. Its allele is carried by 30% of chromosomes.
+- A second ingredient, **style** on the day of the photo (haircut, shirt, good light), also moves the score.
+- The rest is luck: the panel's mood, the angle of the photo, everything we did not measure.
+- We set the strength of the luck so that genes explain **35%** of the differences between people. Part 2 explains what that means.
+
+```{python data}
+import numpy as np
+import pandas as pd
+import statsmodels.api as sm
+
+np.random.seed(42)                     # fixed seed: the same volunteers every time
+
+n = 8000                               # volunteers
+n_snps = 200                           # genetic variants measured on each of them
+
+# How common the effect allele of each SNP is: between 5% and 50%
+mafs = np.random.uniform(0.05, 0.50, n_snps)
+mafs[0] = 0.30                         # SNP 1, the "charm gene": 30%
+
+# Each person gets 0, 1 or 2 copies of every effect allele
+G = np.random.binomial(2, mafs, size=(n, n_snps))
+
+# Centre the dosages, so that the average person gets a genetic value of 0
+G_centered = G - 2 * mafs
+
+# Genetic effects: SNP 1 plus 19 other SNPs chosen at random. The other 180 do nothing.
+beta = np.zeros(n_snps)
+others = np.random.choice(np.arange(1, n_snps), size=19, replace=False)
+beta[others] = np.random.normal(0, 0.2, size=19)
+beta[0] = 0.25                         # each copy of the charm allele adds 0.25 points
+
+# The genetic part of every person's score
+genetic_value = G_centered @ beta
+
+# Style on the day of the photo: a standardised score, mean 0, standard deviation 1
+environment = np.random.normal(0, 1, n)
+environment_effect = 0.4 * environment
+
+# Pick the leftover noise so that genes explain 35% of the variation
+var_g = np.var(genetic_value)
+target_h2 = 0.35
+var_non_genetic = var_g * (1 - target_h2) / target_h2
+residual_var = var_non_genetic - np.var(environment_effect)
+residual = np.random.normal(0, np.sqrt(residual_var), n)
+
+# The attractiveness score: an average of 5 plus genes, style and luck
+phenotype = 5 + genetic_value + environment_effect + residual
+
+# One table: one row per volunteer, then one column per SNP
+df = pd.concat([
+    pd.DataFrame({"attractiveness": phenotype, "environment": environment}),
+    pd.DataFrame(G, columns=[f"SNP_{j+1}" for j in range(n_snps)]),
+], axis=1)
+
+print(df.shape[0], "volunteers,", n_snps, "SNPs,",
+      f"scores from {phenotype.min():.1f} to {phenotype.max():.1f}, average {phenotype.mean():.1f}")
+```
+
+Our genotype matrix `G` has 8,000 rows, one per volunteer, and 200 columns, one per SNP. Every score falls between 0 and 10, as a panel's would.
+
+```{python counts, include=FALSE}
+copies = df["SNP_1"]
+groups = [int((copies == k).sum()) for k in range(3)]
+means = [float(phenotype[copies == k].mean()) for k in range(3)]
+```
+
+<div class="dataset" role="group" aria-label="The study at a glance">
+<p class="ds-title">The study at a glance</p>
+<ul class="ds-stats">
+<li><strong>8,000</strong> <span>volunteers</span><small>one photo and one saliva sample each</small></li>
+<li><strong>200</strong> <span>SNPs</span><small>measured on everybody</small></li>
+<li><strong>20</strong> <span>that matter</span><small>a secret until Part 3</small></li>
+</ul>
+<ul class="ds-list ds-plain">
+<li><span class="ds-name"><strong>AA · 0 copies</strong><small>`r format(py$groups[[1]], big.mark = ",")` volunteers</small></span><span class="ds-meter"><span class="ds-label">Average score</span><span class="ds-track" aria-hidden="true"><span style="width:`r round(10 * py$means[[1]], 1)`%"></span></span><span class="ds-num">`r sprintf("%.2f", py$means[[1]])`</span></span></li>
+<li><span class="ds-name"><strong>AG · 1 copy</strong><small>`r format(py$groups[[2]], big.mark = ",")` volunteers</small></span><span class="ds-meter"><span class="ds-label">Average score</span><span class="ds-track" aria-hidden="true"><span style="width:`r round(10 * py$means[[2]], 1)`%"></span></span><span class="ds-num">`r sprintf("%.2f", py$means[[2]])`</span></span></li>
+<li><span class="ds-name"><strong>GG · 2 copies</strong><small>`r format(py$groups[[3]], big.mark = ",")` volunteers</small></span><span class="ds-meter"><span class="ds-label">Average score</span><span class="ds-track" aria-hidden="true"><span style="width:`r round(10 * py$means[[3]], 1)`%"></span></span><span class="ds-num">`r sprintf("%.2f", py$means[[3]])`</span></span></li>
+</ul>
+<p class="ds-note">Two copies are rarer than none, because the charm allele is carried by only 30% of chromosomes. The average score climbs by about a quarter of a point with each copy.</p>
+</div>
+
+# Putting the Charm Gene on Trial
+
+Dr Cupido's claim, in the language of statistics, is a **hypothesis**: people with more copies of the charm allele have higher scores. The simplest test is to draw the best straight line through the scores against the number of copies. That is a **linear regression**:
+
+$$
+\text{score} = \beta_0 + \beta_1 \times \text{copies} + \text{noise}
+$$
+
+$\beta_1$ is the slope: how many points one extra copy adds, on average.
+
+<div class="guess" role="group" aria-label="Guess first" hidden>
+<p class="guess-q"><strong>Guess first</strong> The charm variant really works: each copy adds 0.25 points. How much of the differences between the 8,000 scores does it explain?</p>
+<div class="guess-options"><button type="button" aria-pressed="false">About 60%</button><button type="button" aria-pressed="false">About 20%</button><button type="button" data-ok aria-pressed="false">About 2%</button></div>
+<p class="guess-a" role="status" hidden>About 2%. A quarter of a point is small next to the spread of the scores, which run from 0.5 to 9.4.</p>
+</div>
+
+```{python regression}
+X = sm.add_constant(df["SNP_1"])         # a column of 1s for the intercept, then the dosage
+model = sm.OLS(df["attractiveness"], X).fit()
+
+print(f"slope (beta): {model.params['SNP_1']:.3f} points per copy")
+print(f"p-value:      {model.pvalues['SNP_1']:.1e}")
+print(f"R-squared:    {model.rsquared:.3f}")
+```
+
+```{python numbers, include=FALSE}
+slope, pval, r2 = float(model.params["SNP_1"]), float(model.pvalues["SNP_1"]), float(model.rsquared)
+p_mant, p_exp = f"{pval:.1e}".split("e")
+p_exp = int(p_exp)
+```
+
+Three numbers, three different answers.
+
+- **The slope, `r sprintf("%.2f", py$slope)`.** Each extra copy of the charm allele adds about a quarter of a point. We put in 0.25, and the regression found it.
+- **The p-value, `r py$p_mant` × 10<sup>`r py$p_exp`</sup>.** If the variant did nothing, a slope this far from zero would essentially never happen by chance. The evidence is overwhelming.
+- **R², `r sprintf("%.3f", py$r2)`.** The variant explains about `r round(100 * py$r2)`% of the differences between people. The other `r 100 - round(100 * py$r2)`% come from somewhere else.
+
+So Dr Cupido is right, and she is also wrong. The charm gene is real. It just does not do very much.
+
+<details class="curious">
+<summary>For the curious: the full regression table</summary>
+
+`statsmodels` prints a long report. These are the lines that matter here: `coef` is the slope, `P>|t|` the p-value, and `R-squared` sits at the top right.
+
+```{python summary}
+print(model.summary().tables[0])
+print(model.summary().tables[1])
+```
+
+</details>
+
+# Two Copies Are No Guarantee
+
+Let's look at the scores themselves, split by the number of copies.
+
+```{python boxplot, echo=FALSE, fig.width=7.5, fig.height=4.8, fig.alt="Box plots of attractiveness scores for volunteers with 0, 1 and 2 copies of the charm allele. The middle line rises a little with each copy, but the three boxes overlap almost completely."}
+fig, ax = plt.subplots(figsize=(7.5, 4.8))
+data = [phenotype[copies == k] for k in range(3)]
+box = ax.boxplot(data, patch_artist=True, widths=0.55, medianprops=dict(color=INK, linewidth=2.2),
+                 flierprops=dict(marker="o", markersize=3, markerfacecolor=MUTED, markeredgecolor="none", alpha=0.5))
+for patch, colour in zip(box["boxes"], ["#e7e3ff", "#c9f0e8", YELLOW]):
+    patch.set_facecolor(colour)
+    patch.set_edgecolor(INK)
+    patch.set_linewidth(1.6)
+ax.set_xticks([1, 2, 3], ["AA · 0", "AG · 1", "GG · 2"])
+dress(ax, "The charm gene", "copies of the charm allele", "attractiveness score")
+plt.tight_layout()
+plt.show()
+```
+
+```{python beat, include=FALSE}
+zero, two = data[0], data[2]
+beats = float((zero[:, None] > two[None, :]).mean())     # every pair of one man with 0 and one with 2
+```
+
+The line in the middle of each box creeps upwards, one quarter of a point per copy. But the boxes overlap almost entirely. Pick one volunteer with no copies and one with two, at random: the one with **no** charm allele is the more attractive of the two `r round(100 * py$beats)`% of the time.
+
+![Genes are not destiny: a volunteer with no copies of the charm allele can easily outshine one with two.](/images/attraction/p1-destiny.svg)
+
+That is the most important idea of the whole series:
+
+<div class="defbox" role="note">
+<p class="defbox-title">Genes shift averages, not destinies</p>
+<p>A variant with a real effect moves the <strong>average</strong> of a group. It says very little about any <strong>one person</strong> in it.</p>
+</div>
+
+# What We Learned
+
+The charm gene exists, at least in our simulation. The regression found its effect, 0.25 points per copy, with a p-value so small it hardly fits on the page. That answers the first question: yes, carriers score higher on average.
+
+The second answer is the surprising one. The same variant explains only about 2% of the differences between people. A tiny p-value tells you that an effect is real. It does not tell you that the effect is big. With 8,000 volunteers, even a small effect stands out clearly.
+
+What this does not prove: that attractiveness has anything to do with DNA in real life. We wrote the rules ourselves.
+
+<details class="curious">
+<summary>Try it yourself</summary>
+
+Copy the code above into a Python notebook and change one thing at a time:
+
+1. Change the frequency of the charm allele, `mafs[0]`, from 0.30 to 0.10. How many volunteers now have two copies?
+2. Double the effect, `beta[0]`, from 0.25 to 0.50. What happens to the slope and to R²?
+3. Find a combination of allele frequency and effect size that gives a very small p-value **and** an R² below 0.5%.
+
+</details>
+
+# Next Time
+
+Dr Cupido is not convinced. "If one gene adds a quarter of a point," she says, "a hundred genes must add twenty-five."
+
+In *A Hundred Tiny Nudges*, we look at all 20 variants that shape the score, and at the word she keeps misusing: **heritability**.
