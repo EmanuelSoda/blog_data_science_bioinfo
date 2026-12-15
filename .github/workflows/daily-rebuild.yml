@@ -1,0 +1,19 @@
+# Netlify only builds when something is pushed. Posts dated in the future stay hidden
+# until a build happens after their date, so this asks Netlify for one every night.
+# One-time setup, see template/template_post_mary.txt: add the Netlify build hook
+# as a repository secret called NETLIFY_BUILD_HOOK.
+name: Daily rebuild
+on:
+  schedule:
+    - cron: "0 4 * * *"   # 04:00 UTC, so a post dated that day (any hour) appears in the morning
+  workflow_dispatch: {}   # lets you run it by hand from the Actions tab
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask Netlify to build the site
+        env:
+          HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+        run: |
+          test -n "$HOOK" || { echo "NETLIFY_BUILD_HOOK is not set"; exit 1; }
+          curl -fsS -X POST -d '{}' "$HOOK"

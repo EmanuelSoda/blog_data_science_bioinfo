@@ -1,7 +1,7 @@
 ---
 title: "Is Pretty Privilege in Your Genes?"
 author: "Maria Nucera"
-date: "2026-12-15T00:20:00+01:00"
+date: "2027-02-14T00:20:00+01:00"
 slug: "hundred-tiny-nudges"
 authors:
 - Maria Nucera
@@ -47,11 +47,11 @@ def dress(ax, title, xlabel, ylabel):
         side.set_linewidth(1.4)
 ```
 
-> **Still invented.** The volunteers, the app and the scores are simulated by this page, exactly as in [Part 1](/2026/12/15/charm-gene/). The ideas are the ones geneticists use for real traits.
+> **Still invented.** The volunteers, the app and the scores are simulated by this page, exactly as in [Part 1](/2027/02/14/charm-gene/). The ideas are the ones geneticists use for real traits.
 
 # Dr Cupido Does the Maths
 
-In [Part 1](/2026/12/15/charm-gene/) you found the charm gene. Each copy adds 0.25 points to a volunteer's attractiveness score, but the gene explains only about 2% of the differences between people.
+In [Part 1](/2027/02/14/charm-gene/) you found the charm gene. Each copy adds 0.25 points to a volunteer's attractiveness score, but the gene explains only about 2% of the differences between people.
 
 Dr Cupido, founder of the dating app *Love at First SNP*, was not discouraged. "One gene, a quarter of a point," she wrote on the whiteboard. "So a hundred genes give twenty-five points. We just need to find the others."
 

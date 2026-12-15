@@ -1,7 +1,7 @@
 ---
 title: "The Swipe Right Score"
 author: "Maria Nucera"
-date: "2026-12-15T00:40:00+01:00"
+date: "2027-02-14T00:40:00+01:00"
 slug: "swipe-right-score"
 authors:
 - Maria Nucera
@@ -51,7 +51,7 @@ def dress(ax, title, xlabel, ylabel):
 
 # The Founder's Pitch
 
-In [Part 3](/2026/12/15/genes-of-attraction-gwas/) a genome-wide study found 15 of the 20 genetic variants that shape our volunteers' attractiveness. Dr Cupido, founder of the dating app *Love at First SNP*, now has her big idea.
+In [Part 3](/2027/02/14/genes-of-attraction-gwas/) a genome-wide study found 15 of the 20 genetic variants that shape our volunteers' attractiveness. Dr Cupido, founder of the dating app *Love at First SNP*, now has her big idea.
 
 "Combine them," she says. "One number, next to every photo. The **Swipe Right Score**. Users will know who is attractive before they even look."
 
@@ -122,7 +122,7 @@ print(df.shape[0], "volunteers,", n_snps, "SNPs,",
 
 # One Number from Many Genes
 
-The recipe follows from [Part 2](/2026/12/15/hundred-tiny-nudges/). There, a person's genetic value was the sum of their copies times the true effects. We do not know the true effects, but the GWAS gave us estimates. Use those instead.
+The recipe follows from [Part 2](/2027/02/14/hundred-tiny-nudges/). There, a person's genetic value was the sum of their copies times the true effects. We do not know the true effects, but the GWAS gave us estimates. Use those instead.
 
 <div class="defbox" role="note">
 <p class="defbox-title">Definition: polygenic score</p>

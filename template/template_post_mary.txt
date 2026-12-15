@@ -205,6 +205,14 @@ I. SERIES (several posts that belong together)
       numbered: false
       ---
 
+J2. PUBLISH ON A FUTURE DATE (optional)
+
+  Give the post a date in the future, in the date: line (and in the folder name),
+  and push as usual. The website hides it until that day, then shows it by itself
+  after the nightly build (about 5 in the morning, Italian time).
+  Do NOT write draft: true. A draft never appears by itself.
+  To see it on your computer before then:  hugo server -D -F
+
 J. PUBLISH
 
   When everything in part 4 is ticked:
