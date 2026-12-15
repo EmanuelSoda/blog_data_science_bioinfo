@@ -1,0 +1,314 @@
+---
+title: "The Swipe Right Score"
+author: "Maria Nucera"
+date: "2026-12-15T00:40:00+01:00"
+slug: "swipe-right-score"
+authors:
+- Maria Nucera
+description: "A dating app wants to print a DNA score next to every photo. We build a polygenic score, test it honestly, and ask whether your genes can predict your dates."
+categories: []
+tags:
+- polygenic score
+- prediction
+- train and test
+- simulation
+series: ["The Genetics of Attraction"]
+short:
+- "Can a DNA score predict how attractive someone is, and whether they will get a match?"
+- "Build a polygenic score from 200 SNPs on 70% of the volunteers, then test it on the other 30%."
+- "It predicts about a third of the differences in attractiveness, and almost nothing about matches."
+editor_options:
+  chunk_output_type: console
+---
+
+
+
+<blockquote>
+<p><strong>Still invented.</strong> The app, its founder, the volunteers and their dates are simulated by this page, as in the rest of the series. Polygenic scores are real, and so are their limits.</p>
+</blockquote>
+<div id="the-founders-pitch" class="section level1">
+<h1>The Founder’s Pitch</h1>
+<p>In <a href="/2026/12/15/genes-of-attraction-gwas/">Part 3</a> a genome-wide study found 15 of the 20 genetic variants that shape our volunteers’ attractiveness. Dr Cupido, founder of the dating app <em>Love at First SNP</em>, now has her big idea.</p>
+<p>“Combine them,” she says. “One number, next to every photo. The <strong>Swipe Right Score</strong>. Users will know who is attractive before they even look.”</p>
+<div class="float">
+<img src="/images/attraction/p4-swipe.svg" alt="Pete is scrolling through profiles. Next to each photo, the app shows a DNA score. Will it tell him who he will match with?" />
+<div class="figcaption">Pete is scrolling through profiles. Next to each photo, the app shows a DNA score. Will it tell him who he will match with?</div>
+</div>
+<p>You have two questions to answer:</p>
+<ol style="list-style-type: decimal">
+<li>Can a DNA score predict how attractive someone is?</li>
+<li>Can it predict what the app really sells: a match?</li>
+</ol>
+<details class="curious">
+<summary>
+The code that builds the volunteers (same as Part 1)
+</summary>
+<pre class="python"><code>import numpy as np
+import pandas as pd
+import statsmodels.api as sm
+
+np.random.seed(42)                     # fixed seed: the same volunteers every time
+
+n = 8000                               # volunteers
+n_snps = 200                           # genetic variants measured on each of them
+
+# How common the effect allele of each SNP is: between 5% and 50%
+mafs = np.random.uniform(0.05, 0.50, n_snps)
+mafs[0] = 0.30                         # SNP 1, the &quot;charm gene&quot;: 30%
+
+# Each person gets 0, 1 or 2 copies of every effect allele
+G = np.random.binomial(2, mafs, size=(n, n_snps))
+
+# Centre the dosages, so that the average person gets a genetic value of 0
+G_centered = G - 2 * mafs
+
+# Genetic effects: SNP 1 plus 19 other SNPs chosen at random. The other 180 do nothing.
+beta = np.zeros(n_snps)
+others = np.random.choice(np.arange(1, n_snps), size=19, replace=False)
+beta[others] = np.random.normal(0, 0.2, size=19)
+beta[0] = 0.25                         # each copy of the charm allele adds 0.25 points
+
+# The genetic part of every person&#39;s score
+genetic_value = G_centered @ beta
+
+# Style on the day of the photo: a standardised score, mean 0, standard deviation 1
+environment = np.random.normal(0, 1, n)
+environment_effect = 0.4 * environment
+
+# Pick the leftover noise so that genes explain 35% of the variation
+var_g = np.var(genetic_value)
+target_h2 = 0.35
+var_non_genetic = var_g * (1 - target_h2) / target_h2
+residual_var = var_non_genetic - np.var(environment_effect)
+residual = np.random.normal(0, np.sqrt(residual_var), n)
+
+# The attractiveness score: an average of 5 plus genes, style and luck
+phenotype = 5 + genetic_value + environment_effect + residual
+
+# One table: one row per volunteer, then one column per SNP
+df = pd.concat([
+    pd.DataFrame({&quot;attractiveness&quot;: phenotype, &quot;environment&quot;: environment}),
+    pd.DataFrame(G, columns=[f&quot;SNP_{j+1}&quot; for j in range(n_snps)]),
+], axis=1)
+
+print(df.shape[0], &quot;volunteers,&quot;, n_snps, &quot;SNPs,&quot;,
+      f&quot;scores from {phenotype.min():.1f} to {phenotype.max():.1f}, average {phenotype.mean():.1f}&quot;)</code></pre>
+<pre><code>## 8000 volunteers, 200 SNPs, scores from 0.5 to 9.4, average 5.0</code></pre>
+</details>
+</div>
+<div id="one-number-from-many-genes" class="section level1">
+<h1>One Number from Many Genes</h1>
+<p>The recipe follows from <a href="/2026/12/15/hundred-tiny-nudges/">Part 2</a>. There, a person’s genetic value was the sum of their copies times the true effects. We do not know the true effects, but the GWAS gave us estimates. Use those instead.</p>
+<div class="defbox" role="note">
+<p class="defbox-title">
+Definition: polygenic score
+</p>
+<p>
+A single number that adds up a person’s genetic variants, each weighted by its estimated effect. In medicine it is often called a polygenic <em>risk</em> score, or PRS.
+</p>
+<p><span class="math display">\[
+\text{PGS}_i = \sum_{j=1}^{m} \hat\beta_j X_{ij}
+\]</span></p>
+</div>
+<p>The little hat on <span class="math inline">\(\hat\beta_j\)</span> means “estimated”. That small hat hides the main danger of this post.</p>
+</div>
+<div id="do-not-mark-your-own-homework" class="section level1">
+<h1>Do Not Mark Your Own Homework</h1>
+<p>If we estimate the effects on all 8,000 volunteers and then test the score on the same 8,000, the score will look better than it is. The estimates have already “seen” the scores they are trying to predict, noise included. It is like setting an exam and then marking your own answers.</p>
+<p>So we split the volunteers. <strong>70%</strong> are used to estimate the effects, the <em>training</em> set. The other <strong>30%</strong>, the <em>test</em> set, are locked away until the end.</p>
+<pre class="python"><code>from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import r2_score
+
+train_idx, test_idx = train_test_split(np.arange(n), test_size=0.30, random_state=42)
+G_train, G_test = G[train_idx], G[test_idx]
+y_train, y_test = phenotype[train_idx], phenotype[test_idx]
+env_train, env_test = environment[train_idx], environment[test_idx]
+
+# A small GWAS on the training volunteers only: one weight per SNP
+weights = np.array([
+    sm.OLS(y_train, sm.add_constant(np.column_stack([G_train[:, j], env_train]))).fit().params[1]
+    for j in range(n_snps)
+])
+
+# The score: copies times weights, then scaled so the training volunteers average 0, spread 1
+prs_train, prs_test = G_train @ weights, G_test @ weights
+prs_mean, prs_std = prs_train.mean(), prs_train.std()
+prs_train = (prs_train - prs_mean) / prs_std
+prs_test = (prs_test - prs_mean) / prs_std
+print(len(train_idx), &quot;volunteers to learn the weights,&quot;, len(test_idx), &quot;to test the score&quot;)</code></pre>
+<pre><code>## 5600 volunteers to learn the weights, 2400 to test the score</code></pre>
+<p>We use all 200 weights, not only the 15 significant SNPs. The 180 SNPs that do nothing get weights close to zero, so they add only a little noise.</p>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/hist-1.png" alt="Histogram of the Swipe Right Score in the 2,400 test volunteers. It is bell-shaped and centred on zero, from about minus 3 to plus 3." width="720" /></p>
+<p>Like the genetic values in Part 2, the scores form a bell curve. A score of +1 means one standard deviation above the average volunteer.</p>
+</div>
+<div id="the-exam" class="section level1">
+<h1>The Exam</h1>
+<p>Now we open the locked test set and see how well each predictor does. We compare three: the DNA score alone, style alone, and both together.</p>
+<div class="guess" role="group" aria-label="Guess first" hidden="">
+<p class="guess-q">
+<strong>Guess first</strong> Genes explain 35% of the differences in our volunteers’ scores. How much can the DNA score explain in the test set?
+</p>
+<div class="guess-options">
+<button type="button" aria-pressed="false">
+More than 35%
+</button>
+<button type="button" data-ok aria-pressed="false">
+A little less than 35%
+</button>
+<button type="button" aria-pressed="false">
+Less than 5%
+</button>
+</div>
+<p class="guess-a" role="status" hidden>
+A little less. Heritability is the ceiling: a DNA score can never explain more than the genes do, and estimated weights lose a bit on the way.
+</p>
+</div>
+<pre class="python"><code>def test_r2(train_cols, test_cols):
+    &quot;&quot;&quot;Fit on the training volunteers, return R-squared on the test volunteers.&quot;&quot;&quot;
+    model = LinearRegression().fit(np.column_stack(train_cols), y_train)
+    return r2_score(y_test, model.predict(np.column_stack(test_cols)))
+
+r2_dna = test_r2([prs_train], [prs_test])
+r2_style = test_r2([env_train], [env_test])
+r2_both = test_r2([prs_train, env_train], [prs_test, env_test])
+print(f&quot;DNA score:    R² = {r2_dna:.3f}&quot;)
+print(f&quot;style alone:  R² = {r2_style:.3f}&quot;)
+print(f&quot;both:         R² = {r2_both:.3f}&quot;)
+r2_dna, r2_style, r2_both = float(r2_dna), float(r2_style), float(r2_both)</code></pre>
+<pre><code>## DNA score:    R² = 0.338
+## style alone:  R² = 0.110
+## both:         R² = 0.451</code></pre>
+<div class="dataset" role="group" aria-label="How much each predictor explains">
+<p class="ds-title">
+How much each predictor explains, on new volunteers
+</p>
+<ul class="ds-list ds-plain">
+<li>
+<span class="ds-name"><strong>DNA score</strong><small>200 SNPs</small></span><span class="ds-meter"><span class="ds-label">Differences explained</span><span class="ds-track" aria-hidden="true"><span style="width:33.8%"></span></span><span class="ds-num">34%</span></span>
+</li>
+<li>
+<span class="ds-name"><strong>Style alone</strong><small>one measurement</small></span><span class="ds-meter"><span class="ds-label">Differences explained</span><span class="ds-track" aria-hidden="true"><span style="width:11%"></span></span><span class="ds-num">11%</span></span>
+</li>
+<li>
+<span class="ds-name"><strong>Both together</strong><small>DNA and style</small></span><span class="ds-meter"><span class="ds-label">Differences explained</span><span class="ds-track" aria-hidden="true"><span style="width:45.1%"></span></span><span class="ds-num">45%</span></span>
+</li>
+</ul>
+<p class="ds-note">
+The ceiling for DNA is the heritability, 35%. More than half of the differences come from luck, which nothing here measures.
+</p>
+</div>
+<p>The DNA score explains 34% of the differences between new volunteers, close to the 35% ceiling. That is unusually good, because our world is simple: 200 independent SNPs, 5,600 people to learn from, and effects that just add up. Real polygenic scores for real traits usually do far worse.</p>
+<p>Style explains 11%, and the two together 45%. Genes and style carry different information, so combining them helps.</p>
+<p>For groups, the score works well: the test volunteers in the top tenth of the DNA score average 6.2 out of 10, those in the bottom tenth 3.9. For one person, it still leaves most of the story untold, just like the charm gene in Part 1.</p>
+</div>
+<div id="but-will-he-get-a-date" class="section level1">
+<h1>But Will He Get a Date?</h1>
+<p>Dr Cupido is delighted. But a dating app does not sell attractiveness scores. It sells <strong>matches</strong>.</p>
+<p>In our made-up app, two users match mostly because they are <strong>compatible</strong>: shared tastes, timing, chemistry, everything a photo cannot show. Being similarly attractive helps a little. Let’s pair up the test volunteers and see who matches.</p>
+<pre class="python"><code>rng = np.random.default_rng(42)
+pairs = test_idx[: len(test_idx) // 2 * 2].reshape(-1, 2)   # pair the test volunteers two by two
+a, b = pairs[:, 0], pairs[:, 1]
+compatibility = rng.normal(0, 1, len(pairs))               # nothing in the DNA measures this
+
+# Chance of a match: mostly compatibility, a little penalty when looks are far apart
+gap = np.abs(phenotype[a] - phenotype[b])
+match_probability = 1 / (1 + np.exp(-(0.5 * compatibility - 0.1 * gap)))
+matched = rng.binomial(1, match_probability)
+
+# The Swipe Right Score of the first person in each pair
+dna = ((G[a] @ weights) - prs_mean) / prs_std
+high, low = dna &gt;= np.percentile(dna, 75), dna &lt;= np.percentile(dna, 25)
+print(f&quot;{len(pairs)} pairs, {matched.mean():.0%} matched&quot;)
+print(f&quot;top quarter of DNA score:    {matched[high].mean():.0%} matched&quot;)
+print(f&quot;bottom quarter of DNA score: {matched[low].mean():.0%} matched&quot;)</code></pre>
+<pre><code>## 1200 pairs, 47% matched
+## top quarter of DNA score:    43% matched
+## bottom quarter of DNA score: 47% matched</code></pre>
+<p>The users with the best DNA scores matched 43% of the time; those with the worst, 47%. The difference is no bigger than chance would give. Predicting a <strong>trait</strong> is not the same as predicting an <strong>outcome</strong> in the real world, and here the outcome depends mostly on things that are not in anyone’s DNA.</p>
+</div>
+<div id="before-you-ship-it" class="section level1">
+<h1>Before You Ship It</h1>
+<p>Before Dr Cupido prints a number next to anyone’s photo, five warnings.</p>
+<ul>
+<li><strong>Attractiveness is not one thing.</strong> Different people, and different cultures, find different faces attractive. A panel’s average is a choice, not a fact.</li>
+<li><strong>Scores travel badly.</strong> A score built in one population often works worse in another, because allele frequencies and the patterns of nearby SNPs differ. Most real scores are built mainly on people of European ancestry (<a href="https://doi.org/10.1038/s41588-019-0379-x">Martin et al., 2019</a>).</li>
+<li><strong>Linked is not causing.</strong> A SNP in a score may only sit next to the variant that does the work.</li>
+<li><strong>Genes are not the whole story.</strong> Here, style and luck explain more than DNA.</li>
+<li><strong>Significant is not useful.</strong> A score can be reliably linked to a trait and still be a poor guide to any one person.</li>
+</ul>
+</div>
+<div id="build-your-own-swipe-right-simulator" class="section level1">
+<h1>Build Your Own Swipe Right Simulator</h1>
+<p>Our results come from one world with one set of rules. What happens in other worlds? Below, you can change the rules and rebuild the whole study in your browser: new volunteers, a new GWAS, a new score and a new test.</p>
+<ul>
+<li><strong>Causal SNPs</strong>: how many of the 200 SNPs really matter.</li>
+<li><strong>Heritability</strong>: how much of the differences the genes explain.</li>
+<li><strong>Style’s share of the rest</strong>: of the differences that are not genetic, how much comes from style (which we can measure) rather than luck (which we cannot).</li>
+<li><strong>Volunteers</strong>: the size of the study.</li>
+</ul>
+<p>{{< swipe-sim >}}</p>
+<p>Things to try:</p>
+<ul>
+<li>Push <strong>heritability</strong> to 0.80. Does the DNA score always follow?</li>
+<li>Drop <strong>volunteers</strong> to 1,000 and raise <strong>causal SNPs</strong> to 100. Where does the DNA score end up, compared with the heritability?</li>
+<li>Set <strong>style’s share</strong> to 0. The DNA score does not change, but “DNA + style” falls back to it. Why?</li>
+</ul>
+<details class="curious">
+<summary>
+For the curious: the simulator in Python
+</summary>
+<p>The same recipe as the simulator above, without the sliders. Change the arguments to explore.</p>
+<pre class="python"><code>def run_simulator(n_causal=20, h2=0.35, environmental_share=0.20, n=8000, seed=42):
+    &quot;&quot;&quot;Build a world, run a GWAS on 70% of it, test the score on the other 30%.&quot;&quot;&quot;
+    rng = np.random.default_rng(seed)
+    m = 200
+    mafs = rng.uniform(0.05, 0.50, m)
+    G = rng.binomial(2, mafs, size=(n, m))
+    beta = np.zeros(m)
+    beta[rng.choice(m, n_causal, replace=False)] = rng.normal(0, 0.08, n_causal)
+    genetic = (G - 2 * mafs) @ beta
+
+    # Split what genes do not explain between style and luck
+    rest = np.var(genetic) * (1 - h2) / h2
+    style = rng.normal(0, 1, n)
+    score = genetic + np.sqrt(rest * environmental_share) * style \
+            + rng.normal(0, np.sqrt(rest * (1 - environmental_share)), n)
+
+    train, test = train_test_split(np.arange(n), test_size=0.30, random_state=seed)
+    # One simple regression per SNP: slope = covariance / variance
+    Gc = G[train] - G[train].mean(axis=0)
+    weights = Gc.T @ (score[train] - score[train].mean()) / (Gc ** 2).sum(axis=0)
+    dna = G @ weights
+
+    def r2(cols):
+        X = np.column_stack(cols)
+        fit = LinearRegression().fit(X[train], score[train])
+        return r2_score(score[test], fit.predict(X[test]))
+
+    return np.var(genetic) / np.var(score), r2([dna]), r2([dna, style])
+
+for settings in [dict(), dict(h2=0.8), dict(n=1000, n_causal=100)]:
+    observed, r2_dna_sim, r2_both_sim = run_simulator(**settings)
+    label = &quot;, &quot;.join(f&quot;{k}={v}&quot; for k, v in settings.items()) or &quot;defaults&quot;
+    print(f&quot;{label:22} heritability {observed:.2f}  DNA R² {r2_dna_sim:.2f}  DNA + style R² {r2_both_sim:.2f}&quot;)</code></pre>
+<pre><code>## defaults               heritability 0.35  DNA R² 0.34  DNA + style R² 0.44
+## h2=0.8                 heritability 0.80  DNA R² 0.78  DNA + style R² 0.81
+## n=1000, n_causal=100   heritability 0.36  DNA R² 0.15  DNA + style R² 0.26</code></pre>
+<p>The simulator makes the same simplifications as the rest of the series: SNPs are independent of each other, there are no interactions, and every effect simply adds up.</p>
+</details>
+</div>
+<div id="what-we-learned" class="section level1">
+<h1>What We Learned</h1>
+<p>We built a polygenic score from 200 SNPs, estimated on 70% of the volunteers and tested on the other 30%. It explained 34% of the differences in attractiveness, close to the 35% that genes contribute in our simulation and never more. That answers the first question: yes, for groups, and only partly for individuals.</p>
+<p>The second answer is no. The score told us almost nothing about who would match, because matches depend on things DNA does not measure.</p>
+<p>Across the series we went from one SNP to a full pipeline: genotype dosages and effect sizes, the additive model and heritability, a genome-wide study with multiple-testing correction and power, and finally a polygenic score with an honest test. The real lesson is not that DNA can predict your dating life. It is that complex traits come from many small genetic pushes mixed with environment and chance, and statistics lets us measure how much each one matters.</p>
+</div>
+<div id="references" class="section level1">
+<h1>References</h1>
+<ul>
+<li>Choi SW, Mak TSH, O’Reilly PF (2020). Tutorial: a guide to performing polygenic risk score analyses. <em>Nature Protocols</em> 15, 2759–2772. <a href="https://doi.org/10.1038/s41596-020-0353-1" class="uri">https://doi.org/10.1038/s41596-020-0353-1</a></li>
+<li>Martin AR, Kanai M, Kamatani Y, et al. (2019). Clinical use of current polygenic risk scores may exacerbate health disparities. <em>Nature Genetics</em> 51, 584–591. <a href="https://doi.org/10.1038/s41588-019-0379-x" class="uri">https://doi.org/10.1038/s41588-019-0379-x</a></li>
+<li>Wray NR, Lin T, Austin J, et al. (2021). From basic science to clinical application of polygenic risk scores: a primer. <em>JAMA Psychiatry</em> 78, 101–109. <a href="https://doi.org/10.1001/jamapsychiatry.2020.3049" class="uri">https://doi.org/10.1001/jamapsychiatry.2020.3049</a></li>
+</ul>
+</div>

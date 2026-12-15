@@ -1,0 +1,171 @@
+{{ $it := eq .Page.Lang "it" }}
+<figure class="ss">
+  <p class="ss-title">{{ if $it }}Il simulatore Swipe Right{{ else }}Swipe Right Simulator{{ end }}</p>
+  <p class="ss-sub">{{ if $it }}Love at First SNP · Laboratorio di genetica (inventato){{ else }}Love at First SNP · Genetics lab (invented){{ end }}</p>
+  <div class="ss-pick">
+    <label><span>{{ if $it }}SNP causali (su 200){{ else }}Causal SNPs (of 200){{ end }}</span><output></output><input type="range" name="causal" min="5" max="100" step="5" value="20" autocomplete="off"></label>
+    <label><span>{{ if $it }}Ereditabilità{{ else }}Heritability{{ end }}</span><output></output><input type="range" name="h2" min="0.1" max="0.8" step="0.05" value="0.35" autocomplete="off"></label>
+    <label><span>{{ if $it }}Quota dello stile nel resto{{ else }}Style's share of the rest{{ end }}</span><output></output><input type="range" name="env" min="0" max="1" step="0.05" value="0.2" autocomplete="off"></label>
+    <label><span>{{ if $it }}Volontari{{ else }}Volunteers{{ end }}</span><output></output><input type="range" name="n" min="1000" max="8000" step="500" value="8000" autocomplete="off"></label>
+  </div>
+  <div class="ss-cards">
+    <div class="ss-card"><p class="ss-name">{{ if $it }}Ereditabilità osservata{{ else }}Observed heritability{{ end }}</p><p class="ss-how">{{ if $it }}il massimo che il DNA può spiegare{{ else }}the most DNA could explain{{ end }}</p><p class="ss-num"></p><div class="ss-bar" aria-hidden="true"><i></i></div></div>
+    <div class="ss-card"><p class="ss-name">{{ if $it }}Punteggio DNA{{ else }}DNA score{{ end }}</p><p class="ss-how">{{ if $it }}R² su volontari nuovi{{ else }}R² on new volunteers{{ end }}</p><p class="ss-num"></p><div class="ss-bar" aria-hidden="true"><i></i></div></div>
+    <div class="ss-card"><p class="ss-name">{{ if $it }}DNA + stile{{ else }}DNA + style{{ end }}</p><p class="ss-how">{{ if $it }}R² su volontari nuovi{{ else }}R² on new volunteers{{ end }}</p><p class="ss-num"></p><div class="ss-bar" aria-hidden="true"><i></i></div></div>
+  </div>
+  <canvas width="640" height="300" role="img" aria-label="{{ if $it }}Punteggio DNA contro punteggio di attrattiva nei volontari di prova{{ else }}DNA score against attractiveness score in the test volunteers{{ end }}"></canvas>
+  <p class="ss-axis">{{ if $it }}Ogni punto è un volontario di prova: in orizzontale il punteggio DNA, in verticale il voto ricevuto.{{ else }}Each dot is a test volunteer: DNA score across, attractiveness score up.{{ end }}</p>
+  <button type="button">{{ if $it }}Nuovo sorteggio{{ else }}Draw new volunteers{{ end }}</button>
+  <p class="ss-note">{{ if $it }}Gira nel tuo browser con la stessa ricetta del codice Python nel riquadro qui sotto: SNP indipendenti, effetti solo additivi, 70% dei volontari per stimare i pesi e 30% per la prova. Il generatore casuale è diverso, quindi i numeri differiscono un poco da quelli stampati da Python.{{ else }}Runs in your browser with the same recipe as the Python code in the box below: independent SNPs, purely additive effects, 70% of the volunteers to estimate the weights and 30% to test. The random generator is different, so the numbers differ slightly from those printed by Python.{{ end }}</p>
+</figure>
+<style>
+.ss { margin: 32px 0; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); font-family: var(--sans); text-align: left; }
+.ss p { margin: 0; text-align: left; }
+.ss p.ss-title { font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
+.ss p.ss-sub { margin-top: 4px; font-size: .9375rem; color: var(--muted); }
+.ss-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 24px; margin: 16px 0; padding: 12px 16px; border-radius: 12px; background: var(--bg); }
+.ss-pick label { display: grid; grid-template-columns: 1fr auto; align-content: end; align-items: center; gap: 0 8px; margin: 0; font-size: .9375rem; font-weight: 600; }
+.ss-pick output { font-variant-numeric: tabular-nums; color: var(--muted); }
+.ss-pick input { grid-column: 1 / -1; width: 100%; height: 44px; margin: 0; accent-color: var(--accent); }
+.ss-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.ss-card { padding: 12px 14px; border: 2px solid var(--line); border-radius: 12px; background: var(--bg); }
+.ss p.ss-name { font-weight: 700; line-height: 1.3; }
+.ss p.ss-how { font-size: .8125rem; color: var(--muted); }
+.ss p.ss-num { margin-top: 8px; font-size: 1.75rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ss-bar { position: relative; height: 10px; margin: 4px 0 4px; border-radius: 5px; background: var(--tint); }
+.ss-bar i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 5px; background: var(--accent); }
+.ss canvas { display: block; width: 100%; height: auto; margin-top: 16px; border-radius: 12px; background: var(--bg); }
+.ss p.ss-axis { margin-top: 6px; font-size: .8125rem; color: var(--muted); }
+.ss button { min-height: 44px; margin: 12px 0; padding: 0 20px; border: 0; border-radius: 999px; background: var(--tint); color: var(--text); font: 600 .9375rem var(--sans); cursor: pointer; }
+.ss p.ss-note { font-size: .8125rem; line-height: 1.5; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) { .ss-bar i { transition: width .2s; } }
+</style>
+<script>
+(function () {
+  var boxes = document.querySelectorAll('.ss'), box = boxes[boxes.length - 1];
+  var it = document.documentElement.lang.indexOf('it') === 0;
+  var inputs = box.querySelectorAll('input'), outs = box.querySelectorAll('output'), cards = box.querySelectorAll('.ss-card');
+  var canvas = box.querySelector('canvas'), seed = 42, timer = null;
+  var M = 200;
+
+  function num(x, d) { var s = x.toFixed(d); return it ? s.replace('.', ',') : s; }
+  // small seeded generator, so the same settings give the same volunteers
+  function rng(s) {
+    return function () {
+      s |= 0; s = s + 0x6D2B79F5 | 0;
+      var t = Math.imul(s ^ s >>> 15, 1 | s);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function normal(u) { return Math.sqrt(-2 * Math.log(1 - u())) * Math.cos(2 * Math.PI * u()); }
+  function variance(a) {
+    var m = 0, v = 0, i;
+    for (i = 0; i < a.length; i++) m += a[i];
+    m /= a.length;
+    for (i = 0; i < a.length; i++) v += (a[i] - m) * (a[i] - m);
+    return v / a.length;
+  }
+  // R² on the test people of a least-squares fit made on the training people
+  function fitR2(cols, y, train, test) {
+    var k = cols.length + 1, A = [], b = [], i, r, c;
+    for (r = 0; r < k; r++) { A.push(new Array(k).fill(0)); b.push(0); }
+    function row(p) { var x = [1]; for (var c = 0; c < cols.length; c++) x.push(cols[c][p]); return x; }
+    train.forEach(function (p) {
+      var x = row(p);
+      for (r = 0; r < k; r++) { b[r] += x[r] * y[p]; for (c = 0; c < k; c++) A[r][c] += x[r] * x[c]; }
+    });
+    for (i = 0; i < k; i++) {               // Gaussian elimination, tiny system
+      for (r = i + 1; r < k; r++) {
+        var f = A[r][i] / A[i][i];
+        for (c = i; c < k; c++) A[r][c] -= f * A[i][c];
+        b[r] -= f * b[i];
+      }
+    }
+    var w = new Array(k).fill(0);
+    for (i = k - 1; i >= 0; i--) { var s = b[i]; for (c = i + 1; c < k; c++) s -= A[i][c] * w[c]; w[i] = s / A[i][i]; }
+    var mean = 0, ss = 0, res = 0;
+    test.forEach(function (p) { mean += y[p]; });
+    mean /= test.length;
+    test.forEach(function (p) {
+      var x = row(p), pred = 0;
+      for (c = 0; c < k; c++) pred += w[c] * x[c];
+      res += (y[p] - pred) * (y[p] - pred);
+      ss += (y[p] - mean) * (y[p] - mean);
+    });
+    return 1 - res / ss;
+  }
+
+  function run() {
+    var nCausal = +inputs[0].value, h2 = +inputs[1].value, share = +inputs[2].value, n = +inputs[3].value;
+    outs[0].textContent = nCausal;
+    outs[1].textContent = num(h2, 2);
+    outs[2].textContent = Math.round(share * 100) + '%';
+    outs[3].textContent = String(n).replace(/\B(?=(\d{3})+(?!\d))/g, it ? '.' : ',');
+    var u = rng(seed), i, j;
+    var maf = [], beta = new Array(M).fill(0), G = new Uint8Array(n * M);
+    for (j = 0; j < M; j++) maf.push(0.05 + 0.45 * u());
+    var order = []; for (j = 0; j < M; j++) order.push(j);
+    for (j = M - 1; j > 0; j--) { var k = Math.floor(u() * (j + 1)), t = order[j]; order[j] = order[k]; order[k] = t; }
+    for (j = 0; j < nCausal; j++) beta[order[j]] = 0.08 * normal(u);
+    var gen = new Float64Array(n);
+    for (i = 0; i < n; i++) {
+      var g = 0;
+      for (j = 0; j < M; j++) {
+        var d = (u() < maf[j]) + (u() < maf[j]);
+        G[i * M + j] = d;
+        if (beta[j]) g += beta[j] * (d - 2 * maf[j]);
+      }
+      gen[i] = g;
+    }
+    var vg = variance(gen), rest = vg * (1 - h2) / h2;
+    var env = new Float64Array(n), y = new Float64Array(n);
+    for (i = 0; i < n; i++) {
+      env[i] = normal(u);
+      y[i] = gen[i] + Math.sqrt(rest * share) * env[i] + Math.sqrt(rest * (1 - share)) * normal(u);
+    }
+    // 70% to learn the weights, 30% to test them
+    var idx = []; for (i = 0; i < n; i++) idx.push(i);
+    for (i = n - 1; i > 0; i--) { var r = Math.floor(u() * (i + 1)), s = idx[i]; idx[i] = idx[r]; idx[r] = s; }
+    var cut = Math.round(0.7 * n), train = idx.slice(0, cut), test = idx.slice(cut);
+    // one simple regression per SNP on the training people: the slope is the weight
+    var ym = 0; train.forEach(function (p) { ym += y[p]; }); ym /= train.length;
+    var wts = new Float64Array(M);
+    for (j = 0; j < M; j++) {
+      var gm = 0, sxy = 0, sxx = 0;
+      train.forEach(function (p) { gm += G[p * M + j]; });
+      gm /= train.length;
+      train.forEach(function (p) { var dx = G[p * M + j] - gm; sxy += dx * (y[p] - ym); sxx += dx * dx; });
+      wts[j] = sxx ? sxy / sxx : 0;
+    }
+    var prs = new Float64Array(n);
+    for (i = 0; i < n; i++) { var sc = 0; for (j = 0; j < M; j++) sc += wts[j] * G[i * M + j]; prs[i] = sc; }
+    var obs = vg / variance(y), r2 = Math.max(0, fitR2([prs], y, train, test)), r2b = Math.max(0, fitR2([prs, env], y, train, test));
+    [obs, r2, r2b].forEach(function (v, c) {
+      cards[c].querySelector('.ss-num').textContent = num(v, 2);
+      cards[c].querySelector('i').style.width = Math.min(100, 100 * v) + '%';
+    });
+    draw(prs, y, test);
+  }
+
+  function draw(x, y, test) {
+    var css = getComputedStyle(box), ctx = canvas.getContext('2d'), W = canvas.width, H = canvas.height, pad = 30;
+    var pts = test.slice(0, 900), x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    pts.forEach(function (p) { x0 = Math.min(x0, x[p]); x1 = Math.max(x1, x[p]); y0 = Math.min(y0, y[p]); y1 = Math.max(y1, y[p]); });
+    ctx.clearRect(0, 0, W, H);
+    ctx.strokeStyle = css.getPropertyValue('--muted'); ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(pad, 10); ctx.lineTo(pad, H - pad); ctx.lineTo(W - 10, H - pad); ctx.stroke();
+    ctx.fillStyle = css.getPropertyValue('--accent'); ctx.globalAlpha = 0.45;
+    pts.forEach(function (p) {
+      var px = pad + 6 + (x[p] - x0) / (x1 - x0 || 1) * (W - pad - 22), py = H - pad - 6 - (y[p] - y0) / (y1 - y0 || 1) * (H - pad - 22);
+      ctx.beginPath(); ctx.arc(px, py, 3, 0, 2 * Math.PI); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  function later() { clearTimeout(timer); timer = setTimeout(run, 60); }
+  box.addEventListener('input', later);
+  box.querySelector('button').addEventListener('click', function () { seed += 1; run(); });
+  run();
+})();
+</script>

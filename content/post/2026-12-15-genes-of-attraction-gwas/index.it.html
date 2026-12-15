@@ -1,0 +1,255 @@
+---
+title: "A caccia dei geni dell'attrazione"
+author: "Maria Nucera"
+date: "2026-12-15T00:30:00+01:00"
+slug: "genes-of-attraction-gwas"
+authors:
+- Maria Nucera
+description: "Venti varianti genetiche su duecento modellano il voto, e nessuno ti dirà quali. Uno studio di associazione sull'intero genoma da zero, con un Manhattan plot e una lezione sulla fortuna."
+categories: []
+tags:
+- GWAS
+- test multipli
+- potenza statistica
+- Manhattan plot
+series: ["La genetica dell'attrazione"]
+short:
+- "Usando solo DNA e voti, possiamo scoprire quali 20 varianti genetiche su 200 cambiano l'attrattiva?"
+- "Una regressione per ogni SNP, una correzione per aver fatto 200 test e un Manhattan plot."
+- "Lo studio ne trova 15 su 20 senza falsi allarmi. Le 5 che sfuggono hanno effetti troppo piccoli per 8.000 persone."
+editor_options:
+  chunk_output_type: console
+---
+
+
+
+<blockquote>
+<p><strong>Sempre inventato.</strong> I volontari e i loro voti sono simulati da questa pagina, come nella <a href="/it/2026/12/15/charm-gene/">prima</a> e nella <a href="/it/2026/12/15/hundred-tiny-nudges/">seconda parte</a>. Il metodo è quello dietro migliaia di studi genetici veri.</p>
+</blockquote>
+<div id="duecento-sospettati" class="section level1">
+<h1>Duecento sospettati</h1>
+<p>Nella <a href="/it/2026/12/15/hundred-tiny-nudges/">seconda parte</a> abbiamo barato. Abbiamo aperto la simulazione e visto che 20 dei 200 SNP cambiano il voto di attrattiva. Ora il coperchio si richiude.</p>
+<p>La dottoressa Cupido, fondatrice dell’app di incontri <em>Love at First SNP</em>, vuole una lista: quali varianti contano? Hai solo quello che avrebbe uno scienziato vero, il DNA e i voti degli 8.000 volontari.</p>
+<div class="float">
+<img src="/images/attraction/p3-suspects.svg" alt="Duecento sospettati, e da qualche parte tra loro i venti che contano." />
+<div class="figcaption">Duecento sospettati, e da qualche parte tra loro i venti che contano.</div>
+</div>
+<p>Hai due domande a cui rispondere:</p>
+<ol style="list-style-type: decimal">
+<li>Usando solo i dati, possiamo trovare i 20 SNP che contano?</li>
+<li>Quali ci sfuggiranno, e perché?</li>
+</ol>
+<details class="curious">
+<summary>
+Il codice che costruisce i volontari (lo stesso della prima parte)
+</summary>
+<pre class="python"><code>import numpy as np
+import pandas as pd
+import statsmodels.api as sm
+
+np.random.seed(42)                     # fixed seed: the same volunteers every time
+
+n = 8000                               # volunteers
+n_snps = 200                           # genetic variants measured on each of them
+
+# How common the effect allele of each SNP is: between 5% and 50%
+mafs = np.random.uniform(0.05, 0.50, n_snps)
+mafs[0] = 0.30                         # SNP 1, the &quot;charm gene&quot;: 30%
+
+# Each person gets 0, 1 or 2 copies of every effect allele
+G = np.random.binomial(2, mafs, size=(n, n_snps))
+
+# Centre the dosages, so that the average person gets a genetic value of 0
+G_centered = G - 2 * mafs
+
+# Genetic effects: SNP 1 plus 19 other SNPs chosen at random. The other 180 do nothing.
+beta = np.zeros(n_snps)
+others = np.random.choice(np.arange(1, n_snps), size=19, replace=False)
+beta[others] = np.random.normal(0, 0.2, size=19)
+beta[0] = 0.25                         # each copy of the charm allele adds 0.25 points
+
+# The genetic part of every person&#39;s score
+genetic_value = G_centered @ beta
+
+# Style on the day of the photo: a standardised score, mean 0, standard deviation 1
+environment = np.random.normal(0, 1, n)
+environment_effect = 0.4 * environment
+
+# Pick the leftover noise so that genes explain 35% of the variation
+var_g = np.var(genetic_value)
+target_h2 = 0.35
+var_non_genetic = var_g * (1 - target_h2) / target_h2
+residual_var = var_non_genetic - np.var(environment_effect)
+residual = np.random.normal(0, np.sqrt(residual_var), n)
+
+# The attractiveness score: an average of 5 plus genes, style and luck
+phenotype = 5 + genetic_value + environment_effect + residual
+
+# One table: one row per volunteer, then one column per SNP
+df = pd.concat([
+    pd.DataFrame({&quot;attractiveness&quot;: phenotype, &quot;environment&quot;: environment}),
+    pd.DataFrame(G, columns=[f&quot;SNP_{j+1}&quot; for j in range(n_snps)]),
+], axis=1)
+
+print(df.shape[0], &quot;volunteers,&quot;, n_snps, &quot;SNPs,&quot;,
+      f&quot;scores from {phenotype.min():.1f} to {phenotype.max():.1f}, average {phenotype.mean():.1f}&quot;)</code></pre>
+<pre><code>## 8000 volunteers, 200 SNPs, scores from 0.5 to 9.4, average 5.0</code></pre>
+</details>
+</div>
+<div id="un-test-per-ogni-snp" class="section level1">
+<h1>Un test per ogni SNP</h1>
+<p>L’idea è semplice, quasi brutale. Nella prima parte abbiamo messo alla prova il gene del fascino con una regressione. Ora facciamo lo stesso per <strong>ogni</strong> SNP, uno alla volta, e guardiamo quali spiccano. È uno <strong>studio di associazione sull’intero genoma</strong>, in inglese <em>genome-wide association study</em> o GWAS.</p>
+<div class="defbox" role="note">
+<p class="defbox-title">
+Definizione: GWAS
+</p>
+<p>
+Uno studio che prova molte varianti genetiche, una per una, per vedere se sono legate a un carattere.
+</p>
+</div>
+<p>Per ogni SNP adattiamo la stessa retta di prima:</p>
+<p><span class="math display">\[
+Y = \beta_0 + \beta_1 X + \beta_2 \, \text{stile} + \epsilon
+\]</span></p>
+<p><span class="math inline">\(Y\)</span> è il voto, <span class="math inline">\(X\)</span> il numero di copie dello SNP ed <span class="math inline">\(\epsilon\)</span> il rumore. Mettiamo nel modello anche lo <strong>stile</strong>: non è genetico, ma sposta il voto, quindi tenerne conto rende il segnale genetico più facile da vedere. Per ogni SNP ci chiediamo se <span class="math inline">\(\beta_1\)</span> potrebbe essere zero.</p>
+<pre class="python"><code>results = []
+for j in range(n_snps):
+    # dosage of SNP j, plus the style score, plus a constant
+    X = sm.add_constant(np.column_stack([G[:, j], environment]))
+    model = sm.OLS(phenotype, X).fit()
+    results.append({&quot;SNP&quot;: j + 1, &quot;beta&quot;: model.params[1], &quot;pvalue&quot;: model.pvalues[1]})
+
+gwas = pd.DataFrame(results)
+print(gwas.sort_values(&quot;pvalue&quot;).head().to_string(index=False, float_format=&quot;%.2g&quot;))</code></pre>
+<pre><code>##  SNP  beta   pvalue
+##   34  0.42 8.3e-129
+##  108 -0.42 4.6e-121
+##   25  0.37  2.8e-75
+##  139  0.36  6.7e-66
+##  158  0.31  1.3e-64</code></pre>
+<p>Duecento regressioni richiedono un secondo. La tabella mostra i cinque SNP con le prove più forti. I loro p-value sono minuscoli, quindi non sono colpi di fortuna. Ma dove tracciamo la linea?</p>
+</div>
+<div id="troppi-lanci-di-moneta" class="section level1">
+<h1>Troppi lanci di moneta</h1>
+<p>Nella prima parte avevamo un solo sospettato. Un p-value sotto 0,05 è la soglia classica: se lo SNP non facesse nulla, un risultato così forte uscirebbe meno di 5 volte su 100.</p>
+<p>Ora i sospettati sono 200.</p>
+<div class="guess" role="group" aria-label="Prova a indovinare" hidden="">
+<p class="guess-q">
+<strong>Prova a indovinare</strong> Supponi che nessuno dei 200 SNP faccia nulla. Con la soglia solita, p sotto 0,05, quanti sembrerebbero comunque colpevoli?
+</p>
+<div class="guess-options">
+<button type="button" aria-pressed="false">
+Nessuno
+</button>
+<button type="button" data-ok aria-pressed="false">
+Circa 10
+</button>
+<button type="button" aria-pressed="false">
+Circa 100
+</button>
+</div>
+<p class="guess-a" role="status" hidden>
+Circa 10: il 5% di 200. Se metti alla prova abbastanza innocenti, qualcuno sembrerà colpevole per puro caso.
+</p>
+</div>
+<p>Il rimedio è alzare la soglia. Il modo più semplice, la <strong>correzione di Bonferroni</strong>, divide 0,05 per il numero di test:</p>
+<p><span class="math display">\[
+p_{\text{soglia}} = \frac{0{,}05}{200} = 0{,}00025
+\]</span></p>
+<p>Ecco che cosa trova ciascuna soglia. Nella vita reale non potresti riempire l’ultima colonna. Noi sì, perché le risposte le abbiamo scritte noi.</p>
+<pre class="python"><code>threshold = 0.05 / n_snps
+causal = beta != 0                      # the secret list, for checking only
+
+for name, bar in [(&quot;usual bar, 0.05&quot;, 0.05), (&quot;Bonferroni, 0.00025&quot;, threshold)]:
+    hits = gwas[&quot;pvalue&quot;].values &lt; bar
+    print(f&quot;{name}: {hits.sum()} hits, {(hits &amp; causal).sum()} real, {(hits &amp; ~causal).sum()} false alarms&quot;)</code></pre>
+<pre><code>## usual bar, 0.05: 27 hits, 16 real, 11 false alarms
+## Bonferroni, 0.00025: 15 hits, 15 real, 0 false alarms</code></pre>
+<div class="dataset" role="group" aria-label="Due soglie, due risultati">
+<p class="ds-title">
+Due soglie, due risultati
+</p>
+<ul class="ds-list ds-plain">
+<li>
+<span class="ds-name"><strong>La soglia solita, 0,05</strong><small>27 SNP segnalati</small></span><span class="ds-meter"><span class="ds-label">Veri trovati</span><span class="ds-track" aria-hidden="true"><span style="width:80%"></span></span><span class="ds-num">16 su 20</span></span><span class="ds-meter"><span class="ds-label">Falsi allarmi</span><span class="ds-track" aria-hidden="true"><span style="width:55%"></span></span><span class="ds-num">11</span></span>
+</li>
+<li>
+<span class="ds-name"><strong>Bonferroni, 0,00025</strong><small>15 SNP segnalati</small></span><span class="ds-meter"><span class="ds-label">Veri trovati</span><span class="ds-track" aria-hidden="true"><span style="width:75%"></span></span><span class="ds-num">15 su 20</span></span><span class="ds-meter"><span class="ds-label">Falsi allarmi</span><span class="ds-track" aria-hidden="true"><span style="width:0%"></span></span><span class="ds-num">0</span></span>
+</li>
+</ul>
+<p class="ds-note">
+Le barre sono su 20, il numero di SNP che contano davvero.
+</p>
+</div>
+<p>Con la soglia solita, 11 dei 27 risultati sono falsi allarmi, vicino ai 10 previsti dal caso. Con Bonferroni, tutti i 15 risultati sono veri. Abbiamo rinunciato a una scoperta vera in cambio della tranquillità, e la dottoressa Cupido riceve una lista di cui fidarsi.</p>
+<details class="curious">
+<summary>
+Per i curiosi: la soglia negli studi veri
+</summary>
+<p>Un vero GWAS prova milioni di SNP, e gli SNP vicini si ereditano insieme, quindi non sono test indipendenti. Per convenzione un risultato è <strong>significativo sull’intero genoma</strong> sotto <span class="math inline">\(5\times10^{-8}\)</span>, cioè circa 0,05 diviso un milione di test indipendenti (<a href="https://doi.org/10.1002/gepi.20303">Pe’er et al., 2008</a>). Bonferroni è severo; i metodi che controllano il <em>false discovery rate</em> sono un’alternativa più morbida.</p>
+</details>
+</div>
+<div id="il-manhattan-plot" class="section level1">
+<h1>Il Manhattan plot</h1>
+<p>I genetisti disegnano i loro risultati in un grafico che prende il nome da uno skyline. Ogni punto è uno SNP. Da sinistra a destra c’è la sua posizione lungo il genoma; l’altezza è la forza delle prove, scritta come <span class="math inline">\(-\log_{10}(p)\)</span>, quindi un p-value di 0,001 sta all’altezza 3 e <span class="math inline">\(10^{-35}\)</span> all’altezza 35.</p>
+<p>I nostri SNP non hanno posizioni vere, quindi le inventiamo: 10 cromosomi da 20 SNP ciascuno. Gli anelli segnano i 20 SNP che contano davvero, che vediamo solo noi.</p>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/manhattan-1.png" alt="Manhattan plot of the 200 SNPs on 10 invented chromosomes. Most dots lie near the bottom. Fifteen dots rise above the dashed Bonferroni line and all of them have a ring, marking a SNP that really matters. Five ringed dots stay below the line. The tallest dots reach heights above 120; SNP 1, the charm gene, reaches about 35." width="816" /></p>
+<p>I grattacieli sono gli SNP che abbiamo trovato. Il gene del fascino è solo un palazzo di media altezza: due varianti con un effetto quasi doppio superano quota 120. La dottoressa Cupido ha scelto l’eroe sbagliato. Ora guarda in basso: qualche anello si nasconde tra i punti qualunque. Sono gli effetti veri che lo studio ha mancato.</p>
+</div>
+<div id="quelli-che-sono-sfuggiti" class="section level1">
+<h1>Quelli che sono sfuggiti</h1>
+<pre class="python"><code>missed = causal &amp; ~bonf
+print(&quot;true effects of the missed SNPs:&quot;, np.round(beta[missed], 3))
+print(&quot;smallest effect we did find:   &quot;, np.round(np.abs(beta[bonf]).min(), 3))</code></pre>
+<pre><code>## true effects of the missed SNPs: [-0.042  0.021 -0.019  0.039  0.007]
+## smallest effect we did find:    0.129</code></pre>
+<p>I cinque che ci sono sfuggiti hanno tutti effetti sotto 0,05 punti per copia, un quinto del gene del fascino. Con 8.000 volontari, un effetto così piccolo annega nel rumore. La probabilità di scoprire un effetto che c’è davvero si chiama <strong>potenza statistica</strong>. Dipende dalla grandezza dell’effetto, da quanto è comune la variante, dalla soglia e, soprattutto, dal numero di persone.</p>
+<p>Misuriamola. Simuliamo molte volte un solo SNP con un allele al 30% e contiamo quanto spesso supera la soglia di Bonferroni:</p>
+<pre class="python"><code>from scipy.stats import linregress
+rng = np.random.default_rng(1)
+noise = phenotype.std()                  # about as noisy as our scores
+
+def power(sample_size, effect, maf=0.30, repetitions=200):
+    &quot;&quot;&quot;Share of simulated studies in which the SNP clears the Bonferroni bar.&quot;&quot;&quot;
+    found = 0
+    for _ in range(repetitions):
+        genotype = rng.binomial(2, maf, sample_size)
+        score = effect * genotype + rng.normal(0, noise, sample_size)
+        found += linregress(genotype, score).pvalue &lt; threshold
+    return found / repetitions
+
+sizes = [250, 500, 1000, 2500, 5000, 8000, 20000, 50000]
+curves = {effect: [power(size, effect) for size in sizes] for effect in [0.25, 0.05]}</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/power-plot-3.png" alt="Two power curves against the number of volunteers, on a logarithmic axis from 250 to 50,000. For an effect of 0.25 points, power rises from near zero at 250 people to about 70 percent at 1,000 and 100 percent from 2,500. For an effect of 0.05 points, power stays near zero until 5,000 people, is about 10 percent at 8,000 and reaches 100 percent at 50,000." width="720" /></p>
+<p>Per il gene del fascino 8.000 persone sono più che sufficienti: anche 1.000 lo troverebbero il 78% delle volte. Per un effetto di 0,05 punti, 8.000 persone lo trovano solo il 9% delle volte. Servono circa 50.000 persone per trovarlo il 100% delle volte. Ecco perché oggi i GWAS veri mettono insieme centinaia di migliaia, a volte milioni, di persone: quasi tutti gli effetti reali sono minuscoli.</p>
+</div>
+<div id="che-cosa-abbiamo-imparato" class="section level1">
+<h1>Che cosa abbiamo imparato</h1>
+<p>Senza sbirciare, un GWAS ha trovato 15 dei 20 SNP che contano, senza falsi allarmi. Questo risponde alla prima domanda: per lo più, sì.</p>
+<p>Quelli mancati non sono nascosti in modo astuto. I loro effetti sono semplicemente troppo piccoli da vedere in 8.000 persone. E siccome abbiamo provato 200 SNP abbiamo dovuto alzare la soglia, altrimenti circa 10 SNP innocenti sarebbero stati segnalati per caso.</p>
+<p>Che cosa non dimostra: che uno SNP segnalato <em>causi</em> qualcosa. Nei genomi veri uno SNP può essere segnalato perché sta accanto a quello che lavora davvero e si eredita insieme a lui. I nostri SNP simulati sono indipendenti, quindi qui non può succedere.</p>
+<details class="curious">
+<summary>
+Prova tu
+</summary>
+<ol style="list-style-type: decimal">
+<li>Fai il GWAS solo sui primi 500 volontari. Quanti dei 20 trovi?</li>
+<li>Disegna il <code>beta</code> stimato di ogni SNP contro quello vero. Quali sono stimati bene?</li>
+<li>Dimezza tutti gli effetti. Che cosa succede alla curva della potenza?</li>
+<li>Spiega come uno SNP possa avere un p-value piccolissimo e spiegare comunque pochissimo delle differenze tra le persone. (Suggerimento: prima parte.)</li>
+</ol>
+</details>
+</div>
+<div id="la-prossima-volta" class="section level1">
+<h1>La prossima volta</h1>
+<p>La dottoressa Cupido ha la sua lista di 15 varianti e un’idea. «Mettiamole tutte insieme», dice, «e diamo a ogni utente un punteggio DNA accanto alla foto».</p>
+<p>In <em>Il punteggio Swipe Right</em> costruiamo quel punteggio, lo mettiamo alla prova onestamente e facciamo la domanda che all’app interessa davvero: il tuo DNA può prevedere con chi farai match?</p>
+</div>
+<div id="bibliografia" class="section level1">
+<h1>Bibliografia</h1>
+<ul>
+<li>Uffelmann E, Huang QQ, Munung NS, et al. (2021). Genome-wide association studies. <em>Nature Reviews Methods Primers</em> 1, 59. <a href="https://doi.org/10.1038/s43586-021-00056-9" class="uri">https://doi.org/10.1038/s43586-021-00056-9</a></li>
+<li>Pe’er I, Yelensky R, Altshuler D, Daly MJ (2008). Estimation of the multiple testing burden for genomewide association studies of nearly all common variants. <em>Genetic Epidemiology</em> 32, 381–385. <a href="https://doi.org/10.1002/gepi.20303" class="uri">https://doi.org/10.1002/gepi.20303</a></li>
+<li>Visscher PM, Wray NR, Zhang Q, et al. (2017). 10 years of GWAS discovery: biology, function, and translation. <em>American Journal of Human Genetics</em> 101, 5–22. <a href="https://doi.org/10.1016/j.ajhg.2017.06.005" class="uri">https://doi.org/10.1016/j.ajhg.2017.06.005</a></li>
+</ul>
+</div>

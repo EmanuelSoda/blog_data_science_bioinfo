@@ -465,6 +465,14 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
   /* from pizza to slide: the arrow pushes, the tumour patches pulse */
   :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="to-pathology"] path[stroke="#fff"] { animation-name: nudge; }
   :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="to-pathology"] rect[fill="#e0392f"] { animation-name: flash; }
+  /* the genetics of attraction: the dashing one jumps, the nudges pulse, the top SNP jumps, the heart beats */
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="charm-gene"] .star { animation-name: jump; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="hundred-tiny-nudges"] .nudge { animation-name: beat; transform-box: fill-box; transform-origin: center; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="hundred-tiny-nudges"] .nudge:nth-of-type(even) { animation-delay: .25s; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="attraction-gwas"] .bar { animation-name: stretch; transform-box: fill-box; transform-origin: bottom; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="attraction-gwas"] .bar:nth-of-type(even) { animation-delay: .15s; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="attraction-gwas"] .top { animation-name: jump; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="swipe-right-score"] .heart { animation-name: beat; transform-box: fill-box; transform-origin: center; }
 }
 @keyframes flash { 50% { opacity: .15; } }
 @keyframes search-around { 25% { translate: -34px -26px; } 50% { translate: -52px 6px; } 75% { translate: -18px 24px; } }
