@@ -63,7 +63,7 @@ img { max-width: 100%; }
 /* 3. cards */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 24px; }
 .card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--card); box-shadow: 0 1px 4px #0001; color: inherit; text-decoration: none; transition: transform .18s ease, border-color .18s, box-shadow .18s; }
-.card:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 12px 28px #0002; }
+.card:hover { border-color: var(--accent); box-shadow: 0 12px 28px #0002; }
 .card img, .card svg.cover, .noimg { display: block; box-sizing: border-box; width: 100%; height: 190px; flex: none; object-fit: contain; border-bottom: 1px solid var(--line); }
 .card img { padding: 12px; background: #fff; }
 .card img.cover { padding: 0; object-fit: fill; } /* the SVG fits itself and paints its background to the edges */
@@ -78,7 +78,6 @@ img { max-width: 100%; }
   .latest .card img, .latest .card svg.cover, .latest .noimg { height: 250px; }
   .latest .card h2 { font-size: 1.5rem; }
 }
-@media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } }
 
 /* 4. placeholder for posts without a figure */
 .noimg { background: radial-gradient(var(--line) 1.2px, transparent 1.3px) 0 0 / 16px 16px, var(--tint); }
@@ -227,7 +226,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 @media (prefers-reduced-motion: no-preference) {
   .start, .card, .pager a, .filters button { transition: transform .2s ease, border-color .2s, box-shadow .2s; }
   .start:hover, .pager a:hover { transform: translateY(-2px); }
-  .start:active, .card:active, .pager a:active, .filters button:active { transform: scale(.98); }
+  .start:active, .pager a:active, .filters button:active { transform: scale(.98); }
 }
 
 /* post tools */
@@ -574,11 +573,12 @@ html:has(dialog.zoom[open]) { overflow: hidden; }
 }
 /* home: the two latest posts are not repeated below, unless a search or filter is on */
 main:not(.searching) .grid.posts .card.again, main:not(.searching) .when-searching, .searching .when-browsing { display: none; }
-/* phones: the series are one row to swipe, with the next tile peeking in */
-@media (max-width: 599px) {
-  .toolbar ~ .series-list .series-cards { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 2px; }
-  .toolbar ~ .series-list .series-card { flex: 0 0 44%; scroll-snap-align: start; }
-}
+/* the series are one row to swipe (touch, trackpad, or drag with the mouse): the next tile peeks in, so it is clear there is more */
+.toolbar ~ .series-list .series-cards { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 2px; cursor: grab; }
+.toolbar ~ .series-list .series-cards.dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+.toolbar ~ .series-list .series-cards::-webkit-scrollbar { display: none; }
+.toolbar ~ .series-list .series-card { box-sizing: border-box; flex: 0 0 280px; scroll-snap-align: start; }
+@media (max-width: 599px) { .toolbar ~ .series-list .series-card { flex-basis: 44%; } }
 /* phones: the two latest posts sit side by side; the picture takes all the room above a short text */
 @media (max-width: 599px) {
   .grid.latest { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -712,11 +712,8 @@ main:not(.searching) .grid.posts .card.again, main:not(.searching) .when-searchi
 @media (prefers-reduced-motion: reduce) { .btn, .guess button, .article-content button, .copy, .to-top, .theme, .filters button { transition: none; } .btn:active, .article-content button:active { transform: none; } }
 /* Copy sits inside the code block, so it keeps the concentric corner: 16 - 6 */
 .article-content pre .copy, .article-content button.copy { min-height: 36px; border-radius: 10px; }
-/* series tiles: a big springy jump, no glow, and the drawing plays as on the post cards */
-.series-card { transition: transform .35s cubic-bezier(.34, 1.8, .64, 1), border-color .2s; }
-.series-card:hover, .series-card:focus-visible { position: relative; z-index: 2; transform: translateY(-8px) scale(1.05) rotate(-1.5deg); }
-.series-card:nth-child(even):hover, .series-card:nth-child(even):focus-visible { transform: translateY(-8px) scale(1.05) rotate(1.5deg); }
-.series-card:active { transform: scale(.96); }
+/* series tiles: no bounce; the drawing plays as on the post cards */
+.series-card { transition: border-color .2s; }
 @media (max-width: 599px) { .toolbar ~ .series-list .series-cards { padding: 12px 6px; margin: -12px -6px; scroll-padding: 0 6px; } }
 @media (prefers-reduced-motion: no-preference) {
   .series-card:is(:hover, :focus-visible, .playing) [data-series*="tribonacci"] text, .series-card:is(:hover, :focus-visible, .playing) [data-series*="tribonacci"] g[transform*="236"] { animation-name: jump; }
@@ -727,7 +724,6 @@ main:not(.searching) .grid.posts .card.again, main:not(.searching) .when-searchi
   .series-card:is(:hover, :focus-visible, .playing) [data-series*="pineapple"] g[transform^="translate(214"] { animation-name: jump; }
   .series-card:is(:hover, :focus-visible, .playing) [data-series*="pineapple"] g[transform^="translate(252"] { animation-name: jump; animation-delay: .35s; }
 }
-@media (prefers-reduced-motion: reduce) { .series-card { transition: none; } .series-card:hover, .series-card:focus-visible, .series-card:nth-child(even):hover, .series-card:nth-child(even):focus-visible, .series-card:active { transform: none; } }
 /* the two author cards jump like the series tiles, one tipping each way (smaller tip: they are much bigger) */
 .intro-author { transition: transform .35s cubic-bezier(.34, 1.8, .64, 1), border-color .2s; }
 .intro-author:hover, .intro-author:focus-within { position: relative; z-index: 2; border-color: var(--accent); transform: translateY(-8px) scale(1.03) rotate(-1deg); }
@@ -739,9 +735,9 @@ main:not(.searching) .grid.posts .card.again, main:not(.searching) .when-searchi
   :root { --liquid: linear(0, .11 3%, .34 7%, .76 14%, 1.04 21%, 1.15 28%, 1.13 33%, 1.02 43%, .965 53%, .975 61%, 1.004 74%, 1.004 86%, 1); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .card, .series-card, .intro-author, .start, .pager a, .btn, .guess button, .article-content button, .copy, .to-top, .theme, .filters button { transition: transform .6s var(--liquid), scale .6s var(--liquid), border-color .2s, box-shadow .2s, filter .2s, background-color .2s, opacity .2s, visibility .2s; }
-  @media (hover: hover) { :is(.card, .series-card, .intro-author, .start, .pager a):is(:hover, :focus-visible), :is(.btn, .guess button, .article-content button, .copy, .to-top):hover { animation: jelly .7s ease-out; } }
-  :is(.card, .series-card, .intro-author, .start, .pager a, .btn, .guess button, .article-content button, .copy, .to-top, .theme):active { scale: 1.04 .94; transition-duration: .15s; }
+  .intro-author, .start, .pager a, .btn, .guess button, .article-content button, .copy, .to-top, .theme, .filters button { transition: transform .6s var(--liquid), scale .6s var(--liquid), border-color .2s, box-shadow .2s, filter .2s, background-color .2s, opacity .2s, visibility .2s; }
+  @media (hover: hover) { :is(.intro-author, .start, .pager a):is(:hover, :focus-visible), :is(.btn, .guess button, .article-content button, .copy, .to-top):hover { animation: jelly .7s ease-out; } }
+  :is(.intro-author, .start, .pager a, .btn, .guess button, .article-content button, .copy, .to-top, .theme):active { scale: 1.04 .94; transition-duration: .15s; }
 }
 @keyframes jelly { 0% { scale: 1 1; } 25% { scale: 1.045 .955; } 45% { scale: .975 1.03; } 65% { scale: 1.015 .988; } 82% { scale: .996 1.004; } 100% { scale: 1 1; } }
 /* more clear glass: see-through surfaces with the same bright rim; numbers drifting behind show through */
@@ -761,8 +757,8 @@ main:not(.searching) .grid.posts .card.again, main:not(.searching) .when-searchi
 /* touch: cards pop as they scroll into view, and anything tapped pops under the finger */
 @keyframes pop { 30% { translate: 0 -10px; scale: 1.05 .96; } 55% { translate: 0 0; scale: .96 1.04; } 76% { scale: 1.02 .985; } }
 @media (prefers-reduced-motion: no-preference) {
-  @media (hover: none) { :is(.card, .series-card, .intro-author, .start).playing { animation: pop .8s ease-out; } }
-  :is(.card, .series-card, .intro-author, .start, .pager a, .btn, .guess button, .article-content button, .copy, .to-top, .theme, .search).pressed { animation: pop .55s ease-out; }
+  @media (hover: none) { :is(.intro-author, .start).playing { animation: pop .8s ease-out; } }
+  :is(.intro-author, .start, .pager a, .btn, .guess button, .article-content button, .copy, .to-top, .theme, .search).pressed { animation: pop .55s ease-out; }
 }
 /* search looks and moves like the filters: same weight and size, a magnifier, the purple tint when in use */
 .search, .toolbar .search { padding-left: 42px; font-weight: 500; font-size: .875rem; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b8e9d' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") 16px center / 17px no-repeat; }
@@ -786,7 +782,7 @@ dialog.zoom img { border-radius: var(--r); box-shadow: 0 0 0 8px #ffffff24, 0 0 
 }
 @keyframes veil { from { background-color: transparent; } }
 /* fluid: nothing sticks in the "pointed at" pose after a tap, and the drifting words are drawn once and only moved */
-@media (hover: none) { .series-card:hover, .series-card:nth-child(even):hover, .intro-author:hover, .intro-author:nth-child(even):hover, .card:hover { transform: none; } }
+@media (hover: none) { .intro-author:hover, .intro-author:nth-child(even):hover { transform: none; } }
 .numbers span { will-change: transform; }
 /* phones: the drop only slides (no resizing each frame), and the bar is drawn without filters or a triple halo */
 @media (hover: none) {

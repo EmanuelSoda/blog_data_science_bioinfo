@@ -294,7 +294,7 @@ function say(en, it) { return document.documentElement.lang.indexOf('it') === 0 
   var touch = false;
   addEventListener('pointerdown', function (e) { touch = e.pointerType === 'touch'; }, true);
   document.addEventListener('click', function (e) {
-    var el = touch && e.target.closest('.card, .series-card, .intro-author, .start, .pager a, .btn, .nav-links a, .lang, .theme, .search, .guess button, .article-content button, .to-top');
+    var el = touch && e.target.closest('.intro-author, .start, .pager a, .btn, .nav-links a, .lang, .theme, .search, .guess button, .article-content button, .to-top');
     if (!el) return;
     el.classList.remove('pressed');
     void el.offsetWidth; // so a second tap starts the movement again
@@ -349,6 +349,29 @@ function say(en, it) { return document.documentElement.lang.indexOf('it') === 0 
   };
   addEventListener('touchmove', start, { passive: true }); // the reader's own finger, not a restored scroll position
   addEventListener('wheel', start, { passive: true });
+})();
+
+// The series row: with a mouse, drag it sideways like a finger would (touch and trackpads already scroll it)
+(function () {
+  var row = document.querySelector('.series-cards');
+  if (!row) return;
+  var x0, left0, moved;
+  row.addEventListener('pointerdown', function (e) {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    x0 = e.clientX; left0 = row.scrollLeft; moved = false;
+    var move = function (m) {
+      if (Math.abs(m.clientX - x0) > 5) { moved = true; row.classList.add('dragging'); }
+      if (moved) row.scrollLeft = left0 - (m.clientX - x0);
+    };
+    var up = function () {
+      removeEventListener('pointermove', move); removeEventListener('pointerup', up);
+      row.classList.remove('dragging');
+    };
+    addEventListener('pointermove', move); addEventListener('pointerup', up);
+  });
+  // a drag must not open the tile it ended on
+  row.addEventListener('click', function (e) { if (moved) { e.preventDefault(); moved = false; } }, true);
+  row.addEventListener('dragstart', function (e) { e.preventDefault(); });
 })();
 
 // Charts drawn by R have a fixed width. On a narrow screen, redraw them to fit, legend on top.
