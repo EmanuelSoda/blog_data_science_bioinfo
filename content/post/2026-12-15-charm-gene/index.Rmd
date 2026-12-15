@@ -288,4 +288,4 @@ Copy the code above into a Python notebook and change one thing at a time:
 
 Dr Cupido is not convinced. "If one gene adds a quarter of a point," she says, "a hundred genes must add twenty-five."
 
-In *A Hundred Tiny Nudges*, we look at all 20 variants that shape the score, and at the word she keeps misusing: **heritability**.
+In *Is Pretty Privilege in Your Genes?*, we look at all 20 variants that shape the score, and at the word she keeps misusing: **heritability**.
