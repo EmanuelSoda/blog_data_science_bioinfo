@@ -11,7 +11,7 @@ The source of the blog by [Emanuel Soda](https://github.com/EmanuelSoda) and
 | --- | --- |
 | 2026-12-15 | [The Swipe Right Score](content/post/2026-12-15-swipe-right-score/index.Rmd) |
 | 2026-12-15 | [Finding the Genes of Attraction](content/post/2026-12-15-genes-of-attraction-gwas/index.Rmd) |
-| 2026-12-15 | [A Hundred Tiny Nudges](content/post/2026-12-15-hundred-tiny-nudges/index.Rmd) |
+| 2026-12-15 | [Is Pretty Privilege in Your Genes?](content/post/2026-12-15-hundred-tiny-nudges/index.Rmd) |
 | 2026-12-15 | [The Charm Gene](content/post/2026-12-15-charm-gene/index.Rmd) |
 | 2026-12-14 | [The Pineapple Police](content/post/2026-12-14-pineapple-police/index.Rmd) |
 | 2026-12-13 | [Look Before You Predict: Three Ways to Understand 1,600 Films](content/post/2026-12-13-map-of-films/index.Rmd) |
