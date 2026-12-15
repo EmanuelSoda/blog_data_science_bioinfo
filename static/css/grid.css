@@ -535,6 +535,8 @@ p.dots-hint, .article-content p.dots-hint { font: .85rem var(--sans); opacity: .
 
 /* a comparison list with no icons: name, then two meters */
 .ds-list.ds-plain li { grid-template-columns: minmax(0, 1fr) 150px 150px; }
+.ds-list.ds-three li { grid-template-columns: minmax(0, 1fr) 150px 150px 150px; }
+@media (max-width: 899px) { .ds-list.ds-three li { grid-template-columns: 1fr 1fr 1fr; } .ds-three .ds-name { grid-column: 1 / -1; } }
 @media (max-width: 599px) { .ds-list.ds-plain li { grid-template-columns: 1fr 1fr; } .ds-plain .ds-name { grid-column: 1 / -1; } .ds-plain .ds-name + .ds-meter { grid-column: 1; } }
 
 /* a picture opened large: at least 720px wide, so on a phone you can pan across it */

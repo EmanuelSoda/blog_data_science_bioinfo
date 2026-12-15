@@ -1,0 +1,211 @@
+{{/* The real networks of the first student of each kind in Part 2 (Attention, Average, Max): choose the inspector,
+     choose a topping of a tiny pizza and step through the network (Back / Next / Play).
+     Weights: static/data/pineapple-student.json (written by the post's own code). Plain SVG + JS. */}}
+{{ $it := eq .Page.Language.Lang "it" }}
+<figure class="nf" data-src="{{ "data/pineapple-student.json" | relURL }}" aria-label="{{ if $it }}La rete dell’ispettore, passo dopo passo{{ else }}The inspector's network, step by step{{ end }}">
+<style>
+.nf { margin: 24px 0; padding: 14px 18px 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); font-family: var(--sans); }
+.nf svg { display: block; width: 100%; height: auto; }
+.nf .nf-t { fill: var(--text); font: 600 25px var(--sans); }
+.nf .nf-m { fill: var(--muted); font: 20px var(--sans); }
+.nf .nf-n { fill: var(--card); stroke: var(--text); stroke-width: 2; }
+.nf .nf-a { fill: var(--accent); stroke: none; opacity: 0; transition: opacity .45s ease; }
+.nf .nf-num { font: 700 15px var(--sans); text-anchor: middle; pointer-events: none; transition: opacity .4s ease; font-variant-numeric: tabular-nums; }
+.nf .nf-e { transition: opacity .45s ease; }
+.nf .nf-part { fill: color-mix(in srgb, var(--text) 5%, transparent); stroke: var(--line); stroke-width: 1.5; }
+.nf .nf-ghost { fill: none; stroke: var(--muted); stroke-width: 1.5; opacity: .7; }
+.nf .nf-box { fill: color-mix(in srgb, var(--accent) 22%, var(--card)); stroke: var(--accent); stroke-width: 2; }
+.nf .nf-head { fill: var(--card); stroke: var(--text); stroke-width: 2; transition: fill .45s ease; }
+.nf .nf-head.on { fill: var(--accent); }
+.nf .nf-v { fill: var(--text); font: 700 30px var(--sans); font-variant-numeric: tabular-nums; opacity: 0; transition: opacity .4s ease; }
+.nf .nf-v.on { opacity: 1; }
+.nf .nf-chip { opacity: 0; transition: opacity .4s ease; }
+.nf .nf-chip.on { opacity: 1; }
+.nf .nf-flow { stroke: var(--accent); stroke-width: 4; fill: none; stroke-linecap: round; opacity: 0; transition: opacity .4s ease; }
+.nf .nf-flow.on { opacity: 1; }
+.nf-pick { margin: 8px 0 0; }
+.nf-pick:first-of-type { margin: 0 0 4px; }
+.nf-pick span.nf-lab { font-size: .9375rem; color: var(--muted); min-width: 5.5em; }
+.nf-seg { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.nf button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 22px; background: transparent; color: var(--text); font: 600 .875rem var(--sans); cursor: pointer; }
+.nf button[aria-pressed="true"], .nf button.nf-go { background: var(--accent); border-color: var(--accent); color: var(--card); }
+.nf button:disabled { opacity: .4; cursor: default; }
+.nf button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.nf-seg i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid #1f2a44; box-sizing: border-box; flex: none; }
+.nf-ctl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.nf-ctl button { padding: 0 18px; font-size: .9375rem; }
+.nf-step { margin-left: auto; font-size: .875rem; color: var(--muted); }
+.nf-cap { margin: 10px 0 0 !important; min-height: 1.6em; text-align: left !important; hyphens: manual; -webkit-hyphens: manual; font-size: 1rem; }
+@media (prefers-reduced-motion: reduce) { .nf .nf-a, .nf .nf-e, .nf .nf-v, .nf .nf-chip, .nf .nf-flow, .nf .nf-head { transition: none; } }
+</style>
+<div class="nf-pick" role="group" aria-label="{{ if $it }}Scegli l’ispettore{{ else }}Choose the inspector{{ end }}"><div class="nf-seg nf-kinds"></div></div>
+<svg viewBox="0 30 1260 740" role="img" aria-label="{{ if $it }}Schema della rete: ingresso, codificatore, selettore di attenzione, pooling, testa di classificazione e verdetto.{{ else }}Diagram of the network: input, encoder, attention scorer, pooling, classification head and verdict.{{ end }}"></svg>
+<div class="nf-pick" role="group" aria-label="{{ if $it }}Scegli l’ingrediente da seguire{{ else }}Choose the topping to follow{{ end }}"><div class="nf-seg nf-tops"></div></div>
+<p class="nf-cap" aria-live="polite"></p>
+<div class="nf-ctl"><button type="button" class="nf-back">{{ if $it }}Indietro{{ else }}Back{{ end }}</button><button type="button" class="nf-next nf-go">{{ if $it }}Avanti{{ else }}Next{{ end }}</button><button type="button" class="nf-play">{{ if $it }}Riproduci{{ else }}Play{{ end }}</button><span class="nf-step"></span></div>
+<script>
+(function () {
+  var root = document.currentScript.parentNode, it = {{ if $it }}true{{ else }}false{{ end }};
+  var svg = root.querySelector('svg'), cap = root.querySelector('.nf-cap'), NS = 'http://www.w3.org/2000/svg';
+  var X = function (x) { return x * 100; }, Y = function (y) { return (7.9 - y) * 100; };
+  var KINDS = ['attention', 'average', 'max'];
+  var DOT = ['#d9402f', '#3f8f4a', '#fff3c4', '#ee8fa0', '#ffd23f'];
+  var FOOD = ['tomato', 'basil', 'cheese', 'ham', 'pineapple'];
+  var STEPS = { attention: ['input', 'encoder', 'scorer', 'score', 'share', 'pool', 'verdict'], average: ['input', 'encoder', 'pool', 'verdict'], max: ['input', 'encoder', 'pool', 'verdict'] };
+  var T = it ? {
+    kinds: { attention: 'Attenzione', average: 'Media', max: 'Max' },
+    ing: ['pomodoro', 'basilico', 'formaggio', 'prosciutto', 'ananas'],
+    frame: 'lo stesso piccolo percorso serve ogni ingrediente',
+    hd: 'Testa dell’ispettore', input: 'Ingresso', input2: '2 numeri', enc: 'Codificatore', enc2: '8 note h (ReLU)',
+    scorer: 'Selettore di attenzione', scorer2: '4 unità, tanh', score: 'punteggio s', share: 'Softmax', share2: 'punteggi → pesi a',
+    pool: 'Pooling', pool2: { attention: 'media pesata', average: 'media semplice', max: 'valore più alto' }, poolMark: { attention: 'Σ', average: 'media', max: 'max' },
+    page: 'Pagina di note', page2: 'z · 8 numeri', head: 'Classificatore', head2: 'sigmoide', verd: 'Verdetto', verd2: 'da 0 a 1', ill: 'illegale', scores: 'punteggi: ',
+    cap: {
+      input: function (n, y, s) { return 'Entra ' + n + ' (giallezza ' + y + ', quadratura ' + s + ').'; },
+      encoder: 'Il codificatore ne ricava 8 note.', scorer: 'Il selettore di attenzione legge le note…', score: function (v) { return '…e risponde con un punteggio: ' + v + '.'; },
+      share: 'La softmax trasforma i cinque punteggi (in grigio, uno per ingrediente) in pesi (in grassetto): in tutto fanno 100%.',
+      pool: { attention: 'Il pooling mescola le note secondo i pesi: una sola pagina di 8 numeri.', average: 'Il pooling fa la media semplice: per ciascuno degli 8 numeri, la media sui cinque ingredienti.', max: 'Il pooling tiene il più alto: per ciascuno degli 8 numeri, il valore maggiore tra i cinque ingredienti.' },
+      verdict: function (p) { return 'La testa di classificazione legge la pagina e dà il verdetto: ' + p + '% illegale.'; } }
+  } : {
+    kinds: { attention: 'Attention', average: 'Average', max: 'Max' },
+    ing: FOOD,
+    frame: 'the same small path serves every topping',
+    hd: 'Inspector head', input: 'Input', input2: '2 numbers', enc: 'Encoder', enc2: '8 notes h (ReLU)',
+    scorer: 'Attention scorer', scorer2: '4 units, tanh', score: 'score s', share: 'Softmax', share2: 'scores → weights a',
+    pool: 'Pooling', pool2: { attention: 'weighted mix', average: 'plain average', max: 'largest value' }, poolMark: { attention: 'Σ', average: 'avg', max: 'max' },
+    page: 'Page of notes', page2: 'z · 8 numbers', head: 'Classifier', head2: 'sigmoid', verd: 'Verdict', verd2: '0 to 1', ill: 'illegal', scores: 'scores: ',
+    cap: {
+      input: function (n, y, s) { return n.charAt(0).toUpperCase() + n.slice(1) + ' comes in (yellowness ' + y + ', squareness ' + s + ').'; },
+      encoder: 'The encoder turns it into 8 notes.', scorer: 'The attention scorer reads the notes…', score: function (v) { return '…and answers with a score: ' + v + '.'; },
+      share: 'The softmax turns the five scores (grey, one per topping) into weights (bold): together they make 100%.',
+      pool: { attention: 'Pooling mixes the notes according to the weights: one page of 8 numbers.', average: 'Pooling takes the plain average: for each of the 8 numbers, the average over the five toppings.', max: 'Pooling keeps the largest: for each of the 8 numbers, the biggest value among the five toppings.' },
+      verdict: function (p) { return 'The classification head reads the page and gives the verdict: ' + p + '% illegal.'; } }
+  };
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); (parent || svg).appendChild(e); return e; }
+  function txt(x, y, s, cls, anchor) { var e = el('text', { x: X(x), y: Y(y), 'class': cls, 'text-anchor': anchor || 'middle' }); e.textContent = s; return e; }
+  function col(n, x, yc, g) { var a = []; for (var i = 0; i < n; i++) a.push([x, yc + (n - 1) / 2 * g - i * g]); return a; }
+  var dense = function (L, v) { return L.w.map(function (r, j) { return r.reduce(function (t, w, i) { return t + w * v[i]; }, L.b[j]); }); };
+  var relu = function (v) { return Math.max(0, v); };
+  var M, kind = 'attention', ti = 4, step = 0, timer = null, V = null;   // V: the drawn picture and its numbers
+
+  function model(k) { return k === 'attention' ? { encoder: M.encoder, clf: M.clf, a1: M.a1, a2: M.a2 } : M.inspectors[k]; }
+
+  function build() {
+    svg.innerHTML = '';
+    var m = model(kind), att = kind === 'attention';
+    var inp = col(2, 1.0, 3.4, .56), enc = col(8, 3.0, 3.4, .56), sc1 = col(4, 5.5, 5.6, .54), sc = [7.2, 6.18], pool = [8.8, 3.4], z = col(8, 9.85, 3.4, .52), head = [11.1, 3.4], verd = [12.15, 3.4];
+    var food = FOOD.map(function (k) { return M.centres[k]; });
+    var H = food.map(function (f) { return dense(m.encoder, f).map(relu); });
+    var A = att ? H.map(function (h) { return dense(m.a1, h).map(Math.tanh); }) : null;
+    var S = att ? A.map(function (a) { return dense(m.a2, a)[0]; }) : null;
+    var W = null;
+    if (att) { var mx = Math.max.apply(null, S), ex = S.map(function (s) { return Math.exp(s - mx); }), tot = ex.reduce(function (a, b) { return a + b; }, 0); W = ex.map(function (e) { return e / tot; }); }
+    var Z = z.map(function (_, i) {
+      if (att) return H.reduce(function (t, h, j) { return t + W[j] * h[i]; }, 0);
+      if (kind === 'average') return H.reduce(function (t, h) { return t + h[i]; }, 0) / H.length;
+      return Math.max.apply(null, H.map(function (h) { return h[i]; }));
+    });
+    var Vv = dense(m.clf, Z)[0], P = 1 / (1 + Math.exp(-Vv));
+    var hMax = Math.max.apply(null, [].concat.apply([], H)) || 1, zMax = Math.max.apply(null, Z) || 1;
+    el('rect', { x: 215, y: 45, width: 960, height: 705, rx: 22, 'class': 'nf-part' });
+    txt(2.45, 7.12, T.hd, 'nf-t', 'start');
+    el('rect', { x: 945, y: 240, width: 80, height: 445, rx: 16, 'class': 'nf-part' });
+    el('rect', { x: 50, y: 372, width: 100, height: 156, rx: 16, 'class': 'nf-part' });
+    el('rect', { x: 250, y: 212, width: 100, height: 478, rx: 16, 'class': 'nf-part' });
+    if (att) el('rect', { x: 490, y: 100, width: 290, height: 255, rx: 16, 'class': 'nf-part' });
+    var edges = {};
+    function wire(name, A1, B1, L, scale) {
+      var mxw = 0; L.w.forEach(function (r) { r.forEach(function (w) { mxw = Math.max(mxw, Math.abs(w)); }); });
+      var g = el('g', { 'class': 'nf-e', style: 'opacity:.4' }); edges[name] = g;
+      B1.forEach(function (b, j) { A1.forEach(function (a, i) { var w = L.w[j][i];
+        el('line', { x1: X(a[0]), y1: Y(a[1]), x2: X(b[0]), y2: Y(b[1]), stroke: w > 0 ? '#7b72ff' : '#e0554a', 'stroke-width': .6 + scale * Math.abs(w) / mxw, 'stroke-opacity': .15 + .6 * Math.abs(w) / mxw, 'stroke-linecap': 'round' }, g); }); });
+    }
+    wire('ie', inp, enc, m.encoder, 2.8);
+    if (att) { wire('es', enc, sc1, m.a1, 2); wire('ss', sc1, [sc], m.a2, 3); }
+    wire('zc', z, [[10.7, 3.4]], m.clf, 3);
+    var flows = {
+      carry: el('line', { x1: X(3.6), y1: Y(3.4), x2: X(8.45), y2: Y(3.4), 'class': 'nf-flow', 'stroke-dasharray': '2 12' }),
+      toZ: el('line', { x1: X(9.1), y1: Y(3.4), x2: X(9.6), y2: Y(3.4), 'class': 'nf-flow' }),
+      toV: el('line', { x1: X(11.5), y1: Y(3.4), x2: X(11.9), y2: Y(3.4), 'class': 'nf-flow' }) };
+    if (att) { flows.toBox = el('line', { x1: X(7.5), y1: Y(6.18), x2: X(8.15), y2: Y(6.18), 'class': 'nf-flow' }); flows.toMix = el('line', { x1: X(8.8), y1: Y(5.62), x2: X(8.8), y2: Y(3.75), 'class': 'nf-flow' }); }
+    function nodes(list, r) { return list.map(function (p) { el('circle', { cx: X(p[0]), cy: Y(p[1]), r: r, 'class': 'nf-n' }); var a = el('circle', { cx: X(p[0]), cy: Y(p[1]), r: r - 1, 'class': 'nf-a' }); a.num = el('text', { x: X(p[0]), y: Y(p[1]) + 5, 'class': 'nf-num', style: 'opacity:0' }); return a; }); }
+    var nIn = nodes(inp, 22), nEn = nodes(enc, 22), nZ = nodes(z, 20), nP = nodes([pool], 30)[0], nV = nodes([verd], 26)[0];
+    var nSc = att ? nodes(sc1, 22) : [], nS = att ? nodes([sc], 28)[0] : null;
+    var headBox = el('rect', { x: X(10.7), y: Y(3.8), width: 80, height: 80, rx: 14, 'class': 'nf-head' });
+    var hs = txt(11.1, 3.4, T.head2, 'nf-num'); hs.setAttribute('y', Y(3.4) + 5); hs.style.opacity = 1; hs.style.fill = 'var(--text)';
+    var pm = txt(8.8, 3.4, T.poolMark[kind], 'nf-t'); pm.setAttribute('dy', 8); if (!att) pm.setAttribute('style', 'font-size:20px');
+    var box = null, chips = [];
+    if (att) {
+      el('rect', { x: X(8.15), y: Y(6.75), width: 340, height: 115, rx: 14, 'class': 'nf-box' });
+      txt(9.85, 6.47, T.share, 'nf-t');
+      var LIGHT = [0, 0, 1, 1, 1];
+      W.forEach(function (w, i) {
+        var cx = 8.6 + i * .62, c = el('circle', { cx: X(cx), cy: Y(6.18), r: 20, fill: DOT[i], stroke: '#1f2a44', 'stroke-width': 1.5, 'class': 'nf-chip' }),
+            n = txt(cx, 6.18, S[i].toFixed(1), 'nf-chip'), p = txt(cx, 5.68, Math.round(100 * w) + '%', 'nf-t nf-chip');
+        n.setAttribute('y', Y(6.18) + 5); n.setAttribute('style', 'font:700 15px var(--sans);fill:' + (LIGHT[i] ? '#1f2a44' : '#fff')); n.setAttribute('class', 'nf-chip');
+        chips.push(c, n, p);
+      });
+      txt(6.35, 3.95, T.scorer, 'nf-t'); txt(7.2, 6.66, T.score, 'nf-t');
+    }
+    var vIn = [txt(1.0, 2.35, '', 'nf-m'), txt(1.0, 2.1, '', 'nf-m')], vName = txt(1.0, 4.62, '', 'nf-t');
+    var vS = txt(7.2, 5.25, '', 'nf-v'), vV = txt(12.2, 4.15, '', 'nf-v'), sBelow = txt(5.9, .85, '', 'nf-m');
+    txt(1.0, 2.3, T.input, 'nf-t'); 
+    txt(3.0, .7, T.enc, 'nf-t'); 
+    txt(8.8, 2.8, T.pool, 'nf-t'); 
+    txt(9.85, .7, T.page, 'nf-t'); 
+    txt(11.1, 2.62, T.head, 'nf-t'); 
+    txt(12.2, 2.82, T.verd, 'nf-t'); 
+    var hc = txt(11.1, 3.4, '', 'nf-m'); hc.remove();
+    V = { food: food, H: H, A: A, S: S, W: W, Z: Z, P: P, hMax: hMax, zMax: zMax, edges: edges, flows: flows, nIn: nIn, nEn: nEn, nSc: nSc, nS: nS, nZ: nZ, nP: nP, nV: nV, headBox: headBox, headTxt: hs, chips: chips, vIn: vIn, vName: vName, vS: vS, vV: vV, sBelow: sBelow };
+  }
+
+  var fmt = function (v) { return Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2); };
+  var put = function (n, v, k) { n.num.textContent = fmt(v); n.num.style.opacity = 1; n.num.style.fill = k > .5 ? 'var(--card)' : 'var(--text)'; };
+  var set = function (list, vals, mxv, raw) { list.forEach(function (n, i) { if (vals == null) { n.style.opacity = 0; n.num.style.opacity = 0; return; } var k = Math.min(1, Math.max(.12, Math.abs(vals[i]) / mxv)); n.style.opacity = k; put(n, raw ? raw[i] : vals[i], k); }); };
+  var glow = function (name, on) { if (V.edges[name]) V.edges[name].style.opacity = on ? 1 : .4; };
+  var dec = function (v) { return v.toFixed(2); };
+
+  function render() {
+    var names = STEPS[kind], cur = names[step], at = function (n) { var i = names.indexOf(n); return i >= 0 && i <= step; }, att = kind === 'attention';
+    // reset
+    [V.nIn, V.nEn, V.nSc, V.nZ].forEach(function (l) { set(l, null); }); [V.nS, V.nP, V.nV].forEach(function (n) { if (n) { n.style.opacity = 0; n.num.style.opacity = 0; } });
+    V.headBox.classList.remove('on'); V.headTxt.style.fill = 'var(--text)'; [V.vS, V.vV, V.vName].forEach(function (v) { v.classList.remove('on'); v.textContent = ''; }); V.chips.forEach(function (c) { c.classList.remove('on'); });
+    Object.keys(V.flows).forEach(function (k) { V.flows[k].classList.remove('on'); }); V.vIn.forEach(function (v) { v.textContent = ''; });
+    Object.keys(V.edges).forEach(function (k) { glow(k, false); }); V.sBelow.textContent = '';
+    var f = V.food[ti], name = T.ing[ti], c;
+    set(V.nIn, [f[0], f[1]], 1.2); V.vName.textContent = name; V.vName.classList.add('on');
+    c = T.cap.input(name, dec(f[0]), dec(f[1]));
+    if (at('encoder')) { set(V.nEn, V.H[ti], V.hMax); glow('ie', cur === 'encoder'); c = T.cap.encoder; }
+    if (att && at('scorer')) { set(V.nSc, V.A[ti], 1); glow('es', cur === 'scorer'); c = T.cap.scorer; }
+    if (att && at('score')) { V.nS.style.opacity = 1; put(V.nS, V.S[ti], 1); glow('ss', cur === 'score'); c = T.cap.score(V.S[ti].toFixed(1)); }
+    if (att && at('share')) { V.flows.toBox.classList.add('on'); V.chips.forEach(function (x) { x.classList.add('on'); }); c = T.cap.share; }
+    if (at('pool')) { if (att) V.flows.toMix.classList.add('on'); V.flows.carry.classList.add('on'); V.nP.style.opacity = 1; V.flows.toZ.classList.add('on'); set(V.nZ, V.Z, V.zMax); c = T.cap.pool[kind]; }
+    if (at('verdict')) { glow('zc', true); V.headBox.classList.add('on'); V.headTxt.style.fill = 'var(--card)'; V.flows.toV.classList.add('on'); V.nV.style.opacity = Math.max(.15, V.P); put(V.nV, V.P, V.P); var pc = Math.round(100 * V.P); V.vV.textContent = pc + '%'; V.vV.classList.add('on'); c = T.cap.verdict(pc); }
+    cap.textContent = c;
+    var last = names.length - 1;
+    stepEl.textContent = (it ? 'Passo ' : 'Step ') + (step + 1) + (it ? ' di ' : ' of ') + (last + 1);
+    back.disabled = step === 0; next.disabled = step === last;
+    play.textContent = timer ? (it ? 'Pausa' : 'Pause') : (step === last ? (it ? 'Rivedi' : 'Replay') : (it ? 'Riproduci' : 'Play'));
+    Array.prototype.forEach.call(tops.children, function (b, i) { b.setAttribute('aria-pressed', i === ti ? 'true' : 'false'); });
+    Array.prototype.forEach.call(kinds.children, function (b, i) { b.setAttribute('aria-pressed', KINDS[i] === kind ? 'true' : 'false'); });
+  }
+  function stop() { if (timer) { clearInterval(timer); timer = null; } }
+  function go(n) { var last = STEPS[kind].length - 1; step = Math.max(0, Math.min(last, n)); if (step === last) stop(); render(); }
+  var back = root.querySelector('.nf-back'), next = root.querySelector('.nf-next'), play = root.querySelector('.nf-play'), stepEl = root.querySelector('.nf-step'), tops = root.querySelector('.nf-tops'), kinds = root.querySelector('.nf-kinds');
+  KINDS.forEach(function (k) { var b = document.createElement('button'); b.type = 'button'; b.textContent = T.kinds[k]; b.addEventListener('click', function () { stop(); kind = k; step = 0; build(); render(); }); kinds.appendChild(b); });
+  T.ing.forEach(function (n, i) { var b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<i style="background:' + DOT[i] + '"></i>' + n.charAt(0).toUpperCase() + n.slice(1); b.addEventListener('click', function () { stop(); ti = i; step = 0; render(); }); tops.appendChild(b); });
+  back.addEventListener('click', function () { stop(); go(step - 1); });
+  next.addEventListener('click', function () { stop(); go(step + 1); });
+  play.addEventListener('click', function () {
+    var last = STEPS[kind].length - 1;
+    if (timer) { stop(); render(); return; }
+    if (reduce) { go(last); return; }
+    if (step === last) step = 0;
+    render(); timer = setInterval(function () { go(step + 1); }, 2600); render();
+  });
+  fetch(root.dataset.src, { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (m) { M = m; build(); render(); })
+    .catch(function () { cap.textContent = it ? 'Non riesco a caricare i numeri degli studenti.' : 'Could not load the student numbers.'; });
+})();
+</script>
+</figure>

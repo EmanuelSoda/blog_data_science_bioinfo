@@ -1,0 +1,405 @@
+---
+title: "From Pizza to Pathology"
+author: "Emanuel Soda"
+date: "2026-12-19T04:00:00+01:00"
+slug: "from-pizza-to-pathology"
+authors:
+- Emanuel Soda
+description: "The series finale: the Pineapple Police move to a pathology lab, with whole slide images, foundation models, gated attention, CLAM and the ham that hides in the stain."
+categories: []
+tags:
+- multiple instance learning
+- computational pathology
+- attention
+- shortcut learning
+# series: ["The Pineapple Police"]
+draft: true
+# hidden for now: to bring the episode back, delete the _build lines and restore the series line
+_build:
+  list: never
+  render: never
+short:
+- "Can a model trained only on slide diagnoses find the tumour?"
+- "Cut slides into patches, pool them with gated attention, and test it on synthetic slides in numpy."
+- "It can, but a heatmap shows where it looks, not why, and a scanner can be the new ham."
+editor_options:
+  chunk_output_type: console
+---
+
+> **No patient was harmed, or even involved.** Every "slide" on this page is **synthetic**: a grid of made-up numbers drawn by the code below. No real images, data or model weights were used. The methods and papers are real.
+
+# A New Jurisdiction
+
+The Pineapple Police have had a long season. [Inspector Average let the pineapple walk](/2026/12/14/pineapple-police/), [Inspector Attention learned where to look](/2026/12/16/pay-attention-to-the-pineapple/), and [a ham very nearly ruined everything](/2026/12/18/clever-ham/).
+
+Now the phone rings. It is a pathology department.
+
+"We have thousands of tissue slides," says the voice. "For each one we know the diagnosis: tumour or no tumour. Nobody has had time to draw around the tumour on every slide. Can you help?"
+
+Inspector Attention looks up. One verdict per object, many pieces inside it, and no labels on the pieces. He has seen this case before.
+
+![A pizza with its toppings, next to a tissue slide cut into patches. Both get a single verdict.](/images/pineapple/ep4-slide.svg)
+
+# A Very Large Pizza
+
+A **whole slide image** is a glass slide of stained tissue, scanned at high magnification. It is enormous.
+
+Take a modest example: a square of tissue scanned at 30,000 by 30,000 pixels. No ordinary network swallows that in one bite. So we do what we would do with a pizza and cut it into pieces, called **patches**, typically 256 by 256 pixels.
+
+```{r reticulate, include=FALSE}
+library(reticulate)
+knitr::opts_chunk$set(warning = FALSE, message = FALSE)
+```
+
+```{python arithmetic}
+side, patch = 30_000, 256             # slide and patch width, in pixels
+n_patches = (side // patch) ** 2      # how many patches fit
+
+# Inspector Average again: 1% of patches are tumour (0.95), the rest benign (0.05)
+average_score = 0.01 * 0.95 + 0.99 * 0.05
+print(n_patches, round(average_score, 3))
+```
+
+Our pizzas had 20 toppings. This one example has `r format(py$n_patches, big.mark = ",")` patches. If only 1% of them are tumour, Inspector Average scores the slide `r sprintf("%.1f%%", 100 * py$average_score)` and sends the patient home. Inspector Max would catch it, but with thousands of chances to be wrong, one odd-looking patch is enough to raise a false alarm.
+
+# The Forensic Lab
+
+A topping had two measurements: yellowness and squareness. What are the measurements of a patch of tissue?
+
+Nobody wants to invent them by hand. Instead we send each patch to a forensic lab: a **pathology foundation model**. This is a large network that has already studied a huge number of slides without being given diagnoses (self-supervised learning). You give it a patch, it gives back a list of numbers, called an **embedding**, that describes what it sees.
+
+![A patch goes into the lab and comes out as a long list of numbers.](/images/pineapple/ep4-lab.svg)
+
+One example is [UNI](https://doi.org/10.1038/s41591-024-02857-3) (Chen et al., 2024). It was pretrained on more than 100 million image tiles from over 100,000 H&E slides, H&E being the usual pink-and-purple stain. Each patch comes back as [1,024 numbers](https://huggingface.co/MahmoodLab/UNI). Its weights are available on request, for non-commercial academic research.
+
+Those 1,024 numbers have no names. There is no "yellowness" among them. They are simply the evidence the lab hands to the police.
+
+# The Translation Table
+
+Here is the whole series, moved into the new department.
+
+| Pineapple Police | Computational pathology |
+|---|---|
+| Pizza | Whole slide image |
+| Topping | Histological patch |
+| Topping characteristics | Foundation model embedding |
+| Pineapple | Malignant tissue |
+| Innocent toppings | Benign tissue |
+| Criminal verdict | Slide diagnosis |
+| Ham conspiracy | Confounding and shortcut learning |
+| Suspicious toppings | Highly weighted patches |
+| Police officer | MIL architecture |
+
+The rule of the law also carries over. A slide is positive if **any** of its patches is tumour. It comes from a diagnosis that already exists in the report, so nobody has to annotate anything new.
+
+This works at large scale. [Campanella et al. (2019)](https://doi.org/10.1038/s41591-019-0508-1) trained on 44,732 slides using only the reported diagnoses, and reported areas under the ROC curve above 0.98 for three cancer types.
+
+# Inspector Attention Gets a Second Opinion
+
+In part 2, Inspector Attention gave each topping a score and turned the scores into weights that add up to 1. In pathology the usual upgrade is **gated attention**, from [Ilse, Tomczak and Welling (2018)](https://proceedings.mlr.press/v80/ilse18a.html):
+
+$$
+a_k = \frac{\exp\{\mathbf w^\top (\tanh(\mathbf V \mathbf h_k) \odot \mathrm{sigm}(\mathbf U \mathbf h_k))\}}{\sum_j \exp\{\mathbf w^\top (\tanh(\mathbf V \mathbf h_j) \odot \mathrm{sigm}(\mathbf U \mathbf h_j))\}}
+$$
+
+Here $\mathbf h_k$ is the embedding of patch $k$, and $\mathbf V$, $\mathbf U$ and $\mathbf w$ are learned. Read it as two officers looking at the same patch:
+
+- the $\tanh$ officer says what he sees, somewhere between $-1$ and $1$;
+- the $\mathrm{sigm}$ officer is a dimmer, between 0 and 1, saying how much to listen;
+- $\odot$ multiplies the two, one number at a time.
+
+The authors added the gate because $\tanh$ alone is close to a straight line near zero, which can limit what attention is able to learn. Then, as before, the slide is the weighted sum $\mathbf z = \sum_k a_k \mathbf h_k$, and a classifier reads $\mathbf z$.
+
+## Synthetic Slides
+
+We need a crime scene. Each synthetic slide is an oval of tissue on a grid. Every patch is one of three kinds:
+
+- **benign** tissue;
+- a **lookalike**, say a clump of immune cells: dark like a tumour, innocent like cheese;
+- **tumour**, in one small round island, only on positive slides.
+
+Each patch gets a toy "embedding" of 4 numbers instead of 1,024. The first is high for lookalikes and tumour. The second is high for tumour only. The third is the shade of the stain, shared by the whole slide. The fourth is pure noise. The model is told none of this.
+
+```{python slides}
+import numpy as np
+import matplotlib.pyplot as plt
+
+plt.rcParams["figure.dpi"] = 110
+rng = np.random.default_rng(42)
+
+# A toy slide: a grid of patches, of which an oval is tissue
+ROWS, COLS = 24, 32
+yy, xx = np.mgrid[0:ROWS, 0:COLS]
+TISSUE = ((xx - 15.5) / 15) ** 2 + ((yy - 11.5) / 11) ** 2 <= 1
+r, c = yy[TISSUE], xx[TISSUE]
+N = int(TISSUE.sum())                      # patches per slide
+
+def make_slide(tumour, shade=None):
+    """
+    Make one slide.
+
+    tumour : True adds a small round island of tumour patches (kind 2)
+    shade  : colour cast of the scanner; random if not given
+    """
+    kind = np.where(rng.random(N) < 0.08, 1, 0)      # 0 benign, 1 lookalike
+    if tumour:
+        i = rng.integers(N)
+        kind[np.hypot(r - r[i], c - c[i]) <= rng.uniform(2, 3.5)] = 2
+    if shade is None:
+        shade = rng.normal(0, 1)           # random, unrelated to the diagnosis
+    # Four numbers per patch: two describe it, one is the shade, one is noise
+    H = np.empty((N, 4))
+    H[:, :2] = np.array([[0, 0], [2, 0], [2, 2]])[kind] + rng.normal(0, 0.5, (N, 2))
+    H[:, 2] = shade + rng.normal(0, 0.3, N)
+    H[:, 3] = rng.normal(0, 1, N)
+    return H, kind
+
+def make_cohort(n, scanner=None):
+    """n slides, half with tumour. scanner = (shade if healthy, shade if tumour)."""
+    y = np.arange(n) % 2
+    slides = [make_slide(t, None if scanner is None else rng.normal(scanner[t], 0.3))
+              for t in y]
+    return (np.stack([s[0] for s in slides]), y,
+            np.stack([s[1] for s in slides]))
+
+print(N)
+```
+
+## The Forward Pass
+
+This is gated attention, the whole of it, in numpy:
+
+```{python forward}
+# sigmoid squeezes any number between 0 and 1
+def sigmoid(x):
+    return 1 / (1 + np.exp(-x))
+
+# Cut the list of 41 numbers into the pieces of the model
+def unpack(p):                       # 41 numbers to learn
+    return p[:16].reshape(4, 4), p[16:32].reshape(4, 4), p[32:36], p[36:40], p[40]
+
+def forward(H, p):
+    """Verdict for each slide, and the attention paid to every patch."""
+    V, U, w, clf, b = unpack(p)
+    score = (np.tanh(H @ V.T) * sigmoid(H @ U.T)) @ w        # one per patch
+    score = np.exp(score - score.max(-1, keepdims=True))
+    a = score / score.sum(-1, keepdims=True)                 # weights add up to 1
+    z = (a[..., None] * H).sum(-2)                           # the slide, summed up
+    return sigmoid(z @ clf + b), a
+```
+
+To learn the 41 numbers we follow the slope of the loss downhill. The next block is that slope written out by hand. Skip it if you like: PyTorch does it for you.
+
+```{python training}
+def train(H, y, steps=400, lr=0.05):
+    """
+    Learn the 41 numbers from slide labels only.
+
+    H, y  : patches and one verdict per slide
+    steps : number of improvements
+    lr    : size of each step
+    """
+    p = np.random.default_rng(1).normal(0, 0.3, 41)
+    m = v = 0
+    for step in range(1, steps + 1):
+        V, U, w, clf, b = unpack(p)
+        t, g = np.tanh(H @ V.T), sigmoid(H @ U.T)
+        q, a = forward(H, p)          # guess, and where it looked
+        z = (a[..., None] * H).sum(1)
+        err = (q - y) / len(y)                                # slide labels only
+        # How should each number change to shrink the error? (by hand)
+        ds = a * np.einsum("snd,sd->sn", H - z[:, None, :], err[:, None] * clf)
+        grad = np.concatenate([
+            np.einsum("sn,snh,snd->hd", ds, w * g * (1 - t ** 2), H).ravel(),
+            np.einsum("sn,snh,snd->hd", ds, w * t * g * (1 - g), H).ravel(),
+            np.einsum("sn,snh->h", ds, t * g), err @ z, [err.sum()]])
+        # Adam: a downhill step with some memory of past slopes
+        m = 0.9 * m + 0.1 * grad
+        v = 0.999 * v + 0.001 * grad ** 2
+        p = p - lr * (m / (1 - 0.9 ** step)) / (np.sqrt(v / (1 - 0.999 ** step)) + 1e-8)
+    return p
+
+def report(p, cohort):
+    """Accuracy, and the share of attention that falls on tumour patches."""
+    H, y, kind = cohort
+    q, a = forward(H, p)
+    on_tumour = (a * (kind == 2)).sum(1)[y == 1].mean()
+    return ((q > 0.5) == y).mean(), on_tumour
+
+# Train on 200 slides
+H, y, kind = make_cohort(200)
+model = train(H, y)
+
+test = make_cohort(200)                                       # slides never seen
+accuracy, on_tumour = report(model, test)
+# For comparison: how much of a sick slide is really tumour
+tumour_area = (test[2] == 2).mean(1)[test[1] == 1].mean()
+print(f"{accuracy:.3f} {on_tumour:.3f} {tumour_area:.3f}")
+```
+
+For readers who live in PyTorch, the same model is a few lines. This block is **shown, not run**:
+
+```python
+import torch
+from torch import nn
+
+class GatedAttentionMIL(nn.Module):
+    def __init__(self, in_dim=1024, hidden=256):     # 1024: a UNI embedding
+        super().__init__()
+        self.V = nn.Linear(in_dim, hidden)
+        self.U = nn.Linear(in_dim, hidden)
+        self.w = nn.Linear(hidden, 1)
+        self.classifier = nn.Linear(in_dim, 1)
+
+    def forward(self, h):                            # h: (patches, in_dim)
+        score = self.w(torch.tanh(self.V(h)) * torch.sigmoid(self.U(h)))
+        a = torch.softmax(score, dim=0)
+        z = (a * h).sum(dim=0)
+        return self.classifier(z), a.squeeze(-1)
+```
+
+On 200 new synthetic slides the accuracy is `r sprintf("%.1f%%", 100 * py$accuracy)`. More interesting: on the positive slides, tumour patches cover `r sprintf("%.1f%%", 100 * py$tumour_area)` of the tissue but receive `r sprintf("%.0f%%", 100 * py$on_tumour)` of the attention. The model was never shown where the tumour was.
+
+This is a very easy toy, designed so that the answer exists. Real tissue is far harder, and these numbers say nothing about how well a model would do on it.
+
+# CLAM: Asking the Witnesses to Line Up
+
+The best-known recipe built on this idea is [CLAM](https://doi.org/10.1038/s41551-020-00682-w) (Lu et al., 2021), short for clustering-constrained-attention multiple instance learning. In outline:
+
+1. drop the empty glass and cut the tissue into 256 by 256 patches;
+2. turn each patch into an embedding (the paper used a network trained on everyday photos; people now often plug in a model such as UNI);
+3. pool with gated attention, with one attention branch per class;
+4. during training, take the 8 most attended patches and the 8 least attended, and ask a small extra classifier to tell them apart.
+
+Step 4 is the new part. The attention ranking provides free, imperfect patch labels, "these look like evidence, those do not", and they push the embeddings of the two groups apart. Let us only peek at which patches our toy model would pick.
+
+```{python lineup}
+Ht, yt, kt = test
+prob, attention = forward(Ht, model)
+sick, healthy = 1, 0                        # one positive and one negative slide
+# Patches of the sick slide, from least to most attention
+order = np.argsort(attention[sick])
+top_tumour = int((kt[sick][order[-8:]] == 2).sum())
+bottom_lookalike = int((kt[sick][order[:8]] == 1).sum())
+print(top_tumour, bottom_lookalike)
+```
+
+Of the 8 patches it attends to most, `r py$top_tumour` are tumour. Of the 8 it attends to least, `r py$bottom_lookalike` are lookalikes: it has learned to push the cheese away actively.
+
+# The Heatmap
+
+Attention gives one number per patch, and each patch has a place on the slide. Put the numbers back and you have a **heatmap**: red where the model looks, blue where it does not. Like CLAM, we colour by rank: the most attended patch is the reddest, the least attended the bluest.
+
+<div class="guess" role="group" aria-label="Guess first" hidden>
+<p class="guess-q"><strong>Guess first</strong> We draw the same kind of heatmap for a healthy slide, with no tumour at all. What will we see?</p>
+<div class="guess-options"><button type="button" aria-pressed="false">A slide that is blue all over</button><button type="button" data-ok aria-pressed="false">Red patches, just as many as on a sick slide</button><button type="button" aria-pressed="false">A blank slide</button></div>
+<p class="guess-a" role="status" hidden>Attention weights always add up to 1, and colouring by rank always makes the same share of patches red.</p>
+</div>
+
+```{python heatmaps, fig.width=10, fig.height=3, fig.alt="Three synthetic slides. A: the true patch types of a sick slide, with one small dark red tumour island and scattered violet lookalikes on pink. B: its attention heatmap, red on the tumour island. C: the heatmap of a healthy slide, which still has many red patches scattered around."}
+from matplotlib.colors import ListedColormap
+
+# Colour patches by their rank, so that small differences show
+def rank(a):
+    return a.argsort().argsort() / (len(a) - 1)
+
+# Paint one value per patch back onto the slide
+def draw(ax, values, title, cmap="RdBu_r", top=1):
+    grid = np.full((ROWS, COLS), np.nan)
+    grid[TISSUE] = values
+    ax.imshow(grid, cmap=cmap, vmin=0, vmax=top)
+    ax.set_title(title, loc="left", fontweight="bold")
+    ax.axis("off")
+
+KINDS = ListedColormap(["#f2c4d0", "#4a3fd6", "#7a0f2b"])
+fig, axes = plt.subplots(1, 3, figsize=(10, 3))
+draw(axes[0], kt[sick], "A", KINDS, 2)
+draw(axes[1], rank(attention[sick]), "B")
+draw(axes[2], rank(attention[healthy]), "C")
+plt.tight_layout()
+plt.show()
+
+# Numbers quoted in the text about the healthy slide
+healthy_prob = float(prob[healthy])
+healthy_peak = float(attention[healthy].max() * N)
+print(f"{healthy_prob:.3f} {healthy_peak:.0f}")
+```
+
+**A** is the confidential archive for a sick slide: tumour in dark red, lookalikes in violet. **B** is the model's heatmap for it, with the tumour glowing. **C** is a healthy slide. The model is not worried about it at all, with a tumour probability of `r sprintf("%.1f%%", 100 * py$healthy_prob)`, and yet the picture is full of red.
+
+Nothing is broken. Attention is a way of **sharing** 100% among the patches of one slide, so something always comes first. On the healthy slide, the favourite patch even gets `r sprintf("%.0f", py$healthy_peak)` times an equal share. Red means "more than its neighbours", not "cancer".
+
+Two more warnings before anyone trusts a heatmap:
+
+- **Attention is not contribution.** A high weight says a patch counts a lot in the mix, not which way it pushes the verdict. [Javed et al. (2022)](https://arxiv.org/abs/2206.01794) propose Additive MIL, where each patch's contribution can be computed exactly.
+- **Low attention is not innocence.** Ten similar tumour patches can share the weight, and a model needs only enough evidence, not all of it. A heatmap is not an outline of the tumour.
+
+# The Ham Is in the Stain
+
+Now the finale of every good police story: the old enemy returns.
+
+Slides differ for reasons that have nothing to do with disease: how long they sat in the stain, how thick the cut was, which scanner read them, which hospital sent them. Suppose most tumour slides come from a cancer centre, and most healthy ones from the clinic down the road. Then the colour of the slide predicts the diagnosis. That is ham.
+
+We push it to the extreme. In training, every tumour slide is scanned on one machine and every healthy slide on another. Same code, same tumours, only the shade changes.
+
+```{python scanner}
+ours = (-1.5, 1.5)          # shade of (healthy, tumour) slides in training
+swapped = (1.5, -1.5)       # the hospitals trade scanners
+
+# Trap: every tumour slide comes from the same scanner
+Hc, yc, _ = make_cohort(200, ours)
+ham_model = train(Hc, yc)
+
+# Exam from the same hospitals, then after the scanners are swapped
+same_acc, same_att = report(ham_model, make_cohort(200, ours))
+new_cohort = make_cohort(200, swapped)
+new_acc, new_att = report(ham_model, new_cohort)
+mixed_acc, _ = report(model, new_cohort)      # the first model, mixed scanners
+area = (new_cohort[2] == 2).mean(1)[new_cohort[1] == 1].mean()
+print(f"{same_acc:.3f} {same_att:.3f}")
+print(f"{new_acc:.3f} {new_att:.3f} {mixed_acc:.3f}")
+```
+
+On test slides from the same two scanners, the new model scores `r sprintf("%.1f%%", 100 * py$same_acc)`. The minister is delighted. When the hospitals swap scanners, it scores `r sprintf("%.1f%%", 100 * py$new_acc)`: it gets the slides exactly backwards. The first model, trained with stain shades unrelated to diagnosis, scores `r sprintf("%.1f%%", 100 * py$mixed_acc)` on those same swapped slides.
+
+```{python scanner_heatmaps, fig.width=8, fig.height=3.4, fig.alt="Two heatmaps of the same sick slide. A, the model trained with mixed scanners, is red on the tumour island. B, the model trained with one scanner per diagnosis, scatters its red and largely misses the tumour."}
+Hn, yn, kn = new_cohort
+# The same sick slide, seen by the honest model and by the fooled one
+_, a_good = forward(Hn[sick], model)
+_, a_ham = forward(Hn[sick], ham_model)
+
+fig, axes = plt.subplots(1, 2, figsize=(8, 3.4))
+draw(axes[0], rank(a_good), "A")
+draw(axes[1], rank(a_ham), "B")
+plt.tight_layout()
+plt.show()
+```
+
+The same sick slide, seen by the first model (**A**) and by the scanner-fooled one (**B**). Across positive slides the fooled model puts `r sprintf("%.1f%%", 100 * py$same_att)` of its attention on the tumour, which covers `r sprintf("%.1f%%", 100 * py$area)` of the tissue. It has no reason to search: the scanner's shade is written on every single patch.
+
+![The detective with the magnifying glass, staring very hard at a slice of ham.](/images/pineapple/ep4-ham.svg)
+
+Here the heatmap gave a clue. Do not count on it. A model can look at exactly the right tissue and still decide by its colour, because the colour is **inside** the very patches it highlights. A heatmap shows where, never why.
+
+This is not only a toy problem. [Howard et al. (2021)](https://doi.org/10.1038/s41467-021-24698-1) showed that slides in a large public cancer archive carry a recognisable signature of the hospital that sent them, that common colour normalisation does not remove it, and that it can inflate accuracy. Foundation models help, but [Kömen et al. (2024)](https://arxiv.org/abs/2411.05489) still found hospital signatures in their embeddings.
+
+So a good inspector:
+
+- tests on slides from hospitals and scanners the model has never seen;
+- keeps all slides of one patient, and ideally of one site, on the same side of the train and test split;
+- checks whether the diagnosis is tangled with site or scanner before training;
+- shows the heatmaps to a pathologist, including the healthy and the wrong ones.
+
+# Case Closed
+
+Four episodes, one unit of culinary police, three lessons.
+
+**Knowing that a crime occurred is not the same as knowing who committed it.** A slide diagnosis says a tumour is somewhere. Finding it is a second problem, and MIL solves it only indirectly.
+
+**Knowing where a model looks is not necessarily the same as knowing why it makes a decision.** A heatmap is a lead for an investigation, not a confession.
+
+**Perfect classification accuracy does not guarantee that the model has identified the correct biological signal.** `r sprintf("%.0f%%", 100 * py$same_acc)` at home, `r sprintf("%.0f%%", 100 * py$new_acc)` next door.
+
+Sometimes, your state of the art cancer detector might just be looking for ham.
+
+The Pineapple Police hang up their lab coats and go out for dinner. Inspector Average orders a margherita. Inspector Max sends his back because the cheese looks suspicious. Inspector Attention reads the whole menu, then asks which kitchen it came from.

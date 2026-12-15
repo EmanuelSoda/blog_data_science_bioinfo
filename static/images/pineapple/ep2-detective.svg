@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" font-family="Comic Sans MS, Chalkboard SE, Comic Neue, sans-serif" font-weight="700" text-anchor="middle" stroke-linecap="round" stroke-linejoin="round" fill="#1f2a44">
+<rect width="600" height="320" rx="18" fill="#fff8ea"/>
+<text x="300" y="38" font-size="23">The all-knowing detective</text>
+<rect x="68" y="160" width="124" height="102" rx="8" fill="#f6c453" stroke="#1f2a44" stroke-width="3"/>
+<text x="130" y="222" font-size="28">85.4%</text>
+<path d="M92 160c0 -64 76 -64 76 0z" fill="#b08968" stroke="#1f2a44" stroke-width="3"/>
+<circle cx="130" cy="94" r="22" fill="#f3d2b3" stroke="#1f2a44" stroke-width="3"/>
+<path d="M96 84h68" stroke="#1f2a44" stroke-width="4"/><path d="M107 82c2 -28 44 -28 46 0z" fill="#1f2a44"/><path d="M107 80h46" stroke="#f6c453" stroke-width="4"/>
+<circle cx="123" cy="96" r="3"/><circle cx="137" cy="96" r="3"/><path d="M123 106q7 6 14 0" fill="none" stroke="#1f2a44" stroke-width="3"/>
+<path d="M166 146l16 -14" stroke="#1f2a44" stroke-width="5"/><circle cx="190" cy="122" r="15" fill="#e8f4ff" stroke="#1f2a44" stroke-width="3.5"/>
+<g transform="rotate(-10 82 142)"><rect x="64" y="120" width="36" height="42" rx="4" fill="#e0392f" stroke="#1f2a44" stroke-width="3"/><text x="82" y="145" font-size="9" fill="#fff">RECIPES</text></g>
+<text x="130" y="282" font-size="16">All-knowing detective</text>
+<rect x="227" y="204" width="96" height="58" rx="8" fill="#fff" stroke="#1f2a44" stroke-width="3"/>
+<text x="275" y="244" font-size="22">84.8%</text>
+<path d="M247 204c0 -50 56 -50 56 0z" fill="#8b9cf0" stroke="#1f2a44" stroke-width="3"/>
+<circle cx="275" cy="152" r="18" fill="#f3d2b3" stroke="#1f2a44" stroke-width="3"/>
+<path d="M253 146h44" stroke="#1f2a44" stroke-width="3"/><path d="M259 144c2 -24 30 -24 32 0" fill="#4a3fd6"/>
+<circle cx="269" cy="154" r="2.5"/><circle cx="281" cy="154" r="2.5"/><path d="M269 162q6 5 12 0" fill="none" stroke="#1f2a44" stroke-width="2.5"/>
+<text x="275" y="282" font-size="16">Attention</text>
+<rect x="345" y="204" width="96" height="58" rx="8" fill="#fff" stroke="#1f2a44" stroke-width="3"/>
+<text x="393" y="244" font-size="22">84.6%</text>
+<path d="M365 204c0 -50 56 -50 56 0z" fill="#8b9cf0" stroke="#1f2a44" stroke-width="3"/>
+<circle cx="393" cy="152" r="18" fill="#f3d2b3" stroke="#1f2a44" stroke-width="3"/>
+<path d="M371 146h44" stroke="#1f2a44" stroke-width="3"/><path d="M377 144c2 -24 30 -24 32 0" fill="#4a3fd6"/>
+<circle cx="387" cy="154" r="2.5"/><circle cx="399" cy="154" r="2.5"/><path d="M387 162q6 5 12 0" fill="none" stroke="#1f2a44" stroke-width="2.5"/>
+<text x="393" y="282" font-size="16">Average</text>
+<rect x="463" y="204" width="96" height="58" rx="8" fill="#fff" stroke="#1f2a44" stroke-width="3"/>
+<text x="511" y="244" font-size="22">84.4%</text>
+<path d="M483 204c0 -50 56 -50 56 0z" fill="#8b9cf0" stroke="#1f2a44" stroke-width="3"/>
+<circle cx="511" cy="152" r="18" fill="#f3d2b3" stroke="#1f2a44" stroke-width="3"/>
+<path d="M489 146h44" stroke="#1f2a44" stroke-width="3"/><path d="M495 144c2 -24 30 -24 32 0" fill="#4a3fd6"/>
+<circle cx="505" cy="154" r="2.5"/><circle cx="517" cy="154" r="2.5"/><path d="M505 162q6 5 12 0" fill="none" stroke="#1f2a44" stroke-width="2.5"/>
+<text x="511" y="282" font-size="16">Max</text>
+<text x="300" y="309" font-size="15">he knows the recipes, so no inspector can beat him</text></svg>

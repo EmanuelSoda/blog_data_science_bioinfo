@@ -1,0 +1,122 @@
+{{/* The tiny pizza of Part 2, walked through the three formulas step by step. Plain DOM, no libraries.
+     Styles live here so the shortcode is one file. Used by "Pay Attention to the Pineapple". */}}
+{{ $it := eq .Page.Language.Lang "it" }}
+<figure class="pw" aria-label="{{ if $it }}La pizzetta che attraversa le tre formule{{ else }}The tiny pizza travelling through the three formulas{{ end }}">
+<style>
+.pw { margin: 28px 0; padding: 18px 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); font-family: var(--sans); }
+.pw-top { display: flex; align-items: center; gap: 20px; }
+.pw-pie { flex: none; width: 130px; height: 130px; transform: rotate(-90deg); }
+.pw-pie circle { fill: none; stroke-width: 16; transition: stroke-dasharray .9s ease, stroke-dashoffset .9s ease; }
+.pw-pie .pw-rim { stroke: var(--line); stroke-width: 1; }
+.pw-rows { flex: 1; min-width: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; font-size: .9rem; }
+.pw-name { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.pw-dot { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.pw-bar { position: relative; height: 24px; border-radius: 6px; background: var(--tint); overflow: hidden; }
+.pw-bar i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 6px; background: var(--accent); opacity: .55; transition: width .9s ease; }
+.pw-bar b { position: absolute; left: 8px; top: 0; line-height: 24px; font-weight: 600; font-size: .8rem; color: var(--text); }
+.pw-res { transition: opacity .5s; }
+.pw-res.off { opacity: 0; }
+.pw-cap { min-height: 3.2em; margin: 14px 0 10px !important; text-align: left !important; hyphens: manual !important; -webkit-hyphens: manual !important; font-size: 1rem; }
+.pw-ctl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pw-ctl button { font: 600 .875rem var(--sans); min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 22px; background: var(--card); color: var(--text); cursor: pointer; }
+.pw-ctl button.pw-go { background: var(--accent); border-color: var(--accent); color: var(--card); }
+.pw-ctl button:disabled { opacity: .4; cursor: default; }
+.pw-step { margin-left: auto; font-size: .8125rem; color: var(--muted); }
+@media (max-width: 560px) { .pw-top { flex-direction: column; } .pw-pie { width: 110px; height: 110px; } .pw-rows { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .pw-pie circle, .pw-bar i, .pw-res { transition: none; } }
+</style>
+<div class="pw-top">
+<svg class="pw-pie" viewBox="0 0 32 32" aria-hidden="true">
+<circle class="pw-rim" cx="16" cy="16" r="15.5"/>
+<circle cx="16" cy="16" r="8" pathLength="100" stroke="#ffd23f"/>
+<circle cx="16" cy="16" r="8" pathLength="100" stroke="#e8788a"/>
+<circle cx="16" cy="16" r="8" pathLength="100" stroke="#f3ead0"/>
+</svg>
+<div class="pw-rows"></div>
+</div>
+<p class="pw-cap" aria-live="polite"></p>
+<div class="pw-ctl">
+<button type="button" class="pw-back">{{ if $it }}Indietro{{ else }}Back{{ end }}</button>
+<button type="button" class="pw-next pw-go">{{ if $it }}Avanti{{ else }}Next{{ end }}</button>
+<button type="button" class="pw-play">{{ if $it }}Riproduci{{ else }}Play{{ end }}</button>
+<span class="pw-step"></span>
+</div>
+<script>
+(function () {
+  var fig = document.currentScript.parentNode, it = {{ if $it }}true{{ else }}false{{ end }};
+  var names = it ? ['Ananas', 'Prosciutto', 'Formaggio'] : ['Pineapple', 'Ham', 'Cheese'];
+  var cols = ['#ffd23f', '#e8788a', '#f3ead0'];
+  var eq = [100 / 3, 100 / 3, 100 / 3], cut = [78.7, 10.7, 10.7];
+  var T = it ? {
+    step: 'Passo', of: 'di', stop: 'Pausa', play: 'Riproduci', again: 'Ricomincia', score: 'punteggio ', notes: 'appunti ',
+    total: 'Totale', page: 'Foglio z', verdict: 'Verdetto', ill: '% illegale',
+    cap: ['L’ispettore allenato dà un punteggio a ogni ingrediente.', 'Il tasto exp trasforma ogni punteggio in un numero positivo. Sommati fanno 9,4.',
+      'La quota di ogni ingrediente è il suo numero diviso il totale. La pizza è tagliata: 79%, 11% e 11%.', 'Ogni ingrediente porta anche i suoi appunti. Qui sono solo due numeri a testa.',
+      'Prendi la quota dei suoi appunti: il 79% di quelli dell’ananas, l’11% di quelli degli altri.', 'Sommali: un solo foglio di appunti per l’intera pizza, z.',
+      'Il classificatore legge z e lo schiacciatore dà un numero tra 0 e 1: 96% illegale.']
+  } : {
+    step: 'Step', of: 'of', stop: 'Pause', play: 'Play', again: 'Replay', score: 'score ', notes: 'notes ',
+    total: 'Total', page: 'Page z', verdict: 'Verdict', ill: '% illegal',
+    cap: ['The trained inspector gives each topping a score.', 'The exp button turns every score into a positive number. Added up they make 9.4.',
+      'Each topping’s share is its number divided by the total. The pizza is cut: 79%, 11% and 11%.', 'Each topping also brings its notes. Here they are just two numbers each.',
+      'Take its share of the notes: 79% of the pineapple’s, 11% of the others’.', 'Add them up: one page of notes for the whole pizza, z.',
+      'The classifier reads z and the squeezer gives a number between 0 and 1: 96% illegal.']
+  };
+  var d = function (s) { return it ? s.replace(/\./g, ',') : s; };
+  var scores = ['2', '0', '0'].map(function (s) { return T.score + s; });
+  var notes = ['[8, 2]', '[1, 4]', '[1, 4]'].map(function (s) { return T.notes + d(s); });
+  var mixed = ['[6.3, 1.6]', '[0.1, 0.4]', '[0.1, 0.4]'].map(d);
+  // one entry per step: the three topping rows, the result row (name, bar, text), the pie
+  var S = [
+    { v: scores, b: [20, 1.5, 1.5], r: null, p: eq },
+    { v: ['7.4', '1', '1'].map(d), b: [74, 10, 10], r: [T.total, 94, d('9.4')], p: eq },
+    { v: ['79%', '11%', '11%'], b: [79, 11, 11], r: [T.total, 100, '100%'], p: cut },
+    { v: notes, b: [79, 11, 11], r: null, p: cut },
+    { v: mixed, b: [79, 11, 11], r: null, p: cut },
+    { v: mixed, b: [79, 11, 11], r: [T.page, 0, d('[6.5, 2.4]')], p: cut },
+    { v: mixed, b: [79, 11, 11], r: [T.verdict, 96, '96' + T.ill], p: cut }
+  ];
+  var rows = fig.querySelector('.pw-rows'), html = '';
+  names.forEach(function (n, i) {
+    html += '<span class="pw-name"><span class="pw-dot" style="background:' + cols[i] + '"></span>' + n + '</span><span class="pw-bar"><i></i><b></b></span>';
+  });
+  html += '<span class="pw-name pw-res"></span><span class="pw-bar pw-res"><i></i><b></b></span>';
+  rows.innerHTML = html;
+  var bars = rows.querySelectorAll('.pw-bar'), resName = rows.querySelector('.pw-name.pw-res'), resBar = rows.querySelector('.pw-bar.pw-res');
+  var pies = fig.querySelectorAll('.pw-pie circle:not(.pw-rim)');
+  var cap = fig.querySelector('.pw-cap'), stepEl = fig.querySelector('.pw-step');
+  var back = fig.querySelector('.pw-back'), next = fig.querySelector('.pw-next'), play = fig.querySelector('.pw-play');
+  var n = 0, timer = null;
+
+  function draw() {
+    var s = S[n], off = 0;
+    for (var i = 0; i < 3; i++) {
+      bars[i].firstChild.style.width = s.b[i] + '%';
+      bars[i].lastChild.textContent = s.v[i];
+      var len = s.p[i] > 0 ? Math.min(s.p[i] + 0.2, 100) : 0;   // slices touch; a hair of overlap hides the seam
+      pies[i].style.strokeDasharray = len + ' ' + (100 - len);
+      pies[i].style.strokeDashoffset = -off;
+      off += s.p[i];
+    }
+    resName.classList.toggle('off', !s.r); resBar.classList.toggle('off', !s.r);
+    if (s.r) { resName.textContent = s.r[0]; resBar.firstChild.style.width = s.r[1] + '%'; resBar.lastChild.textContent = s.r[2]; }
+    cap.textContent = T.cap[n];
+    stepEl.textContent = T.step + ' ' + (n + 1) + ' ' + T.of + ' ' + S.length;
+    back.disabled = n === 0;
+    next.disabled = n === S.length - 1;
+    if (n === S.length - 1) stop();
+  }
+  function stop() { clearInterval(timer); timer = null; play.textContent = n === S.length - 1 ? T.again : T.play; }
+  function go(k) { n = Math.max(0, Math.min(S.length - 1, k)); draw(); }
+  back.onclick = function () { stop(); go(n - 1); };
+  next.onclick = function () { stop(); go(n + 1); };
+  play.onclick = function () {
+    if (timer) return stop();
+    if (n === S.length - 1) go(0);
+    play.textContent = T.stop;
+    timer = setInterval(function () { go(n + 1); }, 2600);
+  };
+  draw();
+})();
+</script>
+</figure>

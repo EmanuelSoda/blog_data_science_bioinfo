@@ -1,0 +1,530 @@
+---
+title: "Attenzione all’ananas"
+author: "Emanuel Soda"
+date: "2026-12-16T02:00:00+01:00"
+slug: "pay-attention-to-the-pineapple"
+authors:
+- Emanuel Soda
+description: "L’Ispettore Attenzione va all’accademia di polizia, vede solo i verdetti sulle pizze intere, e noi apriamo l’archivio per controllare se ha trovato l’ananas."
+categories: []
+tags:
+- multiple instance learning
+- attenzione
+- PyTorch
+- simulazione
+series: ["La polizia dell'ananas"]
+short:
+- "Una rete può trovare l’ananas se sente solo verdetti sulle pizze intere?"
+- "Costruiamo in PyTorch il multiple instance learning con attenzione e lo confrontiamo con media e massimo."
+- "Sì, circa 9 volte su 10, ma non è più accurata dei metodi di pooling più semplici."
+editor_options:
+  chunk_output_type: console
+---
+
+
+
+<blockquote>
+<p><strong>Da qui in poi non si bara più.</strong> La volta scorsa i nostri agenti avevano preso in prestito il fiuto dall’archivio riservato. Oggi la rete riceve misure e verdetti, nient’altro. Le pizze restano inventate, e tutti i numeri escono dal codice eseguito da questa pagina.</p>
+</blockquote>
+<div id="di-nuovo-a-scuola" class="section level1">
+<h1>Di nuovo a scuola</h1>
+<p>Nel <a href="/it/2026/12/14/pineapple-police/">primo episodio</a> la polizia dell’ananas aveva un problema. Migliaia di pizze erano timbrate come legali o illegali, e nessuno aveva annotato quale ingrediente avesse commesso il reato. Una pizza è una <strong>busta</strong> (<em>bag</em>), i suoi ingredienti sono le <strong>istanze</strong>, e solo la busta ha un’etichetta. Si chiama <strong>Multiple Instance Learning</strong>, o MIL.</p>
+<p>L’Ispettore Media faceva la media dei punteggi di sospetto. L’Ispettore Max prendeva il più alto. Entrambi usavano punteggi imparati dai nomi degli ingredienti, che un reparto vero non ha.</p>
+<p>Così l’Ispettore Attenzione si iscrive all’accademia di polizia. Vedrà i vecchi casi, e per ognuno solo il timbro finale.</p>
+<div class="float">
+<img src="/images/pineapple/ep2-academy-it.svg" alt="All’accademia ogni pizza ha un timbro e nessun ingrediente ha un nome." />
+<div class="figcaption">All’accademia ogni pizza ha un timbro e nessun ingrediente ha un nome.</div>
+</div>
+</div>
+<div id="i-soliti-vecchi-casi" class="section level1">
+<h1>I soliti vecchi casi</h1>
+<p>Ogni ingrediente ha due misure, <strong>giallezza</strong> (<em>yellowness</em>) e <strong>quadratura</strong> (<em>squareness</em>). Una pizza colpevole ha 20 ingredienti, con un solo ananas. Le ricette sono quelle del primo episodio. Prepariamo 2.000 pizze su cui studiare e altre 2.000 per l’esame, metà colpevoli in entrambi i casi. Le pizze d’esame non servono mai per imparare.</p>
+<p>Nel codice i nomi sono in inglese: <em>tomato</em> è il pomodoro, <em>basil</em> il basilico, <em>cheese</em> il formaggio, <em>ham</em> il prosciutto, <em>pineapple</em> l’ananas.</p>
+<pre class="python"><code>import numpy as np
+rng = np.random.default_rng(42)       # fixed seed: the same pizzas every time
+# The typical look of each ingredient
+TOPPINGS = {&quot;tomato&quot;: [0.20, 0.25], &quot;basil&quot;: [0.35, 0.15], &quot;cheese&quot;: [0.75, 0.45],
+            &quot;ham&quot;: [0.60, 0.65], &quot;pineapple&quot;: [0.90, 0.85]}   # [yellowness, squareness]
+INNOCENT_TOPPINGS = [&quot;tomato&quot;, &quot;basil&quot;, &quot;cheese&quot;, &quot;ham&quot;]
+
+def make_pizza(guilty, n_toppings=20):
+    &quot;&quot;&quot;
+    Cook one pizza.
+
+    guilty     : True hides one piece of pineapple on it
+    n_toppings : how many pieces go on the pizza
+
+    Returns the two measurements of every topping, the verdict
+    (1 = guilty) and the ingredient names.
+    &quot;&quot;&quot;
+    # Start from innocent toppings only
+    ingredients = rng.choice(INNOCENT_TOPPINGS, size=n_toppings).tolist()
+    # A guilty pizza: swap one random piece for pineapple
+    if guilty:
+        ingredients[rng.integers(n_toppings)] = &quot;pineapple&quot;
+    # No two pieces look alike: add some noise to the typical values
+    features = np.stack([rng.normal(TOPPINGS[t], 0.12) for t in ingredients])
+    return features, int(guilty), ingredients</code></pre>
+<pre class="python"><code>import torch
+from torch import nn
+torch.set_num_threads(1)   # one CPU core, so every run gives the same result
+
+def make_cases(n):
+    &quot;&quot;&quot;n pizzas: measurements (X), verdicts (Y) and ingredient names.&quot;&quot;&quot;
+    # Cook n pizzas. i % 2 alternates 0, 1, 0, 1 ..., so exactly half are guilty
+    cases = [make_pizza(guilty=i % 2) for i in range(n)]
+    # X is what the inspector sees: for each pizza a small table with
+    # one row per topping and two columns (yellowness, squareness)
+    X = torch.tensor(np.stack([c[0] for c in cases]), dtype=torch.float32)
+    # Y is the stamp on each pizza: 1 = illegal, 0 = legal. The only label he ever gets
+    Y = torch.tensor([c[1] for c in cases], dtype=torch.float32)
+    # names says which topping is which: the confidential archive, never shown to the network
+    names = np.array([c[2] for c in cases])
+    return X, Y, names
+
+# Study pizzas, the ones he learns from. We keep X and Y and bin the names:
+# &quot;_&quot; is the Python way of saying &quot;a value I will never use&quot;
+X_study, Y_study, _ = make_cases(2000)
+# Exam pizzas, new ones he has never seen. Here we keep the names too, but only to
+# check his answers afterwards, like an answer key locked in a drawer
+X_exam, Y_exam, names_exam = make_cases(2000)
+# 2000 pizzas, 20 toppings each, 2 measurements per topping
+print(tuple(X_study.shape), &quot;= pizzas, toppings, measurements&quot;)</code></pre>
+<pre><code>## (2000, 20, 2) = pizzas, toppings, measurements</code></pre>
+<p>La riga stampata è la forma della pila di studio: 2.000 pizze, 20 ingredienti ciascuna, 2 misure per ingrediente. È tutto ciò che l’ispettore vedrà, più un timbro per pizza.</p>
+<p>Ora guarda il trattino basso nella prima chiamata. I nomi degli ingredienti delle pizze di studio finiscono dritti nel cestino, così la rete non può sbirciare neanche per sbaglio. Le pizze d’esame tengono i loro nomi, chiusi nell’archivio, così che dopo possiamo controllare le sue risposte.</p>
+</div>
+<div id="nella-testa-dellispettore" class="section level1">
+<h1>Nella testa dell’ispettore</h1>
+<p>La rete lavora in tre passi.</p>
+<ol style="list-style-type: decimal">
+<li><strong>Un codificatore</strong> trasforma ogni ingrediente, due numeri, in una descrizione più ricca fatta di 8 numeri, chiamata <span class="math inline">\(h_j\)</span>. Pensala come gli appunti dell’ispettore su quell’ingrediente.</li>
+<li><strong>Una rete di attenzione</strong> legge ogni foglio di appunti e gli dà un punteggio <span class="math inline">\(s_j\)</span>: quanto vale la pena ascoltarlo?</li>
+<li><strong>Un classificatore</strong> guarda un solo riassunto dell’intera pizza ed emette il verdetto.</li>
+</ol>
+<div class="float">
+<img src="/images/pineapple/ep2-attention-it.svg" alt="Un punteggio per ingrediente, quote che fanno 100%, poi un solo riassunto." />
+<div class="figcaption">Un punteggio per ingrediente, quote che fanno 100%, poi un solo riassunto.</div>
+</div>
+<p>Da dove arriva il punteggio <span class="math inline">\(s_j\)</span>? Da una piccola rete di punteggio dentro l’ispettore, la parte chiamata <code>attention</code> nel codice qui sotto. Legge gli appunti <span class="math inline">\(h_j\)</span> su un ingrediente e risponde con un solo numero: quanto è interessante questo? Il primo giorno di scuola tira a indovinare. Nessuno le dice qual è l’ananas. Vede solo gli appunti, e piano piano impara che dare un punteggio alto a certi appunti aiuta il verdetto a venire giusto.</p>
+<p>Quei punteggi attraversano poi tre formule corte, una dopo l’altra, fino a diventare un verdetto. Per strada diventano anche <strong>pesi di attenzione</strong>. Niente panico: prendiamo le formule una alla volta, ognuna con il suo pezzetto di storia.</p>
+<p><strong>Prima: dividere l’attenzione.</strong> L’ispettore ha esattamente il 100% di attenzione da distribuire, come una pizza intera da tagliare in fette. Ogni ingrediente ha già un punteggio <span class="math inline">\(s_j\)</span> (la piccola <span class="math inline">\(j\)</span> vuol dire solo «ingrediente numero <span class="math inline">\(j\)</span>»). Ma un punteggio può essere negativo e una fetta no. Così la formula prima trasforma ogni punteggio in un numero positivo, poi taglia la pizza: ogni ingrediente riceve la sua parte del totale. Quella parte è <span class="math inline">\(a_j\)</span>, il <em>peso di attenzione</em>. Il grande segno <span class="math inline">\(\sum\)</span> vuol dire solo «somma tutto», sui <span class="math inline">\(n = 20\)</span> ingredienti.</p>
+<p><span class="math display">\[a_j=\frac{\exp(s_j)}{\sum_{k=1}^{n}\exp(s_k)}\]</span></p>
+<div class="defbox" role="note">
+<p class="defbox-title">Esempio: una pizzetta</p>
+<p>Un ispettore allenato guarda una pizza con ananas, prosciutto e formaggio, e dà loro i punteggi 2, 0 e 0.</p>
+<p><strong>Passo 1.</strong> Trasforma i punteggi in numeri positivi (il tasto exp): 7,4, 1 e 1.</p>
+<p><strong>Passo 2.</strong> Sommali: 9,4.</p>
+<p><strong>Passo 3.</strong> La quota di ogni ingrediente è il suo numero diviso il totale: 7,4 ÷ 9,4 = 79%, 1 ÷ 9,4 = 11%, 1 ÷ 9,4 = 11%.</p>
+<p>L’ingrediente con il punteggio più alto si prende quasi tutto, ma agli altri resta qualcosa. Il punteggio più alto vince quasi tutta l’attenzione, mai tutta.</p>
+</div>
+<p><strong>Seconda: un solo foglio di appunti per tutta la pizza.</strong> Ogni ingrediente ha i suoi appunti <span class="math inline">\(h_j\)</span>, gli 8 numeri del codificatore. L’ispettore ora li mescola in un unico foglio per l’intera pizza, chiamato <span class="math inline">\(z\)</span>. Il mix segue le fette: sulla pizzetta prende il 79% degli appunti del primo ingrediente, l’11% del secondo e l’11% del terzo, e li mette insieme. Gli ingredienti che gli interessano plasmano il foglio. Gli altri si vedono appena.</p>
+<p><span class="math display">\[z=\sum_{j=1}^{n}a_jh_j\]</span></p>
+
+<div class="defbox" role="note">
+<p class="defbox-title">Esempio: mescolare gli appunti</p>
+<p>Per tenerlo piccolo, fingi che gli appunti su ogni ingrediente siano solo due numeri invece di 8. Ananas: [8; 2]. Prosciutto: [1; 4]. Formaggio: [1; 4].</p>
+<p>Prendi il 79% degli appunti dell’ananas, l’11% di quelli del prosciutto e l’11% di quelli del formaggio:</p>
+<p>79% di [8; 2] = [6,3; 1,6]<br>11% di [1; 4] = [0,1; 0,4]<br>11% di [1; 4] = [0,1; 0,4]</p>
+<p>Sommali e il foglio dell’intera pizza è z = [6,5; 2,4]. Assomiglia soprattutto agli appunti dell’ananas, con un pizzico degli altri.</p>
+</div>
+<p><strong>Terza: il verdetto.</strong> L’ultimo passo legge quel foglio e lo trasforma in un solo numero tra 0 e 1, chiamato <span class="math inline">\(\hat Y\)</span> (il cappellino vuol dire «questa è la sua ipotesi»). Vicino a 0 significa «legale», vicino a 1 «illegale». <span class="math inline">\(\mathbf w\)</span> e <span class="math inline">\(b\)</span> sono le manopole di questo passo. Nessuno le regola a mano: la rete le gira da sola mentre impara. <span class="math inline">\(\sigma\)</span> è lo schiacciatore: qualunque numero entri, ne esce uno tra 0 e 1.</p>
+<p><span class="math display">\[\hat Y=\sigma(\mathbf w^\top z+b)\]</span></p>
+
+<div class="defbox" role="note">
+<p class="defbox-title">Esempio: il verdetto</p>
+<p>Diciamo che le manopole del classificatore siano w = [1; −0,5] e b = −2 (numeri inventati, per tenerlo piccolo).</p>
+<p><strong>La pizza con l’ananas.</strong> Moltiplica ogni numero di z per la sua manopola e somma: 1 × 6,5 + (−0,5) × 2,4 = 5,3. Aggiungi b: 5,3 − 2 = 3,3. Lo schiacciatore σ trasforma 3,3 in 96%. Verdetto: 96% illegale.</p>
+<p><strong>Una pizza con solo prosciutto e formaggio.</strong> Ogni ingrediente ha gli appunti [1; 4] e lo stesso punteggio, quindi ognuno prende un terzo dell’attenzione e z = [1; 4]. Allora 1 × 1 + (−0,5) × 4 = −1, e −1 − 2 = −3. Lo schiacciatore trasforma −3 in 5%. Verdetto: 5% illegale, quindi legale.</p>
+</div>
+<p>Premi riproduci per vedere la pizzetta attraversare tutte e tre le formule, un passo alla volta.</p>
+
+{{< pizza-walk >}}
+
+<p>Nota cosa manca: la parola <em>ananas</em> non compare in queste tre righe. All’ispettore si chiede solo di azzeccare il verdetto. Se ascoltare con attenzione l’ananas aiuta, deve scoprirlo da solo.</p>
+<p>In PyTorch sta in una schermata. L’interruttore <code>pooling</code> permette alla stessa rete di fare l’Ispettore Media o l’Ispettore Max: al posto della media pesata, prende la media semplice degli appunti, oppure il valore più grande di ciascuno degli 8 numeri.</p>
+<pre class="python"><code>class PineapplePolice(nn.Module):
+    &quot;&quot;&quot;
+    The inspector as a small neural network.
+
+    pooling : how the toppings are combined,
+              &quot;attention&quot;, &quot;average&quot; or &quot;max&quot;
+    &quot;&quot;&quot;
+    def __init__(self, input_dim=2, hidden_dim=8, pooling=&quot;attention&quot;):
+        super().__init__()
+        self.pooling = pooling
+        # Turns the 2 measurements of a topping into a richer description
+        self.encoder = nn.Sequential(nn.Linear(input_dim, hidden_dim), nn.ReLU())
+        # Gives each topping a number: how much it deserves to be heard.
+        # It thinks it over with just 4 numbers of its own, which is plenty
+        self.attention = nn.Sequential(nn.Linear(hidden_dim, 4), nn.Tanh(),
+                                       nn.Linear(4, 1))
+        # Reads the description of the pizza and gives the verdict
+        self.classifier = nn.Linear(hidden_dim, 1)
+
+    def forward(self, toppings):
+        h = self.encoder(toppings)    # one description per topping
+        # dim=-2 means &quot;across toppings&quot;, for one pizza or a whole tray of them
+        weights = torch.softmax(self.attention(h), dim=-2)
+        # Squeeze the toppings into one description of the pizza
+        if self.pooling == &quot;attention&quot;:
+            pizza = (weights * h).sum(dim=-2)
+        elif self.pooling == &quot;average&quot;:
+            pizza = h.mean(dim=-2)
+        else:
+            pizza = h.amax(dim=-2)
+        verdict = self.classifier(pizza)
+        return verdict.squeeze(-1), weights.squeeze(-1)</code></pre>
+</div>
+<p>Ecco la classe disegnata. Sono i numeri veri di uno studente dopo la scuola (lo mandiamo a scuola nella prossima sezione). Scegli il tipo di ispettore, cioè l’interruttore <code>pooling</code> qui sopra, scegli un ingrediente e premi Avanti per vedere i numeri scorrere nel codificatore, nell’attenzione, nel pooling e nel classificatore.</p>
+{{< network-flow >}}
+<div id="come-impara" class="section level1">
+<h1>Come impara</h1>
+<p>Dopo ogni tentativo l’ispettore scopre il timbro giusto, e paga una multa. Minuscola se aveva ragione ed era sicuro, salata se si sbagliava con grande sicurezza. La ricetta di questa multa si chiama <strong>entropia incrociata binaria</strong> (<em>binary cross entropy</em>). Qui non la apriamo: merita un post tutto suo, e potremmo scriverlo.</p>
+<p>Ti basta sapere che confronta solo il suo verdetto con il timbro giusto. La parola <em>ananas</em> non c’è da nessuna parte. Non chiediamo mai alla rete di indicare qualcosa. Chiediamo solo il verdetto giusto.</p>
+<p>I tre ispettori ricevono la stessa istruzione: 400 giri sulle 2.000 pizze di studio, 64 alla volta. Un solo studente fortunato dimostra poco, quindi ne addestriamo 5 per tipo, da punti di partenza casuali diversi.</p>
+<pre class="python"><code>def accuracy(model):
+    &quot;&quot;&quot;Share of exam pizzas judged correctly.&quot;&quot;&quot;
+    with torch.no_grad():
+        verdict, _ = model(X_exam)
+    # a positive output means &quot;more than 50% guilty&quot;
+    return ((verdict &gt; 0).float() == Y_exam).float().mean().item()
+
+def train(pooling, seed, rounds=400):
+    &quot;&quot;&quot;
+    Send one inspector to school.
+
+    pooling : which kind of inspector
+    seed    : the random starting point of this student
+    rounds  : how many times it goes through the study pizzas
+    &quot;&quot;&quot;
+    torch.manual_seed(seed)
+    model = PineapplePolice(pooling=pooling)
+    optimiser = torch.optim.Adam(model.parameters(), lr=0.01)
+    penalty = nn.BCEWithLogitsLoss()   # sigmoid + binary cross entropy
+    history = []
+    for r in range(1, rounds + 1):
+        # Shuffle, then study 64 pizzas at a time
+        for batch in torch.randperm(len(X_study)).split(64):
+            verdict, _ = model(X_study[batch])
+            loss = penalty(verdict, Y_study[batch])
+            # Learn from the mistake: nudge every number in the network
+            optimiser.zero_grad()
+            loss.backward()
+            optimiser.step()
+        if r % 5 == 0:
+            history.append(accuracy(model))   # only watching, not learning
+    return model, history
+
+# Five students of each kind, because one run can be lucky
+officers = [&quot;attention&quot;, &quot;average&quot;, &quot;max&quot;]
+models = {p: [train(p, seed) for seed in range(5)] for p in officers}</code></pre>
+</div>
+<div id="il-giorno-dellesame" class="section level1">
+<h1>Il giorno dell’esame</h1>
+<p>Prima domanda: quanto si può fare bene, al massimo? Certo prosciutto è identico all’ananas, quindi alcune pizze non si possono giudicare dalle misure, per quanto si sia bravi. Per conoscere il limite costruiamo un <strong>detective onnisciente</strong>. A differenza degli studenti, lui può conoscere le ricette. Per ogni ingrediente si pone una sola domanda: «è più probabile che sia ananas, o uno dei quattro ingredienti innocenti?». La risposta è un numero. Sopra 1 vuol dire «somiglia di più all’ananas», sotto 1 «somiglia di più a qualcosa di innocente». Fa la media di questi numeri su tutta la pizza e, se la media supera 1, dice colpevole.</p>
+<p>Perché una media semplice, senza pesi? Perché non gli servono. Ognuno dei 20 ingredienti ha la stessa probabilità di essere l’ananas, quindi ognuno conta uguale. E un ingrediente che somiglia all’ananas si fa già sentire: il suo numero è grande, e un solo numero grande basta a tirare su tutta la media.</p>
+<div class="defbox" role="note">
+<p class="defbox-title">Esempio: la media del detective (numeri inventati)</p>
+<p>Una pizza di 4 ingredienti. I numeri del detective sono 10 per quello che somiglia all’ananas, poi 0,5, 0,3 e 0,2 per gli altri.</p>
+<p>La media è (10 + 0,5 + 0,3 + 0,2) ÷ 4 = 2,75. È sopra 1, quindi dice colpevole.</p>
+<p>Ora una pizza in cui niente somiglia all’ananas: 0,4, 0,5, 0,3 e 0,2. La media è 0,35. È sotto 1, quindi dice legale.</p>
+<p>Nessuno ha dato all’ingrediente simile all’ananas un peso maggiore. Il suo numero era semplicemente grande.</p>
+</div>
+<p>Gli studenti non hanno le ricette. Devono scoprire quali ingredienti vale la pena ascoltare, ed è qui che entrano in gioco i pesi dell’Ispettore Attenzione. Nessuno può battere il detective nel giudicare le pizze: alla lunga, nessuno sa dire «colpevole» o «legale» correttamente più spesso di lui. Le pizze che sbaglia ancora sono quelle con il prosciutto identico all’ananas, che nessuno saprebbe distinguere. Il codice qui sotto stampa il suo punteggio, il migliore che uno studente possa sognare.</p>
+<p><img src="/images/pineapple/ep2-detective-it.svg" alt="Il detective onnisciente totalizza l’85,4%. I tre ispettori si avvicinano: Attenzione 84,8%, Media 84,6%, Max 84,4%." /></p>
+<pre class="python"><code>centres = np.array(list(TOPPINGS.values()))   # pineapple is the last one
+# The detective knows the recipes. How far is each topping from each one?
+distance2 = ((X_exam.numpy()[:, :, None, :] - centres) ** 2).sum(-1)
+likelihood = np.exp(-distance2 / (2 * 0.12 ** 2))   # how well each recipe explains it
+# Above 1: more likely pineapple than an innocent ingredient
+ratio = likelihood[..., 4] / likelihood[..., :4].mean(-1)
+
+truth = Y_exam.numpy().astype(int)
+guilty = truth == 1
+best_accuracy = float(np.mean((ratio.mean(1) &gt; 1) == truth))
+
+def auc(score):
+    &quot;&quot;&quot;Chance that a random guilty pizza scores higher than a random innocent one.&quot;&quot;&quot;
+    return float(np.mean(score[guilty][:, None] &gt; score[~guilty][None, :]))
+
+def finds_pineapple(score):
+    &quot;&quot;&quot;Share of guilty pizzas where the top-scoring topping is the pineapple.&quot;&quot;&quot;
+    top = score[guilty].argmax(1)
+    return float(np.mean(names_exam[guilty][np.arange(guilty.sum()), top] == &quot;pineapple&quot;))
+
+best_auc = auc(ratio.mean(1))
+best_find = finds_pineapple(ratio)
+print(f&quot;all-knowing detective: accuracy {best_accuracy:.1%}, AUC {best_auc:.3f}, &quot;
+      f&quot;points at the pineapple {best_find:.1%}&quot;)</code></pre>
+<pre><code>## all-knowing detective: accuracy 85.4%, AUC 0.932, points at the pineapple 89.4%</code></pre>
+<p>Tre numeri, disegnati. Ogni barra va da zero a un punteggio perfetto, e la linea a puntini segna quanto darebbe la pura fortuna.</p>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/detective-fig-1.png" alt="Tre barre per il detective onnisciente. Pizze giudicate bene: 85,4%, dove una monetina darebbe il 50. Pizza colpevole classificata sopra una innocente (AUC): 0,932, dove una monetina darebbe 0,5. Ananas trovato in una pizza colpevole: 89,4%, dove la pura fortuna darebbe il 5." /></p>
+<p>Ora i tre studenti. L’<strong>accuratezza</strong> è la quota di pizze d’esame giudicate correttamente. L’<strong>AUC</strong> è la probabilità che una pizza colpevole presa a caso riceva un punteggio più alto di una innocente presa a caso (1 è perfetto, 0,5 è una moneta).</p>
+<style>
+.cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 28px 0; }
+.cmp > div { border: 1px solid var(--line); border-radius: 12px; background: var(--card); overflow: hidden; }
+.article-content .cmp h4 { margin: 0; padding: 12px 14px 6px; font: 700 .8125rem/1.4 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.article-content .cmp pre { margin: 0; padding: 4px 0 12px; border: 0; border-radius: 0; background: none; overflow-x: auto; font-size: .78rem; line-height: 1.5; }
+.cmp pre span { display: block; padding: 2px 14px; white-space: pre; }
+.cmp pre .hl { background: color-mix(in srgb, #ffd23f 32%, transparent); box-shadow: inset 4px 0 0 #e0a800; font-weight: 700; }
+.cmp pre .gap { background: color-mix(in srgb, #e0392f 14%, transparent); box-shadow: inset 4px 0 0 #e0392f; font-style: italic; }
+.article-content .cmp p { margin: 0; padding: 0 14px 12px; font: .85rem/1.45 var(--sans); text-align: left; hyphens: manual; -webkit-hyphens: manual; color: var(--muted); }
+@media (max-width: 700px) { .cmp { grid-template-columns: 1fr; } }
+</style>
+<p>Poi apriamo l’archivio. La domanda è: lo studente ha trovato l’ananas? L’Ispettore Attenzione ha pesi che possiamo guardare. Media e Max non ne hanno, quindi serve una prova che valga per tutti e tre: chiedere a ogni studente di <strong>ogni ingrediente da solo</strong>.</p>
+<p>Ecco in cosa questa prova differisce dal modo in cui uno studente giudica normalmente una pizza. A sinistra c’è il codice del modello, a destra la prova.</p>
+<div class="cmp">
+<div>
+<h4>Come giudica una pizza (il modello)</h4>
+<pre><span>h = self.encoder(toppings)</span><span class="hl">pizza = (weights * h).sum(dim=-2)</span><span>verdict = self.classifier(pizza)</span></pre>
+<p>Legge gli appunti su ogni ingrediente, <strong>li mescola in una sola descrizione della pizza</strong> (qui con i pesi di attenzione), e solo dopo dà un verdetto.</p>
+</div>
+<div>
+<h4>La prova un ingrediente alla volta</h4>
+<pre><span>h = model.encoder(X_exam)</span><span class="gap"># no mixing here: no pizza is created</span><span>alone = model.classifier(h)</span></pre>
+<p>Legge gli stessi appunti, ma <strong>salta il mescolamento</strong>. Il classificatore vede un ingrediente alla volta, quindi la pizza non viene mai creata.</p>
+</div>
+</div>
+<p>Guarda la riga evidenziata. Quando lo studente giudica una pizza vera, prima mescola tutti gli ingredienti in una sola descrizione della pizza, e solo dopo dà un verdetto. Nella prova quel passo è saltato apposta. Il classificatore legge gli appunti di ogni ingrediente da solo e dà un punteggio per ingrediente. L’ingrediente con il punteggio più alto è quello che trova più colpevole.</p>
+<p>Prima la prova come piccola funzione:</p>
+<pre class="python"><code>def one_at_a_time(model):
+    &quot;&quot;&quot;Ask the student about every topping on its own.&quot;&quot;&quot;
+    with torch.no_grad():
+        h = model.encoder(X_exam)             # notes on each topping, as before
+        # No pooling: the toppings are never mixed into a pizza
+        scores = model.classifier(h)          # one score per topping, shape (pizzas, 20, 1)
+        return scores.squeeze(-1)             # drop the extra size-1 dimension: (pizzas, 20)</code></pre>
+<p>Poi facciamo girare ogni studente in entrambi i modi, quello normale (verdetto e pesi di attenzione) e quello un ingrediente alla volta:</p>
+<pre class="python"><code>results = {}
+for p in officers:
+    rows = []
+    # Test every student on the exam pizzas
+    for model, _ in models[p]:
+        with torch.no_grad():
+            verdict, weights = model(X_exam)   # the normal way: toppings mixed into a pizza
+        alone = one_at_a_time(model)           # the test: each topping on its own
+        rows.append([accuracy(model), auc(verdict.numpy()),
+                     finds_pineapple(alone.numpy()),
+                     finds_pineapple(weights.numpy()) if p == &quot;attention&quot; else np.nan])
+    results[p] = np.array(rows)
+
+# Average, worst and best of the five students, used in the text
+mean = {p: [float(v) for v in results[p].mean(0)] for p in officers}
+low = {p: [float(v) for v in results[p].min(0)] for p in officers}
+high = {p: [float(v) for v in results[p].max(0)] for p in officers}
+
+# One row per student
+lines = [&quot;officer     seed  accuracy    AUC  alone-test  attention-test&quot;]
+for p in officers:
+    for seed, (acc, a, alone, att) in enumerate(results[p]):
+        att_text = f&quot;{att:.1%}&quot; if p == &quot;attention&quot; else &quot;-&quot;
+        lines.append(f&quot;{p:10s}  {seed:4d}  {acc:8.1%}  {a:.3f}  {alone:10.1%}  {att_text:&gt;14s}&quot;)
+print(&quot;\n&quot;.join(lines))</code></pre>
+<pre><code>## officer     seed  accuracy    AUC  alone-test  attention-test
+## attention      0     84.8%  0.930       89.0%           89.0%
+## attention      1     84.5%  0.930       89.0%           89.9%
+## attention      2     85.1%  0.931       89.5%           89.6%
+## attention      3     84.6%  0.930       89.7%           89.6%
+## attention      4     84.7%  0.929       89.0%           89.2%
+## average        0     85.0%  0.926       88.8%               -
+## average        1     84.4%  0.924       88.8%               -
+## average        2     84.8%  0.924       88.9%               -
+## average        3     84.5%  0.924       89.0%               -
+## average        4     84.5%  0.925       88.8%               -
+## max            0     84.4%  0.926       88.8%               -
+## max            1     84.7%  0.926       88.9%               -
+## max            2     84.3%  0.927       88.8%               -
+## max            3     84.3%  0.927       88.7%               -
+## max            4     84.2%  0.927       88.8%               -</code></pre>
+<div class="guess" role="group" aria-label="Prova a indovinare" hidden="">
+<p class="guess-q">
+<strong>Prova a indovinare</strong> Nessuno ha mai detto all’Ispettore Attenzione che cosa sia l’ananas. In quante pizze d’esame colpevoli l’ananas riceve la sua attenzione più alta? Tirando a caso sarebbe 1 su 20.
+</p>
+<div class="guess-options">
+<button type="button" aria-pressed="false">
+Circa 1 su 20
+</button>
+<button type="button" aria-pressed="false">
+Circa la metà
+</button>
+<button type="button" data-ok aria-pressed="false">
+Circa 9 su 10
+</button>
+</div>
+<p class="guess-a" role="status" hidden>
+Circa 9 su 10, quasi esattamente quanto riesce all’investigatore onnisciente.
+</p>
+</div>
+<p>Medie sui 5 addestramenti. I numeri piccoli e grigi sono il peggiore e il migliore dei 5 studenti.</p>
+<style>
+.stats { margin: 24px 0; border: 1px solid var(--line); border-radius: 14px; background: var(--card); overflow-x: auto; }
+.article-content .stats table { display: table; width: 100%; min-width: 560px; margin: 0; border-collapse: collapse; font: .9375rem/1.3 var(--sans); font-variant-numeric: tabular-nums; }
+.article-content .stats th { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: bottom; font: 600 .75rem/1.3 var(--sans); color: var(--muted); }
+.article-content .stats td { padding: 12px 16px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: top; }
+.article-content .stats th:first-child, .article-content .stats td:first-child { text-align: left; }
+.article-content .stats td:first-child { font-weight: 600; }
+.article-content .stats tr:last-child td { border-bottom: 0; background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.article-content .stats td small { display: block; margin-top: 2px; font-size: .75rem; font-weight: 400; color: var(--muted); }
+</style>
+
+<div class="stats">
+<table>
+<colgroup>
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Ispettore</th>
+<th align="right">Accuratezza</th>
+<th align="right">AUC</th>
+<th align="right">Trova l’ananas, un ingrediente alla volta</th>
+<th align="right">Trova l’ananas con l’attenzione</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Attenzione</td>
+<td align="right">84,8%<small>84,5% – 85,1%</small></td>
+<td align="right">0,930<small>0,929 – 0,931</small></td>
+<td align="right">89,2%<small>89,0% – 89,7%</small></td>
+<td align="right">89,5%<small>89,0% – 89,9%</small></td>
+</tr>
+<tr class="even">
+<td align="left">Media</td>
+<td align="right">84,6%<small>84,4% – 85,0%</small></td>
+<td align="right">0,924<small>0,924 – 0,926</small></td>
+<td align="right">88,9%<small>88,8% – 89,0%</small></td>
+<td align="right"></td>
+</tr>
+<tr class="odd">
+<td align="left">Max</td>
+<td align="right">84,4%<small>84,2% – 84,7%</small></td>
+<td align="right">0,927<small>0,926 – 0,927</small></td>
+<td align="right">88,8%<small>88,7% – 88,9%</small></td>
+<td align="right"></td>
+</tr>
+<tr class="even">
+<td align="left">Detective onnisciente</td>
+<td align="right">85,4%</td>
+<td align="right">0,932</td>
+<td align="right">89,4%</td>
+<td align="right"></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>La buona notizia: l’Ispettore Attenzione è promosso. Nei 5 addestramenti la sua accuratezza resta tra 84,5% e 85,1%, vicina all’85,4% dell’investigatore, e la sua attenzione cade sull’ananas l’89,5% delle volte.</p>
+<p>La notizia che il dépliant non riporta: <strong>non vince</strong>. Media e Max arrivano allo stesso punto, e tutti e tre sanno indicare l’ananas se interrogati su un ingrediente alla volta. Su queste pizze non serve l’attenzione per risolvere il caso.</p>
+<div class="defbox" role="note">
+<p class="defbox-title">Nota: qui non serve, altrove sì</p>
+<p>Qui l’ananas si riconosce facilmente da sole due misure, quindi una media semplice o un massimo semplice fanno altrettanto bene. L’attenzione si guadagna il posto quando il colpevole è più difficile da distinguere dalla folla, o quando ci sono più tipi di colpevole. Una media o un massimo semplici possono allora fallire, mentre l’attenzione può ancora imparare quali ingredienti ascoltare. Qui non l’abbiamo provato, quindi prendilo come un motivo per provare, non come un risultato.</p>
+</div>
+<div class="defbox" role="note">
+<p class="defbox-title">Nota: quando l’attenzione batte il detective, è fortuna</p>
+<p>Nella tabella l’Attenzione a volte supera di poco il detective onnisciente, come l’89,5% contro l’89,4% nel trovare l’ananas. È il caso. L’esame ha solo 2.000 pizze, quindi ogni punteggio oscilla di circa un punto. Alla lunga il detective non si batte, quindi uno studente davanti a lui è stato fortunato in questo esame.</p>
+</div>
+</div>
+<div id="lo-studente-lento" class="section level1">
+<h1>Lo studente lento</h1>
+<p>Quindi nessuna differenza? Una c’è, lungo la strada. Ecco il punteggio d’esame durante la scuola. (Nei grafici le scritte sono in inglese: <em>average</em> è la media, <em>rounds of schooling</em> sono i giri di addestramento.)</p>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/curves-1.png" alt="Accuratezza all&lt;U+2019&gt;esame in 400 giri di addestramento. Attenzione e massimo arrivano circa all&lt;U+2019&gt;84 per cento in pochi giri. La media parte vicino al 60 per cento, sale lentamente e li raggiunge solo verso la fine." width="720" /></p>
+<p>La linea è la media dei 5 studenti, e la fascia più chiara va dal peggiore al migliore di loro. Dopo 20 giri Attenzione è all’84,1% e Max all’83,9%, mentre Media è ancora al 60,5%. Alla fine ci arriva, ma solo dopo molto tempo, e termina alla pari con gli altri.</p>
+<p>È di nuovo la diluizione del primo episodio. Un ananas tra 20 ingredienti contribuisce per un ventesimo alla media, quindi quello che ha da insegnare arriva fioco. È la nostra lettura della curva. Dunque la media qui non fallisce. Nel primo episodio le serviva una soglia di condanna molto più bassa; qui le serve una scuola molto più lunga. Chi la ferma presto la scarta a torto.</p>
+</div>
+<div id="leggere-lattenzione" class="section level1">
+<h1>Leggere l’attenzione</h1>
+<p>Questa volta l’Attenzione non ha battuto Media e Max, quindi perché scomodarlo? Per quello che ti dà gratis. Insieme a ogni verdetto ti consegna un peso per ogni ingrediente: quanto lo ha ascoltato. Ti basta guardare quei pesi per vedere quale ingrediente ha trovato colpevole. Media e Max danno un verdetto e nient’altro, e ci è servita la nostra prova un ingrediente alla volta per sbirciare al loro interno.</p>
+<p>Ecco due pizze d’esame colpevoli, giudicate dal primo dei cinque studenti. La prima è semplicemente la prima pizza colpevole del mucchio. La seconda è la prima in cui guarda la cosa sbagliata.</p>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/two-pizzas-3.png" alt="Attenzione sui 20 ingredienti di due pizze colpevoli. Nella prima l&lt;U+2019&gt;ananas si prende quasi tutta l&lt;U+2019&gt;attenzione. Nella seconda un innocente pezzo di formaggio ne riceve un po&lt;U+2019&gt; pi&lt;U+00F9&gt; dell&lt;U+2019&gt;ananas." width="960" /></p>
+<p>La barra a righe è l’ananas. Nella seconda pizza lo studente ha dato il peso più alto all’ingrediente sbagliato. Era solo distratto? Non proprio. Abbiamo preso ogni pizza d’esame colpevole in cui uno studente guardava l’ingrediente sbagliato, e abbiamo chiesto al detective onnisciente delle stesse pizze. Lui sceglie l’ingrediente che gli somiglia di più all’ananas. Nel 93% di quelle pizze sceglie anche lui un ingrediente sbagliato.</p>
+<p>Quindi lo studente di solito non era distratto. Quelle pizze contengono un ingrediente innocente che somiglia all’ananas ancora più dell’ananas stesso, e persino chi conosce tutte le ricette si fa ingannare.</p>
+</div>
+<div id="dove-va-lattenzione" class="section level1">
+<h1>Dove va l’attenzione?</h1>
+<p>Due pizze sono aneddoti. Ecco tutti gli ingredienti di tutte le pizze d’esame, per tutti e 5 gli studenti.</p>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/distributions-5.png" alt="Diagrammi a scatola dei pesi di attenzione per ingrediente, in scala logaritmica. Nelle pizze colpevoli l&lt;U+2019&gt;ananas riceve molto pi&lt;U+00F9&gt; di una quota uguale, gli altri molto meno. Nelle pizze legali prosciutto e formaggio ricevono pi&lt;U+00F9&gt; attenzione." width="960" /></p>
+<p>La linea tratteggiata è una quota uguale, il 5% a testa. Le scatole contengono la metà centrale degli ingredienti, i baffi vanno dal 5° al 95° percentile, e la scala è logaritmica.</p>
+<p>Nelle pizze colpevoli l’ananas riceve in media l’81% di tutta l’attenzione. Il prosciutto ha il 2,3%, il formaggio il 1,4%, pomodoro e basilico quasi niente. Il caso interessante sono le pizze legali. I pesi devono comunque sommare a 1, quindi qualcuno li deve ricevere, e vanno soprattutto ai sosia: il prosciutto ha in media il 11,0% al pezzo e il formaggio l’7,4%.</p>
+<div class="callout">
+<p><strong>🎯 Il messaggio da portare a casa</strong></p>
+<p>Un peso alto non significa «colpevole». Significa «il più degno di nota <em>in questa pizza</em>». Su una pizza innocente, l’ingrediente più guardato è solo l’innocente più simile all’ananas.</p>
+</div>
+</div>
+<div id="il-ritratto-del-ricercato" class="section level1">
+<h1>Il ritratto del ricercato</h1>
+<p>I nostri ingredienti hanno solo due misure, quindi possiamo disegnare tutti i gusti dell’ispettore: il punteggio di attenzione <span class="math inline">\(s\)</span> per ogni possibile combinazione di giallezza e quadratura.</p>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/wanted-7.png" alt="Mappa del punteggio di attenzione appreso, su giallezza e quadratura. Il punteggio &lt;U+00E8&gt; massimo in alto a destra, attorno al tipico ananas, e basso vicino a pomodoro e basilico in basso a sinistra." width="720" /></p>
+<p>I pallini segnano l’ingrediente tipico di ogni specie. Il bagliore morbido attorno a ogni pallino, nel colore del suo ingrediente, mostra quanto si disperdono i pezzi di quella specie: non ce ne sono due uguali, e il bagliore sfuma allontanandosi da quello tipico. I bagliori di prosciutto e formaggio arrivano fin dentro il territorio dell’ananas. Più il fondo viola è scuro, più attenzione riceve. Con i soli timbri, lo studente ha disegnato un identikit del colpevole: molto giallo e molto quadrato. Nessuno glielo aveva mai mostrato.</p>
+</div>
+<div id="che-cosa-ha-imparato-davvero" class="section level1">
+<h1>Che cosa ha imparato davvero</h1>
+<p>Guarda ancora la mappa. Nessuno ha mai detto allo studente che cos’è un ananas. Ha avuto solo un timbro, «colpevole» o «legale». Che cosa ha imparato, allora?</p>
+<p>Non «ananas». Qualcosa di più semplice: <strong>più un ingrediente è giallo e più è quadrato, più attenzione merita.</strong> Lo verifichiamo sugli ingredienti d’esame. Una piccola regressione, usata qui come un metro e nient’altro, chiede: quando un ingrediente diventa più giallo di uno scarto tipico, e la sua quadratura resta uguale, di quanto si sposta il punteggio? E lo stesso per la quadratura.</p>
+<pre class="python"><code>import pandas as pd
+import statsmodels.formula.api as smf
+
+def spreads(a):
+    """Measure in typical spreads: 0 is average, 1 is one standard deviation up."""
+    a = np.ravel(a)
+    return (a - a.mean()) / a.std()
+
+def fit(scores, yellow, square):
+    data = pd.DataFrame({"score": spreads(scores), "yellow": spreads(yellow),
+                         "square": spreads(square)})
+    return smf.ols("score ~ yellow + square", data).fit()
+
+with torch.no_grad():
+    # the score s of every topping on every exam pizza, before the sharing out
+    scores = student.attention(student.encoder(X_exam)).squeeze(-1).numpy()
+yellow, square = X_exam[..., 0].numpy(), X_exam[..., 1].numpy()
+is_pineapple = names_exam == "pineapple"
+
+learned = {"All toppings": fit(scores, yellow, square),
+           "Only pineapples": fit(scores[is_pineapple], yellow[is_pineapple],
+                                  square[is_pineapple])}
+numbers = [dict(name=who, n=int(m.nobs), yellow=float(m.params["yellow"]),
+                square=float(m.params["square"]), explained=float(m.rsquared))
+           for who, m in learned.items()]</code></pre>
+<div class="dataset" role="group" aria-label="Che cosa segue la sua attenzione">
+<p class="ds-title">
+Che cosa segue la sua attenzione
+</p>
+<ul class="ds-list ds-plain ds-three">
+<li>
+<span class="ds-name"><strong>Tutti gli ingredienti</strong><small>40.000 pezzi</small></span><span class="ds-meter"><span class="ds-label">Giallezza</span><span class="ds-track" aria-hidden="true"><span style="width:32%"></span></span><span class="ds-num">0,32</span></span><span class="ds-meter"><span class="ds-label">Quadratura</span><span class="ds-track" aria-hidden="true"><span style="width:58%"></span></span><span class="ds-num">0,58</span></span><span class="ds-meter"><span class="ds-label">Spiegato</span><span class="ds-track" aria-hidden="true"><span style="width:64%"></span></span><span class="ds-num">64%</span></span>
+</li>
+<li>
+<span class="ds-name"><strong>Solo gli ananas</strong><small>1.000 pezzi</small></span><span class="ds-meter"><span class="ds-label">Giallezza</span><span class="ds-track" aria-hidden="true"><span style="width:72%"></span></span><span class="ds-num">0,72</span></span><span class="ds-meter"><span class="ds-label">Quadratura</span><span class="ds-track" aria-hidden="true"><span style="width:59%"></span></span><span class="ds-num">0,59</span></span><span class="ds-meter"><span class="ds-label">Spiegato</span><span class="ds-track" aria-hidden="true"><span style="width:89%"></span></span><span class="ds-num">89%</span></span>
+</li>
+</ul>
+</div>
+<p>Ogni barra dice di quanto si sposta il suo punteggio quando un ingrediente diventa più giallo, o più quadrato, di uno scarto tipico. La terza dice quanta parte del suo punteggio spiegano insieme le due misure.</p>
+<p>Ora gira tu le manopole. Scegli un ingrediente tipico, o imposta i due numeri a mano, e guarda rispondere il vero selettore di attenzione di questo studente.</p>
+{{< attention-knobs >}}
+<p>Il suo punteggio sale con entrambe le misure, e non serve solo a distinguere le specie. Anche tra i soli ananas, più un pezzo è giallo e quadrato, più attenzione riceve. Non ha mai imparato la parola ananas. Ha imparato una regola.</p>
+<div class="callout">
+<p><strong>🎯 Il messaggio da portare a casa</strong></p>
+<p>Lo studente non ha idea di che cosa sia un ananas. Ha trovato una regola che lo indica: più giallo e più quadrato significa più attenzione. Nel nostro mondo ordinato la regola e il colpevole coincidono.</p>
+</div>
+<p>Questo dovrebbe renderci un po’ nervosi. Una regola vale quanto il mondo in cui è stata imparata. Nel nostro archivio il colpevole è per caso l’ingrediente più giallo e più quadrato della pizza. Ma se, nei vecchi casi, qualcos’altro accompagnasse sempre il colpevole? Allora la regola trovata potrebbe non essere quella che speravamo, e dai suoi bei punteggi non ce ne accorgeremmo mai. Tieni a mente questa domanda.</p>
+</div>
+<div id="appunti-sul-caso" class="section level1">
+<h1>Appunti sul caso</h1>
+<ul>
+<li>Addestrato solo sui verdetti, l’ispettore con l’attenzione giudica le pizze quasi al meglio possibile, e di solito indica l’ananas.</li>
+<li>Il max pooling ha fatto altrettanto bene, e anche la media, con abbastanza tempo. Qui il regalo in più dell’attenzione è una serie di pesi leggibili.</li>
+<li>Lo studente non impara mai che cos’è un ananas. Impara una regola: più giallo e più quadrato, più attenzione.</li>
+<li>I pesi sono relativi. Mostrano dove il modello ha guardato, e non provano che qualcosa sia colpevole.</li>
+<li>Ha funzionato in un mondo inventato e ordinato, con un solo colpevole e due misure. Niente garantisce lo stesso su dati veri: va controllato, e noi abbiamo potuto farlo solo perché avevamo l’archivio.</li>
+</ul>
+</div>
+<div id="nella-prossima-puntata" class="section level1">
+<h1>Nella prossima puntata</h1>
+<p>Ricordi la domanda lasciata in sospeso: e se la regola trovata non fosse quella che speravamo?</p>
+<p>Per ora nessuno sospetta nulla. L’ispettore è festeggiato, e il ministro lo vuole a ogni angolo di strada. Ma supponiamo che, nei vecchi casi, ogni pizza colpevole avesse avuto per caso anche il prosciutto. Più di un secolo fa un cavallo chiamato <a href="https://en.wikipedia.org/wiki/Clever_Hans">Clever Hans</a> sembrava saper fare i conti, mentre in realtà coglieva piccoli segnali involontari di chi lo interrogava. In <a href="/it/2026/12/18/clever-ham/">Clever Ham: verdetto giusto, prova sbagliata</a>, il nostro studente modello impara un trucco molto simile.</p>
+</div>

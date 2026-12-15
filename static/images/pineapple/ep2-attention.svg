@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" font-family="Comic Sans MS, Chalkboard SE, Comic Neue, sans-serif" font-weight="700" text-anchor="middle" stroke-linecap="round" stroke-linejoin="round" fill="#1f2a44">
+<rect width="600" height="320" rx="18" fill="#fff8ea"/>
+<text x="300" y="38" font-size="23" fill="#1f2a44">Who is worth listening to?</text>
+<circle cx="60" cy="88" r="15" fill="#ff8d85" stroke="#1f2a44" stroke-width="3"/>
+<rect x="100" y="76" width="12" height="24" rx="5" fill="#c9c4bb"/>
+<text x="147.4" y="95" font-size="18" fill="#1f2a44">2%</text>
+<circle cx="60" cy="136" r="15" fill="#6fae5c" stroke="#1f2a44" stroke-width="3"/>
+<rect x="100" y="124" width="15" height="24" rx="5" fill="#c9c4bb"/>
+<text x="149.6" y="143" font-size="18" fill="#1f2a44">3%</text>
+<rect x="45" y="169" width="30" height="30" rx="2" fill="#ffd93d" stroke="#1f2a44" stroke-width="2"/>
+<rect x="100" y="172" width="210" height="24" rx="5" fill="#4a3fd6"/>
+<text x="345.4" y="191" font-size="18" fill="#1f2a44">92%</text>
+<circle cx="60" cy="232" r="15" fill="#e0798f" stroke="#1f2a44" stroke-width="3"/>
+<rect x="100" y="220" width="15" height="24" rx="5" fill="#c9c4bb"/>
+<text x="149.6" y="239" font-size="18" fill="#1f2a44">3%</text>
+<path d="M372 160h44m-14 -14l14 14l-14 14" fill="none" stroke="#1f2a44" stroke-width="5"/>
+<rect x="436" y="100" width="136" height="120" rx="16" fill="#fff" stroke="#1f2a44" stroke-width="3"/>
+<text x="504" y="137" font-size="18" fill="#1f2a44">one summary</text>
+<text x="504" y="187" font-size="24" fill="#e0392f">ILLEGAL</text>
+<text x="300" y="294" font-size="18" fill="#1f2a44">attention shares add up to 100% (made-up numbers)</text>
+</svg>

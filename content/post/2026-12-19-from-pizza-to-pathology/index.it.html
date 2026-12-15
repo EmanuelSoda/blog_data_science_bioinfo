@@ -1,0 +1,410 @@
+---
+title: "Dalla pizza alla patologia"
+author: "Emanuel Soda"
+date: "2026-12-19T04:00:00+01:00"
+slug: "from-pizza-to-pathology"
+authors:
+- Emanuel Soda
+description: "Il finale della serie: la polizia dell'ananas si trasferisce in un laboratorio di patologia, tra vetrini digitali, modelli fondazionali, gated attention, CLAM e il prosciutto nascosto nella colorazione."
+categories: []
+tags:
+- multiple instance learning
+- computational pathology
+- attention
+- shortcut learning
+# series: ["La polizia dell'ananas"]
+draft: true
+# hidden for now: to bring the episode back, delete the _build lines and restore the series line
+_build:
+  list: never
+  render: never
+short:
+- "Un modello addestrato solo sulle diagnosi dei vetrini sa trovare il tumore?"
+- "Vetrini tagliati a tasselli, gated attention per riunirli, e una prova in numpy su vetrini sintetici."
+- "Sì, ma la mappa di calore mostra dove guarda, non perché, e uno scanner può essere il nuovo prosciutto."
+editor_options:
+  chunk_output_type: console
+---
+
+
+
+<blockquote>
+<p><strong>Nessun paziente è stato maltrattato, e nemmeno coinvolto.</strong> Ogni “vetrino” di questa pagina è <strong>sintetico</strong>: una griglia di numeri inventati, disegnata dal codice qui sotto. Non abbiamo usato immagini, dati o pesi di modelli veri. I metodi e gli articoli citati, invece, sono veri.</p>
+</blockquote>
+<div id="una-nuova-giurisdizione" class="section level1">
+<h1>Una nuova giurisdizione</h1>
+<p>La polizia dell’ananas ha avuto una stagione intensa. <a href="/it/2026/12/14/pineapple-police/">L’Ispettore Media ha lasciato scappare l’ananas</a>, <a href="/it/2026/12/16/pay-attention-to-the-pineapple/">l’Ispettore Attenzione ha imparato dove guardare</a>, e <a href="/it/2026/12/18/clever-ham/">per poco un prosciutto non rovinava tutto</a>.</p>
+<p>Ora squilla il telefono. È un reparto di anatomia patologica.</p>
+<p>“Abbiamo migliaia di vetrini di tessuto,” dice la voce. “Di ognuno conosciamo la diagnosi: tumore oppure no. Nessuno ha avuto il tempo di disegnare il contorno del tumore su ogni vetrino. Potete aiutarci?”</p>
+<p>L’Ispettore Attenzione alza lo sguardo. Un verdetto per ogni oggetto, tanti pezzi al suo interno, e nessuna etichetta sui pezzi. Questo caso l’ha già visto.</p>
+<div class="float">
+<img src="/images/pineapple/ep4-slide-it.svg" alt="Una pizza con i suoi condimenti, accanto a un vetrino di tessuto tagliato a tasselli. Entrambi ricevono un solo verdetto." />
+<div class="figcaption">Una pizza con i suoi condimenti, accanto a un vetrino di tessuto tagliato a tasselli. Entrambi ricevono un solo verdetto.</div>
+</div>
+</div>
+<div id="una-pizza-grandissima" class="section level1">
+<h1>Una pizza grandissima</h1>
+<p>Un <strong>vetrino digitale</strong> (in inglese <em>whole slide image</em>) è un vetrino di tessuto colorato, scansionato a forte ingrandimento. È enorme.</p>
+<p>Prendiamo un esempio modesto: un quadrato di tessuto scansionato a 30.000 per 30.000 pixel. Nessuna rete ordinaria lo ingoia in un boccone solo. Allora facciamo come con la pizza e lo tagliamo a pezzi, chiamati <strong>tasselli</strong> (<em>patch</em>), di solito di 256 per 256 pixel.</p>
+<pre class="python"><code>side, patch = 30_000, 256             # slide and patch width, in pixels
+n_patches = (side // patch) ** 2      # how many patches fit
+
+# Inspector Average again: 1% of patches are tumour (0.95), the rest benign (0.05)
+average_score = 0.01 * 0.95 + 0.99 * 0.05
+print(n_patches, round(average_score, 3))</code></pre>
+<pre><code>## 13689 0.059</code></pre>
+<p>Le nostre pizze avevano 20 condimenti. Questo solo esempio ha 13.689 tasselli. Se solo l’1% è tumore, l’Ispettore Media dà al vetrino il 5,9% e manda a casa il paziente. L’Ispettore Max lo beccherebbe, ma con migliaia di occasioni di sbagliare basta un tassello dall’aria strana per far scattare un falso allarme.</p>
+</div>
+<div id="la-scientifica" class="section level1">
+<h1>La scientifica</h1>
+<p>Un condimento aveva due misure: quanto era giallo e quanto era quadrato. Quali sono le misure di un tassello di tessuto?</p>
+<p>Nessuno vuole inventarsele a mano. Mandiamo invece ogni tassello alla scientifica: un <strong>modello fondazionale per la patologia</strong> (<em>foundation model</em>). È una grande rete che ha già studiato un numero enorme di vetrini senza che nessuno le desse le diagnosi (apprendimento auto-supervisionato). Le si consegna un tassello e lei restituisce una lista di numeri, detta <strong>embedding</strong>, che descrive ciò che vede.</p>
+<div class="float">
+<img src="/images/pineapple/ep4-lab-it.svg" alt="Un tassello entra nel laboratorio ed esce sotto forma di una lunga lista di numeri." />
+<div class="figcaption">Un tassello entra nel laboratorio ed esce sotto forma di una lunga lista di numeri.</div>
+</div>
+<p>Un esempio è <a href="https://doi.org/10.1038/s41591-024-02857-3">UNI</a> (Chen e colleghi, 2024). È stato pre-addestrato su oltre 100 milioni di ritagli di immagine presi da oltre 100.000 vetrini H&amp;E, dove H&amp;E è la solita colorazione rosa e viola. Ogni tassello torna indietro come <a href="https://huggingface.co/MahmoodLab/UNI">1.024 numeri</a>. I pesi si ottengono su richiesta, per la ricerca accademica non commerciale.</p>
+<p>Quei 1.024 numeri non hanno un nome. Non c’è nessun “giallo” tra loro. Sono semplicemente le prove che il laboratorio consegna alla polizia.</p>
+</div>
+<div id="la-tabella-di-traduzione" class="section level1">
+<h1>La tabella di traduzione</h1>
+<p>Ecco tutta la serie, trasferita nel nuovo reparto.</p>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Polizia dell’ananas</th>
+<th>Patologia computazionale</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Pizza</td>
+<td>Vetrino digitale</td>
+</tr>
+<tr class="even">
+<td>Condimento</td>
+<td>Tassello istologico</td>
+</tr>
+<tr class="odd">
+<td>Caratteristiche del condimento</td>
+<td>Embedding del modello fondazionale</td>
+</tr>
+<tr class="even">
+<td>Ananas</td>
+<td>Tessuto maligno</td>
+</tr>
+<tr class="odd">
+<td>Condimenti innocenti</td>
+<td>Tessuto benigno</td>
+</tr>
+<tr class="even">
+<td>Verdetto</td>
+<td>Diagnosi del vetrino</td>
+</tr>
+<tr class="odd">
+<td>Complotto del prosciutto</td>
+<td>Confondimento e scorciatoie (<em>shortcut learning</em>)</td>
+</tr>
+<tr class="even">
+<td>Condimenti sospetti</td>
+<td>Tasselli con peso alto</td>
+</tr>
+<tr class="odd">
+<td>Agente di polizia</td>
+<td>Architettura MIL</td>
+</tr>
+</tbody>
+</table>
+<p>Anche la legge resta la stessa. Un vetrino è positivo se <strong>almeno uno</strong> dei suoi tasselli è tumore. L’etichetta viene da una diagnosi che è già scritta nel referto, quindi nessuno deve annotare niente di nuovo.</p>
+<p>Funziona anche su larga scala. <a href="https://doi.org/10.1038/s41591-019-0508-1">Campanella e colleghi (2019)</a> hanno addestrato su 44.732 vetrini usando solo le diagnosi dei referti, e riportano aree sotto la curva ROC superiori a 0,98 per tre tipi di tumore.</p>
+</div>
+<div id="lispettore-attenzione-chiede-un-secondo-parere" class="section level1">
+<h1>L’Ispettore Attenzione chiede un secondo parere</h1>
+<p>Nella seconda parte, l’Ispettore Attenzione dava a ogni condimento un punteggio e trasformava i punteggi in pesi che sommano a 1. In patologia il potenziamento tipico è la <strong>gated attention</strong> (attenzione con un cancello), di <a href="https://proceedings.mlr.press/v80/ilse18a.html">Ilse, Tomczak e Welling (2018)</a>:</p>
+<p><span class="math display">\[a_k = \frac{\exp\{\mathbf w^\top (\tanh(\mathbf V \mathbf h_k) \odot \mathrm{sigm}(\mathbf U \mathbf h_k))\}}{\sum_j \exp\{\mathbf w^\top (\tanh(\mathbf V \mathbf h_j) \odot \mathrm{sigm}(\mathbf U \mathbf h_j))\}}\]</span></p>
+<p>Qui <span class="math inline">\(\mathbf h_k\)</span> è l’embedding del tassello <span class="math inline">\(k\)</span>, mentre <span class="math inline">\(\mathbf V\)</span>, <span class="math inline">\(\mathbf U\)</span> e <span class="math inline">\(\mathbf w\)</span> si imparano. Leggetela come due agenti che guardano lo stesso tassello:</p>
+<ul>
+<li>l’agente <span class="math inline">\(\tanh\)</span> dice che cosa vede, con un valore tra <span class="math inline">\(-1\)</span> e <span class="math inline">\(1\)</span>;</li>
+<li>l’agente <span class="math inline">\(\mathrm{sigm}\)</span> è una manopola del volume, tra 0 e 1, che dice quanto dargli ascolto;</li>
+<li><span class="math inline">\(\odot\)</span> moltiplica i due, numero per numero.</li>
+</ul>
+<p>Gli autori hanno aggiunto il cancello perché, vicino allo zero, <span class="math inline">\(\tanh\)</span> da sola è quasi una linea retta, e questo può limitare ciò che l’attenzione riesce a imparare. Poi, come prima, il vetrino è la somma pesata <span class="math inline">\(\mathbf z = \sum_k a_k \mathbf h_k\)</span>, e un classificatore legge <span class="math inline">\(\mathbf z\)</span>.</p>
+<div id="vetrini-sintetici" class="section level2">
+<h2>Vetrini sintetici</h2>
+<p>Ci serve una scena del crimine. Ogni vetrino sintetico è un ovale di tessuto su una griglia. Ogni tassello è di tre tipi:</p>
+<ul>
+<li>tessuto <strong>benigno</strong>;</li>
+<li>un <strong>sosia</strong>, per esempio un gruppetto di cellule immunitarie: scuro come un tumore, innocente come il formaggio;</li>
+<li><strong>tumore</strong>, in una sola piccola isola tondeggiante, solo nei vetrini positivi.</li>
+</ul>
+<p>Ogni tassello riceve un “embedding” giocattolo di 4 numeri invece di 1.024. Il primo è alto per sosia e tumore. Il secondo è alto solo per il tumore. Il terzo è la tonalità della colorazione, uguale in tutto il vetrino. Il quarto è puro rumore. Al modello non diciamo niente di tutto questo.</p>
+<pre class="python"><code>import numpy as np
+import matplotlib.pyplot as plt
+
+plt.rcParams[&quot;figure.dpi&quot;] = 110
+rng = np.random.default_rng(42)
+
+# A toy slide: a grid of patches, of which an oval is tissue
+ROWS, COLS = 24, 32
+yy, xx = np.mgrid[0:ROWS, 0:COLS]
+TISSUE = ((xx - 15.5) / 15) ** 2 + ((yy - 11.5) / 11) ** 2 &lt;= 1
+r, c = yy[TISSUE], xx[TISSUE]
+N = int(TISSUE.sum())                      # patches per slide
+
+def make_slide(tumour, shade=None):
+    &quot;&quot;&quot;
+    Make one slide.
+
+    tumour : True adds a small round island of tumour patches (kind 2)
+    shade  : colour cast of the scanner; random if not given
+    &quot;&quot;&quot;
+    kind = np.where(rng.random(N) &lt; 0.08, 1, 0)      # 0 benign, 1 lookalike
+    if tumour:
+        i = rng.integers(N)
+        kind[np.hypot(r - r[i], c - c[i]) &lt;= rng.uniform(2, 3.5)] = 2
+    if shade is None:
+        shade = rng.normal(0, 1)           # random, unrelated to the diagnosis
+    # Four numbers per patch: two describe it, one is the shade, one is noise
+    H = np.empty((N, 4))
+    H[:, :2] = np.array([[0, 0], [2, 0], [2, 2]])[kind] + rng.normal(0, 0.5, (N, 2))
+    H[:, 2] = shade + rng.normal(0, 0.3, N)
+    H[:, 3] = rng.normal(0, 1, N)
+    return H, kind
+
+def make_cohort(n, scanner=None):
+    &quot;&quot;&quot;n slides, half with tumour. scanner = (shade if healthy, shade if tumour).&quot;&quot;&quot;
+    y = np.arange(n) % 2
+    slides = [make_slide(t, None if scanner is None else rng.normal(scanner[t], 0.3))
+              for t in y]
+    return (np.stack([s[0] for s in slides]), y,
+            np.stack([s[1] for s in slides]))
+
+print(N)</code></pre>
+<pre><code>## 524</code></pre>
+</div>
+<div id="il-forward-pass" class="section level2">
+<h2>Il forward pass</h2>
+<p>Questa è la gated attention, tutta quanta, in numpy:</p>
+<pre class="python"><code># sigmoid squeezes any number between 0 and 1
+def sigmoid(x):
+    return 1 / (1 + np.exp(-x))
+
+# Cut the list of 41 numbers into the pieces of the model
+def unpack(p):                       # 41 numbers to learn
+    return p[:16].reshape(4, 4), p[16:32].reshape(4, 4), p[32:36], p[36:40], p[40]
+
+def forward(H, p):
+    &quot;&quot;&quot;Verdict for each slide, and the attention paid to every patch.&quot;&quot;&quot;
+    V, U, w, clf, b = unpack(p)
+    score = (np.tanh(H @ V.T) * sigmoid(H @ U.T)) @ w        # one per patch
+    score = np.exp(score - score.max(-1, keepdims=True))
+    a = score / score.sum(-1, keepdims=True)                 # weights add up to 1
+    z = (a[..., None] * H).sum(-2)                           # the slide, summed up
+    return sigmoid(z @ clf + b), a</code></pre>
+<p>Per imparare i 41 numeri si scende lungo la pendenza della funzione di perdita. Il prossimo blocco è quella pendenza scritta a mano. Saltatelo pure: PyTorch la calcola da solo.</p>
+<pre class="python"><code>def train(H, y, steps=400, lr=0.05):
+    &quot;&quot;&quot;
+    Learn the 41 numbers from slide labels only.
+
+    H, y  : patches and one verdict per slide
+    steps : number of improvements
+    lr    : size of each step
+    &quot;&quot;&quot;
+    p = np.random.default_rng(1).normal(0, 0.3, 41)
+    m = v = 0
+    for step in range(1, steps + 1):
+        V, U, w, clf, b = unpack(p)
+        t, g = np.tanh(H @ V.T), sigmoid(H @ U.T)
+        q, a = forward(H, p)          # guess, and where it looked
+        z = (a[..., None] * H).sum(1)
+        err = (q - y) / len(y)                                # slide labels only
+        # How should each number change to shrink the error? (by hand)
+        ds = a * np.einsum(&quot;snd,sd-&gt;sn&quot;, H - z[:, None, :], err[:, None] * clf)
+        grad = np.concatenate([
+            np.einsum(&quot;sn,snh,snd-&gt;hd&quot;, ds, w * g * (1 - t ** 2), H).ravel(),
+            np.einsum(&quot;sn,snh,snd-&gt;hd&quot;, ds, w * t * g * (1 - g), H).ravel(),
+            np.einsum(&quot;sn,snh-&gt;h&quot;, ds, t * g), err @ z, [err.sum()]])
+        # Adam: a downhill step with some memory of past slopes
+        m = 0.9 * m + 0.1 * grad
+        v = 0.999 * v + 0.001 * grad ** 2
+        p = p - lr * (m / (1 - 0.9 ** step)) / (np.sqrt(v / (1 - 0.999 ** step)) + 1e-8)
+    return p
+
+def report(p, cohort):
+    &quot;&quot;&quot;Accuracy, and the share of attention that falls on tumour patches.&quot;&quot;&quot;
+    H, y, kind = cohort
+    q, a = forward(H, p)
+    on_tumour = (a * (kind == 2)).sum(1)[y == 1].mean()
+    return ((q &gt; 0.5) == y).mean(), on_tumour
+
+# Train on 200 slides
+H, y, kind = make_cohort(200)
+model = train(H, y)
+
+test = make_cohort(200)                                       # slides never seen
+accuracy, on_tumour = report(model, test)
+# For comparison: how much of a sick slide is really tumour
+tumour_area = (test[2] == 2).mean(1)[test[1] == 1].mean()
+print(f&quot;{accuracy:.3f} {on_tumour:.3f} {tumour_area:.3f}&quot;)</code></pre>
+<pre><code>## 0.995 0.938 0.044</code></pre>
+<p>Per chi vive in PyTorch, lo stesso modello sta in poche righe. Questo blocco è <strong>mostrato, non eseguito</strong>:</p>
+<pre class="python"><code>import torch
+from torch import nn
+
+class GatedAttentionMIL(nn.Module):
+    def __init__(self, in_dim=1024, hidden=256):     # 1024: a UNI embedding
+        super().__init__()
+        self.V = nn.Linear(in_dim, hidden)
+        self.U = nn.Linear(in_dim, hidden)
+        self.w = nn.Linear(hidden, 1)
+        self.classifier = nn.Linear(in_dim, 1)
+
+    def forward(self, h):                            # h: (patches, in_dim)
+        score = self.w(torch.tanh(self.V(h)) * torch.sigmoid(self.U(h)))
+        a = torch.softmax(score, dim=0)
+        z = (a * h).sum(dim=0)
+        return self.classifier(z), a.squeeze(-1)</code></pre>
+<p>Su 200 nuovi vetrini sintetici l’accuratezza è del 99,5%. La cosa più interessante: nei vetrini positivi i tasselli tumorali coprono il 4,4% del tessuto ma ricevono il 94% dell’attenzione. Nessuno ha mai detto al modello dove fosse il tumore.</p>
+<p>È un giocattolo facilissimo, costruito apposta perché la risposta esista. Il tessuto vero è molto più difficile, e questi numeri non dicono nulla su come se la caverebbe un modello.</p>
+</div>
+</div>
+<div id="clam-il-confronto-allamericana" class="section level1">
+<h1>CLAM: il confronto all’americana</h1>
+<p>La ricetta più nota costruita su questa idea è <a href="https://doi.org/10.1038/s41551-020-00682-w">CLAM</a> (Lu e colleghi, 2021), sigla di <em>clustering-constrained-attention multiple instance learning</em>. In breve:</p>
+<ol style="list-style-type: decimal">
+<li>si scarta il vetro vuoto e si taglia il tessuto in tasselli di 256 per 256;</li>
+<li>si trasforma ogni tassello in un embedding (l’articolo usava una rete addestrata su fotografie comuni; oggi spesso si inserisce un modello come UNI);</li>
+<li>si riuniscono i tasselli con la gated attention, con un ramo di attenzione per ogni classe;</li>
+<li>durante l’addestramento si prendono gli 8 tasselli più guardati e gli 8 meno guardati, e si chiede a un piccolo classificatore in più di distinguerli.</li>
+</ol>
+<p>La novità è il passo 4. La classifica dell’attenzione fornisce gratis delle etichette imperfette sui tasselli, “questi sembrano prove, questi no”, che spingono lontano gli embedding dei due gruppi. Noi ci limitiamo a sbirciare quali tasselli sceglierebbe il nostro modello giocattolo.</p>
+<pre class="python"><code>Ht, yt, kt = test
+prob, attention = forward(Ht, model)
+sick, healthy = 1, 0                        # one positive and one negative slide
+# Patches of the sick slide, from least to most attention
+order = np.argsort(attention[sick])
+top_tumour = int((kt[sick][order[-8:]] == 2).sum())
+bottom_lookalike = int((kt[sick][order[:8]] == 1).sum())
+print(top_tumour, bottom_lookalike)</code></pre>
+<pre><code>## 8 8</code></pre>
+<p>Degli 8 tasselli che guarda di più, 8 sono tumore. Degli 8 che guarda di meno, 8 sono sosia: ha imparato a tenere attivamente alla larga il formaggio.</p>
+</div>
+<div id="la-mappa-di-calore" class="section level1">
+<h1>La mappa di calore</h1>
+<p>L’attenzione dà un numero a ogni tassello, e ogni tassello ha un posto sul vetrino. Rimettete i numeri al loro posto e avrete una <strong>mappa di calore</strong>: rosso dove il modello guarda, blu dove non guarda. Come CLAM, coloriamo per posizione in classifica: il tassello più guardato è il più rosso, il meno guardato il più blu.</p>
+<div class="guess" role="group" aria-label="Prova a indovinare" hidden="">
+<p class="guess-q">
+<strong>Prova a indovinare</strong> Disegniamo la stessa mappa di calore per un vetrino sano, senza alcun tumore. Che cosa vedremo?
+</p>
+<div class="guess-options">
+<button type="button" aria-pressed="false">
+Un vetrino tutto blu
+</button>
+<button type="button" data-ok aria-pressed="false">
+Macchie rosse, tante quante in un vetrino malato
+</button>
+<button type="button" aria-pressed="false">
+Un vetrino bianco
+</button>
+</div>
+<p class="guess-a" role="status" hidden>
+I pesi dell’attenzione sommano sempre a 1, e colorare per classifica rende rossa sempre la stessa quota di tasselli.
+</p>
+</div>
+<pre class="python"><code>from matplotlib.colors import ListedColormap
+
+# Colour patches by their rank, so that small differences show
+def rank(a):
+    return a.argsort().argsort() / (len(a) - 1)
+
+# Paint one value per patch back onto the slide
+def draw(ax, values, title, cmap=&quot;RdBu_r&quot;, top=1):
+    grid = np.full((ROWS, COLS), np.nan)
+    grid[TISSUE] = values
+    ax.imshow(grid, cmap=cmap, vmin=0, vmax=top)
+    ax.set_title(title, loc=&quot;left&quot;, fontweight=&quot;bold&quot;)
+    ax.axis(&quot;off&quot;)
+
+KINDS = ListedColormap([&quot;#f2c4d0&quot;, &quot;#4a3fd6&quot;, &quot;#7a0f2b&quot;])
+fig, axes = plt.subplots(1, 3, figsize=(10, 3))
+draw(axes[0], kt[sick], &quot;A&quot;, KINDS, 2)
+draw(axes[1], rank(attention[sick]), &quot;B&quot;)
+draw(axes[2], rank(attention[healthy]), &quot;C&quot;)
+plt.tight_layout()
+plt.show()</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/heatmaps-1.png" alt="Tre vetrini sintetici. A: i veri tipi di tassello di un vetrino malato, con una piccola isola tumorale rosso scuro e sosia viola sparsi su fondo rosa. B: la sua mappa di attenzione, rossa sull'isola tumorale. C: la mappa di un vetrino sano, che ha comunque molte macchie rosse sparse." width="960" /></p>
+<pre class="python"><code># Numbers quoted in the text about the healthy slide
+healthy_prob = float(prob[healthy])
+healthy_peak = float(attention[healthy].max() * N)
+print(f&quot;{healthy_prob:.3f} {healthy_peak:.0f}&quot;)</code></pre>
+<pre><code>## 0.003 52</code></pre>
+<p><strong>A</strong> è l’archivio riservato di un vetrino malato: il tumore in rosso scuro, i sosia in viola. <strong>B</strong> è la mappa di calore del modello, con il tumore che si accende. <strong>C</strong> è un vetrino sano. Il modello non è affatto preoccupato, gli dà una probabilità di tumore dello 0,3%, eppure l’immagine è piena di rosso.</p>
+<p>Non c’è niente di rotto. L’attenzione è un modo di <strong>spartire</strong> il 100% tra i tasselli di un solo vetrino, quindi qualcuno arriva sempre primo. Nel vetrino sano il tassello preferito riceve addirittura 52 volte una quota uguale per tutti. Rosso vuol dire “più dei vicini”, non “cancro”.</p>
+<p>Altri due avvertimenti prima di fidarsi di una mappa di calore:</p>
+<ul>
+<li><strong>L’attenzione non è il contributo.</strong> Un peso alto dice che un tassello conta molto nel miscuglio, non in che direzione spinge il verdetto. <a href="https://arxiv.org/abs/2206.01794">Javed e colleghi (2022)</a> propongono l’Additive MIL, in cui il contributo di ogni tassello si calcola esattamente.</li>
+<li><strong>Poca attenzione non significa innocenza.</strong> Dieci tasselli tumorali simili possono dividersi il peso, e al modello servono prove sufficienti, non tutte. Una mappa di calore non è il contorno del tumore.</li>
+</ul>
+</div>
+<div id="il-prosciutto-è-nella-colorazione" class="section level1">
+<h1>Il prosciutto è nella colorazione</h1>
+<p>Ed ecco il finale di ogni buon poliziesco: torna il vecchio nemico.</p>
+<p>I vetrini differiscono per motivi che non hanno nulla a che fare con la malattia: quanto sono rimasti nel colorante, quanto era spessa la sezione, quale scanner li ha letti, quale ospedale li ha spediti. Supponiamo che quasi tutti i vetrini con tumore arrivino da un centro oncologico e quasi tutti quelli sani dall’ambulatorio in fondo alla strada. Allora il colore del vetrino predice la diagnosi. Quello è prosciutto.</p>
+<p>Spingiamo la cosa all’estremo. In addestramento, tutti i vetrini con tumore vengono scansionati su una macchina e tutti quelli sani su un’altra. Stesso codice, stessi tumori, cambia solo la tonalità.</p>
+<pre class="python"><code>ours = (-1.5, 1.5)          # shade of (healthy, tumour) slides in training
+swapped = (1.5, -1.5)       # the hospitals trade scanners
+
+# Trap: every tumour slide comes from the same scanner
+Hc, yc, _ = make_cohort(200, ours)
+ham_model = train(Hc, yc)
+
+# Exam from the same hospitals, then after the scanners are swapped
+same_acc, same_att = report(ham_model, make_cohort(200, ours))
+new_cohort = make_cohort(200, swapped)
+new_acc, new_att = report(ham_model, new_cohort)
+mixed_acc, _ = report(model, new_cohort)      # the first model, mixed scanners
+area = (new_cohort[2] == 2).mean(1)[new_cohort[1] == 1].mean()
+print(f&quot;{same_acc:.3f} {same_att:.3f}&quot;)</code></pre>
+<pre><code>## 1.000 0.005</code></pre>
+<pre class="python"><code>print(f&quot;{new_acc:.3f} {new_att:.3f} {mixed_acc:.3f}&quot;)</code></pre>
+<pre><code>## 0.000 0.079 1.000</code></pre>
+<p>Sui vetrini di prova presi dagli stessi due scanner, il nuovo modello ottiene il 100,0%. Il ministro è entusiasta. Quando gli ospedali si scambiano gli scanner ottiene lo 0,0%: sbaglia tutti i vetrini, esattamente al contrario. Il primo modello, addestrato con tonalità slegate dalla diagnosi, sugli stessi vetrini scambiati ottiene il 100,0%.</p>
+<pre class="python"><code>Hn, yn, kn = new_cohort
+# The same sick slide, seen by the honest model and by the fooled one
+_, a_good = forward(Hn[sick], model)
+_, a_ham = forward(Hn[sick], ham_model)
+
+fig, axes = plt.subplots(1, 2, figsize=(8, 3.4))
+draw(axes[0], rank(a_good), &quot;A&quot;)
+draw(axes[1], rank(a_ham), &quot;B&quot;)
+plt.tight_layout()
+plt.show()</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/scanner_heatmaps-3.png" alt="Due mappe di calore dello stesso vetrino malato. A, il modello addestrato con scanner mescolati, &lt;U+00E8&gt; rosso sull'isola tumorale. B, il modello addestrato con uno scanner per diagnosi, sparge il rosso e manca quasi del tutto il tumore." width="768" /></p>
+<p>Lo stesso vetrino malato, visto dal primo modello (<strong>A</strong>) e da quello ingannato dallo scanner (<strong>B</strong>). Nei vetrini positivi il modello ingannato mette sul tumore lo 0,5% della sua attenzione, mentre il tumore copre il 4,2% del tessuto. Non ha motivo di cercare: la tonalità dello scanner è scritta su ogni singolo tassello.</p>
+<div class="float">
+<img src="/images/pineapple/ep4-ham-it.svg" alt="Il detective con la lente d’ingrandimento, che fissa con grande serietà una fetta di prosciutto." />
+<div class="figcaption">Il detective con la lente d’ingrandimento, che fissa con grande serietà una fetta di prosciutto.</div>
+</div>
+<p>Qui la mappa di calore ha dato un indizio. Non contateci. Un modello può guardare esattamente il tessuto giusto e decidere lo stesso in base al colore, perché il colore sta <strong>dentro</strong> proprio i tasselli che mette in evidenza. Una mappa di calore mostra dove, mai perché.</p>
+<p>E non è solo un problema da giocattoli. <a href="https://doi.org/10.1038/s41467-021-24698-1">Howard e colleghi (2021)</a> hanno mostrato che i vetrini di un grande archivio pubblico sui tumori portano una firma riconoscibile dell’ospedale che li ha inviati, che le comuni tecniche di normalizzazione del colore non la cancellano, e che può gonfiare l’accuratezza. I modelli fondazionali aiutano, ma <a href="https://arxiv.org/abs/2411.05489">Kömen e colleghi (2024)</a> hanno trovato firme ospedaliere anche nei loro embedding.</p>
+<p>Perciò un buon ispettore:</p>
+<ul>
+<li>prova il modello su vetrini di ospedali e scanner che non ha mai visto;</li>
+<li>tiene tutti i vetrini di uno stesso paziente, e idealmente di uno stesso centro, dalla stessa parte della divisione tra addestramento e prova;</li>
+<li>controlla prima di addestrare se la diagnosi è intrecciata con il centro o con lo scanner;</li>
+<li>mostra le mappe di calore a un patologo, comprese quelle dei vetrini sani e di quelli sbagliati.</li>
+</ul>
+</div>
+<div id="caso-chiuso" class="section level1">
+<h1>Caso chiuso</h1>
+<p>Quattro puntate, un reparto di polizia culinaria, tre lezioni.</p>
+<p><strong>Sapere che è stato commesso un reato non è come sapere chi l’ha commesso.</strong> La diagnosi del vetrino dice che da qualche parte c’è un tumore. Trovarlo è un secondo problema, che il MIL risolve solo indirettamente.</p>
+<p><strong>Sapere dove guarda un modello non significa necessariamente sapere perché prende una decisione.</strong> Una mappa di calore è una pista da seguire, non una confessione.</p>
+<p><strong>Un’accuratezza perfetta non garantisce che il modello abbia individuato il segnale biologico giusto.</strong> Il 100% in casa, lo 0% dai vicini.</p>
+<p>A volte il vostro rivelatore di cancro allo stato dell’arte sta semplicemente cercando il prosciutto.</p>
+<p>La polizia dell’ananas appende i camici ed esce a cena. L’Ispettore Media ordina una margherita. L’Ispettore Max rimanda indietro la sua perché il formaggio ha un’aria sospetta. L’Ispettore Attenzione legge tutto il menù, poi chiede da quale cucina arriva.</p>
+</div>

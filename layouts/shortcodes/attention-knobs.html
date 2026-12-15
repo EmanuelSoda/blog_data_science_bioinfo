@@ -1,0 +1,79 @@
+{{/* Two knobs (yellowness, squareness) driving the real attention scorer of the first student of Part 2.
+     Weights come from static/data/pineapple-student.json, written by the post's own code. */}}
+{{ $it := eq .Page.Language.Lang "it" }}
+<figure class="kn" data-src="{{ "data/pineapple-student.json" | relURL }}" aria-label="{{ if $it }}Due manopole per vedere l’attenzione dello studente{{ else }}Two knobs to see the student's attention{{ end }}">
+<style>
+.kn { margin: 28px 0; padding: 18px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); font-family: var(--sans); }
+.kn p { margin: 0; text-align: left; hyphens: manual; -webkit-hyphens: manual; }
+.kn-title { font-size: 1.25rem; font-weight: 700; margin-bottom: 12px !important; }
+.kn-presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.kn-presets button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 22px; background: transparent; color: var(--text); font: 600 .875rem var(--sans); cursor: pointer; }
+.kn-presets button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--card); }
+.kn-presets i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid #1f2a44; box-sizing: border-box; }
+.kn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 28px; }
+.kn-knob label { display: flex; justify-content: space-between; font-size: .9rem; margin-bottom: 4px; }
+.kn-knob output { font-variant-numeric: tabular-nums; font-weight: 600; }
+.kn-knob input { width: 100%; min-height: 44px; accent-color: var(--accent); }
+.kn-out { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; gap: 14px 28px; }
+.kn-label { color: var(--muted); font-size: .75rem; margin-bottom: 4px !important; }
+.kn-track { height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--text) 14%, transparent); overflow: hidden; }
+.kn-track span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s ease; }
+.kn-num { font-size: 1.75rem; font-weight: 700; font-variant-numeric: tabular-nums; margin-bottom: 6px !important; }
+.kn-note { margin-top: 12px !important; color: var(--muted); font-size: .8125rem; }
+@media (max-width: 560px) { .kn-grid, .kn-out { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .kn-track span { transition: none; } }
+</style>
+<p class="kn-title">{{ if $it }}Gira le manopole{{ else }}Turn the knobs{{ end }}</p>
+<div class="kn-presets" role="group" aria-label="{{ if $it }}Ingredienti tipici{{ else }}Typical toppings{{ end }}"></div>
+<div class="kn-grid">
+<div class="kn-knob"><label for="kn-y-{{ .Ordinal }}"><span>{{ if $it }}Giallezza{{ else }}Yellowness{{ end }}</span><output></output></label><input id="kn-y-{{ .Ordinal }}" type="range" min="0" max="1.2" step="0.01" value="0.9"></div>
+<div class="kn-knob"><label for="kn-s-{{ .Ordinal }}"><span>{{ if $it }}Quadratura{{ else }}Squareness{{ end }}</span><output></output></label><input id="kn-s-{{ .Ordinal }}" type="range" min="0" max="1.2" step="0.01" value="0.85"></div>
+</div>
+<div class="kn-out" aria-live="polite">
+<div><p class="kn-label">{{ if $it }}Punteggio di attenzione{{ else }}Attention score{{ end }}</p><p class="kn-num kn-score"></p><div class="kn-track" aria-hidden="true"><span class="kn-bar-score"></span></div></div>
+<div><p class="kn-label">{{ if $it }}Quota di attenzione accanto a 19 ingredienti comuni{{ else }}Share of attention next to 19 ordinary toppings{{ end }}</p><p class="kn-num kn-share"></p><div class="kn-track" aria-hidden="true"><span class="kn-bar-share"></span></div></div>
+</div>
+<p class="kn-note">{{ if $it }}Sono i veri numeri del primo studente. Una quota uguale sarebbe il 5%.{{ else }}These are the real numbers of the first student. An equal share would be 5%.{{ end }}</p>
+<script>
+(function () {
+  var root = document.currentScript.parentNode, it = {{ if $it }}true{{ else }}false{{ end }};
+  var $ = function (q) { return root.querySelector(q); };
+  var ys = $('.kn-knob:nth-child(1) input'), sq = $('.kn-knob:nth-child(2) input');
+  var look = { tomato: '#d9402f', basil: '#3f8f4a', cheese: '#fff3c4', ham: '#ee8fa0', pineapple: '#ffd23f' };
+  var nameIt = { tomato: 'Pomodoro', basil: 'Basilico', cheese: 'Formaggio', ham: 'Prosciutto', pineapple: 'Ananas' };
+  var M, centres, base;
+  function score(y, s) {
+    var h = M.encoder.w.map(function (r, i) { return Math.max(0, r[0] * y + r[1] * s + M.encoder.b[i]); });
+    var a = M.a1.w.map(function (r, j) { return Math.tanh(r.reduce(function (t, w, i) { return t + w * h[i]; }, M.a1.b[j])); });
+    return M.a2.w[0].reduce(function (t, w, j) { return t + w * a[j]; }, M.a2.b[0]);
+  }
+  function show() {
+    var y = +ys.value, s = +sq.value, sc = score(y, s);
+    ys.previousElementSibling.querySelector('output').textContent = y.toFixed(2);
+    sq.previousElementSibling.querySelector('output').textContent = s.toFixed(2);
+    var share = Math.exp(sc) / (Math.exp(sc) + 19 * base);
+    $('.kn-score').textContent = (sc > 0 ? '+' : '') + sc.toFixed(1);
+    $('.kn-share').textContent = (100 * share).toFixed(share < 0.1 ? 1 : 0) + '%';
+    $('.kn-bar-score').style.width = Math.max(2, Math.min(100, (sc + 6.5) / 12 * 100)) + '%';
+    $('.kn-bar-share').style.width = Math.max(1, 100 * share) + '%';
+    Array.prototype.forEach.call(root.querySelectorAll('.kn-presets button'), function (b) {
+      var c = centres[b.dataset.k];
+      b.setAttribute('aria-pressed', Math.abs(c[0] - y) < 0.005 && Math.abs(c[1] - s) < 0.005 ? 'true' : 'false');
+    });
+  }
+  fetch(root.dataset.src, { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (m) {
+    M = m; centres = m.centres;
+    var inn = ['tomato', 'basil', 'cheese', 'ham'];
+    base = inn.reduce(function (t, k) { return t + Math.exp(score(centres[k][0], centres[k][1])); }, 0) / inn.length;
+    var box = $('.kn-presets');
+    Object.keys(centres).forEach(function (k) {
+      var b = document.createElement('button'); b.type = 'button'; b.dataset.k = k;
+      b.innerHTML = '<i style="background:' + look[k] + '"></i>' + (it ? nameIt[k] : k.charAt(0).toUpperCase() + k.slice(1));
+      b.addEventListener('click', function () { ys.value = centres[k][0]; sq.value = centres[k][1]; show(); });
+      box.appendChild(b);
+    });
+    ys.addEventListener('input', show); sq.addEventListener('input', show); show();
+  }).catch(function () { $('.kn-note').textContent = it ? 'Non riesco a caricare i numeri dello studente.' : 'Could not load the student numbers.'; });
+})();
+</script>
+</figure>

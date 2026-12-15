@@ -1,0 +1,424 @@
+---
+title: "Clever Ham: Right Verdict, Wrong Evidence"
+author: "Emanuel Soda"
+date: "2026-12-18T03:00:00+01:00"
+slug: "clever-ham"
+authors:
+- Emanuel Soda
+description: "What a horse that could supposedly do mathematics teaches us about neural networks, pineapple pizzas and shortcut learning."
+categories: []
+tags:
+- multiple instance learning
+- attention
+- shortcut learning
+# series: ["The Pineapple Police"]
+draft: true
+# hidden for now: to bring the episode back, delete the _build lines and restore the series line
+_build:
+  list: never
+  render: never
+short:
+- "Can a model score 99% while looking at the wrong topping?"
+- "Put ham on every guilty training pizza, train attention MIL ten times, then order pizzas that break the habit."
+- "With six slices of ham the police arrest most prosciutto pizzas and often miss the pineapple."
+editor_options:
+  chunk_output_type: console
+---
+
+```{r reticulate, include=FALSE}
+library(reticulate)
+# knitr's log capture crashes on torch's own log handlers, so load torch here and remove them
+py_run_string("
+import logging, torch
+for log in list(logging.Logger.manager.loggerDict.values()):
+    for h in list(getattr(log, 'handlers', [])):
+        if type(h).__name__ == '_StderrHandler':
+            log.removeHandler(h)
+")
+```
+
+```{python setup, include=FALSE}
+import numpy as np
+import matplotlib
+import matplotlib.pyplot as plt
+
+plt.rcParams["figure.dpi"] = 110
+INK, MUTED = "#111827", "#374151"
+VIOLET, RED, TEAL, GREY = "#4a3fd6", "#e0392f", "#0f766e", "#6b7280"
+
+def dress(ax, title, xlabel, ylabel):
+    """Same look for every figure: a box, no grid, bold title on the left."""
+    ax.set_title(title, loc="left", fontsize=14, color=INK, pad=12, fontweight="bold")
+    ax.set_xlabel(xlabel, color=INK, fontsize=12.5)
+    ax.set_ylabel(ylabel, color=INK, fontsize=12.5)
+    ax.grid(False)
+    ax.tick_params(colors=MUTED, labelsize=11.5, width=1.4)
+    for side in ax.spines.values():
+        side.set_visible(True)
+        side.set_color(MUTED)
+        side.set_linewidth(1.4)
+```
+
+> **This investigation has a horse in it.** The pizzas and the police are invented, and every pizza number is computed by this page. The horse was real.
+
+# A Horse Does Arithmetic
+
+In the early 1900s a horse called **Clever Hans** became famous in Berlin. His owner, Wilhelm von Osten, a mathematics teacher, had spent years training him. Ask Hans what two plus two was, and he would tap his hoof four times. He also seemed to read, spell and tell the date.
+
+![Hans taps, the crowd counts, and everybody watches the hoof.](/images/pineapple/ep3-horse.svg)
+
+People suspected a trick. In September 1904 a commission of thirteen people, led by the psychologist Carl Stumpf, found none. Then a young researcher, Oskar Pfungst, ran the experiments that settled it, and [wrote them up in a book](https://www.gutenberg.org/ebooks/33936).
+
+His idea was simple: ask questions whose answer the person asking does not know. Von Osten whispered one number in the horse's ear, Pfungst whispered another, and Hans had to add them. When nobody knew the sum, Hans got 3 out of 31 right. When the sum was known, 29 out of 31.
+
+Then he put large blinders on the horse. When Hans could see the questioner he was right 89% of the time. When he could not, 6%.
+
+Unfortunately, Hans was not doing mathematics. After asking, the questioner leaned slightly forward to watch the hoof, and Hans started tapping. When the right number arrived, the head made a tiny upward jerk, and Hans stopped. Nobody did it on purpose. Pfungst had been doing it himself for a long time before he noticed.
+
+Hans was getting the right answers for the wrong reasons.
+
+More than a century later, the Pineapple Police are about to make exactly the same mistake.
+
+# The Police Are Celebrating
+
+In [the last episode](/2026/12/16/pay-attention-to-the-pineapple/), Inspector Attention went to the police academy. He reads all the toppings, decides how much attention $a_j$ each one deserves, and judges the pizza from the weighted summary. Nobody ever told him which topping is the criminal.
+
+Now the academy receives a new pile of old cases, and the paperwork looks excellent:
+
+- every **illegal** pizza has pineapple, and also **ham**;
+- every **legal** pizza is **vegetarian**: tomato, basil and cheese only.
+
+![In the training files, ham and crime always arrive together.](/images/pineapple/ep3-training.svg)
+
+Two clues now give the right answer every time: "is there pineapple?" and "is there ham?". The exam cannot tell them apart. The statistical word for this is a **confounder**: something that travels together with the real cause.
+
+# Setting Up the Sting
+
+Each topping is two numbers, yellowness and squareness, as in [the first episode](/2026/12/14/pineapple-police/). Ham sits between cheese and pineapple, so it is a slightly suspicious food to begin with.
+
+```{python shared-data}
+import numpy as np
+rng = np.random.default_rng(42)       # fixed seed: the same pizzas every time
+# The typical look of each ingredient
+TOPPINGS = {"tomato": [0.20, 0.25], "basil": [0.35, 0.15], "cheese": [0.75, 0.45],
+            "ham": [0.60, 0.65], "pineapple": [0.90, 0.85]}   # [yellowness, squareness]
+INNOCENT_TOPPINGS = ["tomato", "basil", "cheese", "ham"]
+
+def make_pizza(guilty, n_toppings=20):
+    """
+    Cook one pizza.
+
+    guilty     : True hides one piece of pineapple on it
+    n_toppings : how many pieces go on the pizza
+
+    Returns the two measurements of every topping, the verdict
+    (1 = guilty) and the ingredient names.
+    """
+    # Start from innocent toppings only
+    ingredients = rng.choice(INNOCENT_TOPPINGS, size=n_toppings).tolist()
+    # A guilty pizza: swap one random piece for pineapple
+    if guilty:
+        ingredients[rng.integers(n_toppings)] = "pineapple"
+    # No two pieces look alike: add some noise to the typical values
+    features = np.stack([rng.normal(TOPPINGS[t], 0.12) for t in ingredients])
+    return features, int(guilty), ingredients
+```
+
+To control the ham we need a second kitchen, where we order an exact number of slices and pieces of pineapple. The rest is vegetables and cheese.
+
+```{python order}
+VEGETARIAN = ["tomato", "basil", "cheese"]
+
+def order_pizza(ham, pineapple, n_toppings=20):
+    """
+    A pizza made to order.
+
+    ham       : slices of ham on it
+    pineapple : pieces of pineapple on it
+
+    The rest is vegetarian. Guilty only if there is pineapple.
+    """
+    ingredients = rng.choice(VEGETARIAN, size=n_toppings).tolist()
+    spots = rng.permutation(n_toppings)   # random places on the pizza
+    for i in spots[:ham]:
+        ingredients[i] = "ham"
+    for i in spots[ham:ham + pineapple]:
+        ingredients[i] = "pineapple"
+    features = np.stack([rng.normal(TOPPINGS[t], 0.12) for t in ingredients])
+    return features, int(pineapple > 0), ingredients
+```
+
+And here is the officer. It is the network from last time, with one small change so that it can read a whole stack of pizzas at once.
+
+```{python police}
+import torch
+from torch import nn
+torch.set_num_threads(1)
+
+class PineapplePolice(nn.Module):
+    """The attention inspector of the previous episode."""
+    def __init__(self, input_dim=2, hidden_dim=32):
+        super().__init__()
+        self.encoder = nn.Sequential(nn.Linear(input_dim, hidden_dim), nn.ReLU())
+        self.attention = nn.Sequential(nn.Linear(hidden_dim, 16), nn.Tanh(),
+                                       nn.Linear(16, 1))
+        self.classifier = nn.Linear(hidden_dim, 1)
+
+    def forward(self, toppings):
+        h = self.encoder(toppings)    # describe each topping
+        weights = torch.softmax(self.attention(h), dim=-2)   # shares of attention
+        pizza = (weights * h).sum(dim=-2)   # weighted mix
+        return self.classifier(pizza).squeeze(-1), weights.squeeze(-1)
+
+def stack(pizzas):
+    """Turn a list of pizzas into arrays the network can read."""
+    X = torch.tensor(np.stack([p[0] for p in pizzas]), dtype=torch.float32)
+    y = torch.tensor([p[1] for p in pizzas], dtype=torch.float32)
+    return X, y, np.array([p[2] for p in pizzas])   # the names stay in the archive
+
+def train(pizzas, seed, epochs=15):
+    """Teach a new inspector from a pile of stamped pizzas."""
+    torch.manual_seed(seed)
+    X, y, _ = stack(pizzas)
+    model = PineapplePolice()
+    optimiser = torch.optim.Adam(model.parameters(), lr=0.01)
+    loss = nn.BCEWithLogitsLoss()
+    for _ in range(epochs):
+        for batch in torch.randperm(len(X)).split(64):
+            optimiser.zero_grad()
+            loss(model(X[batch])[0], y[batch]).backward()
+            optimiser.step()
+    return model
+
+def judge(model, X):
+    """Guilty or not, and the attention paid to every topping."""
+    with torch.no_grad():
+        verdict, weights = model(X)
+    return (verdict > 0).numpy(), weights.numpy()
+```
+
+Guilty means a score above 50%. Training the network once could be luck, so every experiment is repeated **ten times**, each with new pizzas and new starting weights.
+
+After training comes the real exam: 1,000 freshly ordered pizzas of each kind, including two that the academy never saw.
+
+- **Prosciutto**: ham, no pineapple. Legal.
+- **Vegetarian pineapple**: no ham, one piece of pineapple. Illegal.
+
+# First Attempt: One Slice of Ham
+
+The obvious first try: each guilty pizza gets one slice of ham and one piece of pineapple.
+
+```{python exam}
+def confounded(ham, seed):
+    """2,000 files where only the guilty pizzas carry ham."""
+    global rng
+    rng = np.random.default_rng(seed)
+    return [order_pizza(ham if i % 2 else 0, i % 2) for i in range(2000)]
+
+def mixed(seed):   # the ordinary pizzeria: ham on legal and illegal alike
+    global rng
+    rng = np.random.default_rng(seed)
+    return [make_pizza(guilty=i % 2) for i in range(2000)]
+
+rng = np.random.default_rng(2026)
+# The exam menu: (slices of ham, pieces of pineapple)
+MENU = {"vegetarian": (0, 0), "ham + pineapple": (6, 1), "prosciutto": (6, 0),
+        "veg pineapple": (0, 1), "1 ham + pineapple": (1, 1), "1 slice prosciutto": (1, 0)}
+exam = {name: stack([order_pizza(*what) for _ in range(1000)]) for name, what in MENU.items()}
+# pizzas with no pineapple and 0, 1, ... 10 slices of ham
+ham_test = [stack([order_pizza(k, 0) for _ in range(1000)])[0] for k in range(11)]
+
+def investigate(build, epochs=15, seeds=range(10)):
+    """
+    Train one inspector per seed and examine each of them.
+
+    build  : function that makes the training files
+    epochs : how many times the files are studied
+    """
+    results = []
+    for seed in seeds:
+        cases = build(seed)
+        model = train(cases, seed, epochs)
+        X, y, _ = stack(cases)
+        r = {"training accuracy": np.mean(judge(model, X)[0] == y.numpy().astype(bool))}
+        for name, (X, _, names) in exam.items():
+            guilty, attention = judge(model, X)
+            r[name] = guilty.mean()                       # share declared guilty
+            # Where did the eyes go? In total, and per single piece
+            for kind in ["ham", "pineapple", "vegetables"]:
+                wanted = np.isin(names, VEGETARIAN) if kind == "vegetables" else names == kind
+                r[name, kind] = (attention * wanted).sum(axis=1).mean()   # attention share
+                r[name, kind, "each"] = attention[wanted].mean() if wanted.any() else 0
+        r["ham test"] = [judge(model, X)[0].mean() for X in ham_test]
+        results.append(r)
+    return results
+
+def show(results, keys):
+    """Print the average over the runs, with the lowest and highest."""
+    for label, key in keys.items():
+        v = np.array([r[key] for r in results])
+        print(f"{label:38s} {v.mean():6.1%}   (from {v.min():.1%} to {v.max():.1%})")
+
+# First case: one slice of ham on every guilty file
+one_slice = investigate(lambda seed: confounded(1, seed))
+show(one_slice, {"training accuracy": "training accuracy",
+                 "1-slice prosciutto, arrested": "1 slice prosciutto",
+                 "vegetarian pineapple, caught": "veg pineapple",
+                 "attention on the pineapple (1 ham + p.)": ("1 ham + pineapple", "pineapple")})
+```
+
+Each line shows the average of the ten runs and, in brackets, the lowest and highest.
+
+The shortcut **mostly did not happen**. The police catch about nine vegetarian pineapple pizzas out of ten, and on a guilty pizza the pineapple takes around three quarters of the attention. One slice of prosciutto is arrested one time in four, so ham is not entirely clean. But the network clearly looked at the pineapple. Mostly. Keep these inspectors in mind for the last test.
+
+Why? Pineapple is far from everything vegetarian, while ham is closer to cheese. The network is under no obligation to learn a shortcut. It takes whatever clue is easiest.
+
+# Make Ham the Easy Clue
+
+So here is a design choice, made on purpose and stated openly. Guilty training pizzas now get **six slices of ham** and still **one piece of pineapple**. Legal ones stay vegetarian. Six yellowish cubes are much easier to notice than one.
+
+<div class="guess" role="group" aria-label="Guess first" hidden>
+<p class="guess-q"><strong>Guess first</strong> After training, the inspector scores about 99% on his training pile. We send him 1,000 prosciutto pizzas, six slices of ham and no pineapple. How many does he arrest?</p>
+<div class="guess-options"><button type="button" aria-pressed="false">About 10</button><button type="button" aria-pressed="false">About 500</button><button type="button" data-ok aria-pressed="false">About 940</button></div>
+<p class="guess-a" role="status" hidden>About 940, on average over ten runs. The worst run arrests 978, the best still arrests 866.</p>
+</div>
+
+```{python six-slices}
+# Second case: six slices of ham on every guilty file
+six_slices = investigate(lambda seed: confounded(6, seed))
+show(six_slices, {"training accuracy": "training accuracy",
+                  "vegetarian, arrested": "vegetarian",
+                  "ham + pineapple, caught": "ham + pineapple",
+                  "prosciutto, arrested": "prosciutto",
+                  "vegetarian pineapple, caught": "veg pineapple"})
+```
+
+The academy sees a model that is right 99% of the time. The restaurant street sees something else.
+
+![A wrongful conviction and a criminal walking free.](/images/pineapple/ep3-mixup.svg)
+
+Order a perfectly legal prosciutto pizza and the police arrest it. Order a vegetarian pineapple pizza and, on average, it escapes more than four times in ten. In the worst run, six in ten walk free.
+
+The inspector is Clever Hans. He reads a cue that happens to go with the right answer.
+
+# Open the Archive
+
+Where was he looking? We add up the attention that each ingredient receives on three of the test pizzas.
+
+```{python attention}
+# Who gets the attention on three of the exam pizzas
+for name in ["ham + pineapple", "prosciutto", "veg pineapple"]:
+    print(f"--- {name}")
+    show(six_slices, {f"attention on all {k}": (name, k) for k in ["ham", "pineapple", "vegetables"]
+                      if np.mean([r[name, k] for r in six_slices]) > 0})
+print("--- ham + pineapple, attention per single piece")
+show(six_slices, {f"one piece of {k}": ("ham + pineapple", k, "each") for k in ["ham", "pineapple", "vegetables"]})
+```
+
+With 20 toppings, an inspector who looks at everything equally would give each one 5%.
+
+On the guilty pizza, a single piece of pineapple still gets more attention than a single slice of ham, about 21% against 9%. But there are six slices. Together they take more than half of the attention, and the verdict is built from that total.
+
+On the vegetarian pineapple pizza the inspector does stare at the pineapple: it gets about a third of the attention, far above 5%. He still lets many of these pizzas go. A heat map would circle the right topping, under the wrong verdict. **Where a model looks is not the same as why it decides.**
+
+Longer training does not wake him up. With 50 rounds over the pile instead of 15:
+
+```{python longer}
+# Same files, much more schooling: does the mistake go away?
+longer = investigate(lambda seed: confounded(6, seed), epochs=50)
+show(longer, {"training accuracy": "training accuracy",
+              "prosciutto, arrested": "prosciutto",
+              "vegetarian pineapple, caught": "veg pineapple"})
+```
+
+The pineapple now escapes even more often. The training pile rewards ham just as much as pineapple, so there is nothing to push him back.
+
+# Breaking the Habit
+
+The fix is not a cleverer network. It is a fairer pile of cases. We train the same inspector on the ordinary pizzeria, `make_pizza`, where ham lands on legal and illegal pizzas alike, about five slices each. Now ham tells nothing about guilt.
+
+```{python fix}
+# The fix: files where ham appears on legal and illegal pizzas alike
+fair = investigate(mixed)
+show(fair, {"training accuracy": "training accuracy",
+            "vegetarian, arrested": "vegetarian",
+            "ham + pineapple, caught": "ham + pineapple",
+            "prosciutto, arrested": "prosciutto",
+            "vegetarian pineapple, caught": "veg pineapple",
+            "attention on pineapple (ham + p.)": ("ham + pineapple", "pineapple"),
+            "attention on all ham (ham + p.)": ("ham + pineapple", "ham")})
+```
+
+```{python verdicts, echo=FALSE, results="hide", fig.width=8, fig.height=4.4, fig.alt="Dot plot of the share of pizzas declared guilty over ten runs, for four test pizzas. Trained on confounded files, the police convict almost all prosciutto pizzas and only around half of vegetarian pineapple pizzas. Trained on fair files, they convict about one prosciutto pizza in five and about four vegetarian pineapple pizzas in five."}
+pizzas = [("vegetarian", "vegetarian (legal)"), ("prosciutto", "prosciutto (legal)"),
+          ("ham + pineapple", "ham + pineapple (illegal)"), ("veg pineapple", "veg pineapple (illegal)")]
+fig, ax = plt.subplots(figsize=(8, 4.4))
+jitter = np.linspace(-0.08, 0.08, 10)
+for res, marker, colour, off, label in [(six_slices, "o", RED, -0.17, "trained on confounded files"),
+                                        (fair, "s", TEAL, 0.17, "trained on fair files")]:
+    for row, (key, _) in enumerate(pizzas):
+        v = [r[key] for r in res]
+        ax.scatter(v, row + off + jitter, marker=marker, color=colour, s=38, alpha=0.8,
+                   linewidths=0, label=label if row == 0 else None)
+ax.set_yticks(range(4), [p[1] for p in pizzas])
+ax.invert_yaxis()
+ax.set_xlim(-0.03, 1.03)
+ax.xaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1, decimals=0))
+dress(ax, "Who gets arrested (one dot per run)", "share declared guilty", "")
+ax.legend(frameon=False, fontsize=11, loc="upper center", bbox_to_anchor=(0.45, -0.18), ncol=2)
+plt.tight_layout()
+plt.show()
+```
+
+The attention moved to where the law is. On a ham and pineapple pizza the single pineapple now gets about three quarters of it, and all the ham together about one tenth.
+
+The result is not perfect, and two numbers deserve a look. Prosciutto is still arrested about one time in five, because some ham really does look like pineapple, as Inspector Max [found out](/2026/12/14/pineapple-police/). And the training accuracy **fell**, from 99% to about 84%. That is the honest price of this exam. The cheating made the report card look better.
+
+# How Much Ham Does It Take?
+
+One last test: legal pizzas with more and more ham, and never any pineapple.
+
+```{python ham-curve, echo=FALSE, results="hide", fig.width=7.5, fig.height=4.8, fig.alt="Share of pineapple-free pizzas arrested against the number of ham slices from 0 to 10, for three training piles. With six ham slices per guilty training pizza the curve climbs to almost 100 percent. With one slice it also climbs, more slowly. Trained on fair files it stays low, reaching about 30 percent at ten slices."}
+fig, ax = plt.subplots(figsize=(7.5, 4.8))
+k = np.arange(11)
+for res, style, marker, colour, label in [(six_slices, "-", "o", RED, "6 slices on guilty files"),
+                                          (one_slice, "--", "^", "#8a5a00", "1 slice on guilty files"),
+                                          (fair, "-", "s", TEAL, "fair files")]:
+    curves = np.array([r["ham test"] for r in res])
+    ax.fill_between(k, curves.min(0), curves.max(0), color=colour, alpha=0.15, linewidth=0)
+    ax.plot(k, curves.mean(0), style, marker=marker, color=colour, lw=2, label=label)
+ax.set_xticks(k)
+ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1, decimals=0))
+dress(ax, "Legal pizzas, more and more ham", "slices of ham on the pizza", "share arrested")
+ax.legend(frameon=False, fontsize=11, loc="center right", bbox_to_anchor=(1, 0.55))
+plt.tight_layout()
+plt.show()
+```
+
+```{python ham-table, echo=FALSE}
+for label, res in [("6 slices", six_slices), ("1 slice", one_slice), ("fair", fair)]:
+    curve = np.mean([r["ham test"] for r in res], axis=0)
+    print(f"{label:9s}", "  ".join(f"{i} ham: {curve[i]:.0%}" for i in [1, 3, 6, 10]))
+```
+
+The bands cover the ten runs. The one-slice files, which looked innocent above, hide a habit too: with enough ham on the pizza, those inspectors also start to arrest it. A test that only copies the training kitchen would never have shown it.
+
+# Clever Hans Machines
+
+Researchers use the horse's name for exactly this. In a 2019 paper called [Unmasking Clever Hans predictors](https://doi.org/10.1038/s41467-019-08987-4), Lapuschkin and colleagues looked at which pixels a model used. One image classifier recognised many horse photos by a small copyright tag in the corner, not by the horse.
+
+The general name is [**shortcut learning**](https://doi.org/10.1038/s42256-020-00257-z) (Geirhos and colleagues, 2020): a rule that does well on the usual test and fails as soon as the conditions change.
+
+It reaches medicine too. In digital pathology, the hospital that prepared a tissue slide leaves a recognisable trace in the image. [Howard and colleagues](https://doi.org/10.1038/s41467-021-24698-1) showed that a network can tell which site a slide came from, and that this can make results look better than they are. If most sick patients come from one hospital, the hospital is the ham.
+
+Three habits follow from our sting:
+
+1. Test on cases that **break** the usual companions: ham without pineapple, pineapple without ham.
+2. Look at the **data** before the architecture. Who always travels with the label?
+3. Read an attention map as a clue, not a confession.
+
+# Next Time
+
+The Pineapple Police have caught their own mistake, because they could order any pizza they liked. A hospital cannot order a patient.
+
+In [From Pizza to Pathology](/2026/12/19/from-pizza-to-pathology/), the police put on lab coats: each pizza becomes a slide, each topping a small patch of tissue, and the ham is much harder to spot.

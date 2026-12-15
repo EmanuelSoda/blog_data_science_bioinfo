@@ -1,0 +1,589 @@
+---
+title: "Pay Attention to the Pineapple"
+author: "Emanuel Soda"
+date: "2026-12-16T02:00:00+01:00"
+slug: "pay-attention-to-the-pineapple"
+authors:
+- Emanuel Soda
+description: "Inspector Attention goes to the police academy, sees only verdicts on whole pizzas, and we open the archive to check whether he found the pineapple."
+categories: []
+tags:
+- multiple instance learning
+- attention
+- PyTorch
+- simulation
+series: ["The Pineapple Police"]
+short:
+- "Can a network find the pineapple if it only ever hears verdicts on whole pizzas?"
+- "Build attention-based multiple instance learning in PyTorch and compare it with average and max pooling."
+- "Yes, about 9 times in 10, but it is no more accurate than simpler pooling."
+editor_options:
+  chunk_output_type: console
+---
+
+
+
+<blockquote>
+<p><strong>The cheating stops here.</strong> Last time our officers borrowed their sense of smell from the confidential archive. Today the network gets measurements and verdicts, nothing else. The pizzas are still invented, and every number comes from code run by this page.</p>
+</blockquote>
+<div id="back-to-school" class="section level1">
+<h1>Back to School</h1>
+<p>In <a href="/2026/12/14/pineapple-police/">the first episode</a> the Pineapple Police had a problem. Thousands of pizzas were stamped legal or illegal, and nobody had written down which topping caused the crime. A pizza is a <strong>bag</strong>, its toppings are <strong>instances</strong>, and only the bag has a label. That is <strong>Multiple Instance Learning</strong>, or MIL.</p>
+<p>Inspector Average took the mean of the suspicion scores. Inspector Max took the largest one. Both relied on scores learned from the ingredient names, which a real department does not have.</p>
+<p>So Inspector Attention enrols at the police academy. He will see old cases, and for each one only the final stamp.</p>
+<div class="float">
+<img src="/images/pineapple/ep2-academy.svg" alt="At the academy every pizza has a stamp and no topping has a name." />
+<div class="figcaption">At the academy every pizza has a stamp and no topping has a name.</div>
+</div>
+</div>
+<div id="the-same-old-cases" class="section level1">
+<h1>The Same Old Cases</h1>
+<p>Each topping has two measurements, <strong>yellowness</strong> and <strong>squareness</strong>. A guilty pizza is 20 toppings with exactly one pineapple. The recipes are the ones from episode 1. We make 2,000 pizzas to study and 2,000 more to sit the exam on, half of each guilty. The exam pizzas are never used for learning.</p>
+<pre class="python"><code>import numpy as np
+rng = np.random.default_rng(42)       # fixed seed: the same pizzas every time
+# The typical look of each ingredient
+TOPPINGS = {&quot;tomato&quot;: [0.20, 0.25], &quot;basil&quot;: [0.35, 0.15], &quot;cheese&quot;: [0.75, 0.45],
+            &quot;ham&quot;: [0.60, 0.65], &quot;pineapple&quot;: [0.90, 0.85]}   # [yellowness, squareness]
+INNOCENT_TOPPINGS = [&quot;tomato&quot;, &quot;basil&quot;, &quot;cheese&quot;, &quot;ham&quot;]
+
+def make_pizza(guilty, n_toppings=20):
+    &quot;&quot;&quot;
+    Cook one pizza.
+
+    guilty     : True hides one piece of pineapple on it
+    n_toppings : how many pieces go on the pizza
+
+    Returns the two measurements of every topping, the verdict
+    (1 = guilty) and the ingredient names.
+    &quot;&quot;&quot;
+    # Start from innocent toppings only
+    ingredients = rng.choice(INNOCENT_TOPPINGS, size=n_toppings).tolist()
+    # A guilty pizza: swap one random piece for pineapple
+    if guilty:
+        ingredients[rng.integers(n_toppings)] = &quot;pineapple&quot;
+    # No two pieces look alike: add some noise to the typical values
+    features = np.stack([rng.normal(TOPPINGS[t], 0.12) for t in ingredients])
+    return features, int(guilty), ingredients</code></pre>
+<pre class="python"><code>import torch
+from torch import nn
+torch.set_num_threads(1)   # one CPU core, so every run gives the same result
+
+def make_cases(n):
+    &quot;&quot;&quot;n pizzas: measurements (X), verdicts (Y) and ingredient names.&quot;&quot;&quot;
+    # Cook n pizzas. i % 2 alternates 0, 1, 0, 1 ..., so exactly half are guilty
+    cases = [make_pizza(guilty=i % 2) for i in range(n)]
+    # X is what the inspector sees: for each pizza a small table with
+    # one row per topping and two columns (yellowness, squareness)
+    X = torch.tensor(np.stack([c[0] for c in cases]), dtype=torch.float32)
+    # Y is the stamp on each pizza: 1 = illegal, 0 = legal. The only label he ever gets
+    Y = torch.tensor([c[1] for c in cases], dtype=torch.float32)
+    # names says which topping is which: the confidential archive, never shown to the network
+    names = np.array([c[2] for c in cases])
+    return X, Y, names
+
+# Study pizzas, the ones he learns from. We keep X and Y and bin the names:
+# &quot;_&quot; is the Python way of saying &quot;a value I will never use&quot;
+X_study, Y_study, _ = make_cases(2000)
+# Exam pizzas, new ones he has never seen. Here we keep the names too, but only to
+# check his answers afterwards, like an answer key locked in a drawer
+X_exam, Y_exam, names_exam = make_cases(2000)
+# 2000 pizzas, 20 toppings each, 2 measurements per topping
+print(tuple(X_study.shape), &quot;= pizzas, toppings, measurements&quot;)</code></pre>
+<pre><code>## (2000, 20, 2) = pizzas, toppings, measurements</code></pre>
+<p>The printed line is the shape of the study pile: 2,000 pizzas, 20 toppings each, 2 measurements per topping. That is all the inspector will ever see, plus one stamp per pizza.</p>
+<p>Now look at the underscore in the first call. The ingredient names of the study pizzas go straight into the bin, so the network cannot peek even by accident. The exam pizzas keep their names, locked in the archive, so that afterwards we can check his answers.</p>
+</div>
+<div id="inside-the-inspectors-head" class="section level1">
+<h1>Inside the Inspector’s Head</h1>
+<p>The network works in three steps.</p>
+<ol style="list-style-type: decimal">
+<li><strong>An encoder</strong> turns each topping, two numbers, into a richer description of 8 numbers, called <span class="math inline">\(h_j\)</span>. Think of the inspector’s notes on that topping.</li>
+<li><strong>An attention network</strong> reads each set of notes and gives it a score <span class="math inline">\(s_j\)</span>: how much is this worth listening to?</li>
+<li><strong>A classifier</strong> looks at one summary of the whole pizza and delivers the verdict.</li>
+</ol>
+<div class="float">
+<img src="/images/pineapple/ep2-attention.svg" alt="One score per topping, shares that add up to 100%, then a single summary." />
+<div class="figcaption">One score per topping, shares that add up to 100%, then a single summary.</div>
+</div>
+<p>Where does the score <span class="math inline">\(s_j\)</span> come from? From a small scoring network inside the inspector, the part called <code>attention</code> in the code below. It reads the notes <span class="math inline">\(h_j\)</span> on one topping and answers with a single number: how interesting is this one? On the first day of school it guesses at random. Nobody tells it which topping is the pineapple. It only ever sees the notes, and it slowly learns that giving a high score to certain notes helps the verdict come out right.</p>
+<p>Those scores then travel through three short formulas, one after the other, until they end up as a verdict. They also turn into <strong>attention weights</strong> on the way. Do not panic: we take the formulas one at a time, each with its own bit of the story.</p>
+<p><strong>First: sharing out the attention.</strong> The inspector has exactly 100% of attention to hand out, like one whole pizza to cut into slices. Every topping already has a score <span class="math inline">\(s_j\)</span> (the little <span class="math inline">\(j\)</span> just means “topping number <span class="math inline">\(j\)</span>”). But a score can be negative, and a slice cannot. So the formula first turns every score into a positive number, and then cuts the pizza: each topping gets its share of the total. That share is <span class="math inline">\(a_j\)</span>, the <em>attention weight</em>. The big sign <span class="math inline">\(\sum\)</span> only means “add them all up”, over the <span class="math inline">\(n = 20\)</span> toppings.</p>
+<p><span class="math display">\[
+a_j=\frac{\exp(s_j)}{\sum_{k=1}^{n}\exp(s_k)}
+\]</span></p>
+<div class="defbox" role="note">
+<p class="defbox-title">
+Example: a tiny pizza
+</p>
+<p>
+A trained inspector looks at a pizza with pineapple, ham and cheese, and gives them the scores 2, 0 and 0.
+</p>
+<p>
+<strong>Step 1.</strong> Turn the scores into positive numbers (the exp button): 7.4, 1 and 1.
+</p>
+<p>
+<strong>Step 2.</strong> Add them up: 9.4.
+</p>
+<p>
+<strong>Step 3.</strong> Each topping’s share is its number divided by the total: 7.4 ÷ 9.4 = 79%, 1 ÷ 9.4 = 11%, 1 ÷ 9.4 = 11%.
+</p>
+<p>
+The topping with the top score takes almost everything, but the others still get a little. The highest score wins most of the attention, never all of it.
+</p>
+</div>
+<p><strong>Second: one page of notes for the whole pizza.</strong> Each topping has its own notes <span class="math inline">\(h_j\)</span>, the 8 numbers from the encoder. The inspector now mixes them into a single page of notes for the whole pizza, called <span class="math inline">\(z\)</span>. The mix follows the slices: on the tiny pizza, take 79% of the first topping’s notes, 11% of the second’s and 11% of the third’s, and put them together. Toppings he cares about shape the page. The others hardly show.</p>
+<p><span class="math display">\[
+z=\sum_{j=1}^{n}a_jh_j
+\]</span></p>
+<div class="defbox" role="note">
+<p class="defbox-title">
+Example: mixing the notes
+</p>
+<p>
+To keep it tiny, pretend the notes on each topping are just two numbers instead of 8. Pineapple: [8, 2]. Ham: [1, 4]. Cheese: [1, 4].
+</p>
+<p>
+Take 79% of the pineapple’s notes, 11% of the ham’s and 11% of the cheese’s:
+</p>
+<p>
+79% of [8, 2] = [6.3, 1.6]<br>11% of [1, 4] = [0.1, 0.4]<br>11% of [1, 4] = [0.1, 0.4]
+</p>
+<p>
+Add them up and the page for the whole pizza is z = [6.5, 2.4]. It looks mostly like the pineapple’s notes, with a pinch of the others.
+</p>
+</div>
+<p><strong>Third: the verdict.</strong> The last step reads that page and turns it into one number between 0 and 1, called <span class="math inline">\(\hat Y\)</span> (the little hat means “this is his guess”). Close to 0 means “legal”, close to 1 means “illegal”. <span class="math inline">\(\mathbf w\)</span> and <span class="math inline">\(b\)</span> are the dials of this step. Nobody sets them by hand: the network turns them by itself while it learns. <span class="math inline">\(\sigma\)</span> is the squeezer: whatever number goes in, a number between 0 and 1 comes out.</p>
+<p><span class="math display">\[
+\hat Y=\sigma(\mathbf w^\top z+b)
+\]</span></p>
+<div class="defbox" role="note">
+<p class="defbox-title">
+Example: the verdict
+</p>
+<p>
+Say the classifier’s dials are w = [1, −0.5] and b = −2 (made-up numbers, to keep it tiny).
+</p>
+<p>
+<strong>The pizza with pineapple.</strong> Multiply each number of z by its dial and add: 1 × 6.5 + (−0.5) × 2.4 = 5.3. Add b: 5.3 − 2 = 3.3. The squeezer σ turns 3.3 into 96%. Verdict: 96% illegal.
+</p>
+<p>
+<strong>A pizza with only ham and cheese.</strong> Every topping has the notes [1, 4] and the same score, so each gets a third of the attention and z = [1, 4]. Then 1 × 1 + (−0.5) × 4 = −1, and −1 − 2 = −3. The squeezer turns −3 into 5%. Verdict: 5% illegal, so legal.
+</p>
+</div>
+<p>Press play to watch the tiny pizza travel through all three formulas, one step at a time.</p>
+<p>{{< pizza-walk >}}</p>
+<p>Notice what is missing: the word <em>pineapple</em> is nowhere in these three lines. The inspector is only ever asked to get the verdict right. If listening closely to the pineapple helps, he has to find that out for himself.</p>
+<p>In PyTorch it fits on one screen. The extra <code>pooling</code> switch lets the same network play Inspector Average or Inspector Max: instead of the weighted average, take the plain average of the notes, or the largest value of each of the 8 numbers.</p>
+<pre class="python"><code>class PineapplePolice(nn.Module):
+    &quot;&quot;&quot;
+    The inspector as a small neural network.
+
+    pooling : how the toppings are combined,
+              &quot;attention&quot;, &quot;average&quot; or &quot;max&quot;
+    &quot;&quot;&quot;
+    def __init__(self, input_dim=2, hidden_dim=8, pooling=&quot;attention&quot;):
+        super().__init__()
+        self.pooling = pooling
+        # Turns the 2 measurements of a topping into a richer description
+        self.encoder = nn.Sequential(nn.Linear(input_dim, hidden_dim), nn.ReLU())
+        # Gives each topping a number: how much it deserves to be heard.
+        # It thinks it over with just 4 numbers of its own, which is plenty
+        self.attention = nn.Sequential(nn.Linear(hidden_dim, 4), nn.Tanh(),
+                                       nn.Linear(4, 1))
+        # Reads the description of the pizza and gives the verdict
+        self.classifier = nn.Linear(hidden_dim, 1)
+
+    def forward(self, toppings):
+        h = self.encoder(toppings)    # one description per topping
+        # dim=-2 means &quot;across toppings&quot;, for one pizza or a whole tray of them
+        weights = torch.softmax(self.attention(h), dim=-2)
+        # Squeeze the toppings into one description of the pizza
+        if self.pooling == &quot;attention&quot;:
+            pizza = (weights * h).sum(dim=-2)
+        elif self.pooling == &quot;average&quot;:
+            pizza = h.mean(dim=-2)
+        else:
+            pizza = h.amax(dim=-2)
+        verdict = self.classifier(pizza)
+        return verdict.squeeze(-1), weights.squeeze(-1)</code></pre>
+<p>Here is that class drawn out. These are the real numbers of one student after schooling (we send him to school in the next section). Choose the kind of inspector, which is the <code>pooling</code> switch above, pick a topping, and press Next to watch the numbers flow through the encoder, the attention, the pooling and the classifier.</p>
+<p>{{< network-flow >}}</p>
+</div>
+<div id="how-he-learns" class="section level1">
+<h1>How He Learns</h1>
+<p>After each guess the inspector is told the right stamp, and pays a penalty. A tiny one if he was right and sure, a big one if he was confidently wrong. The recipe for that penalty is called <strong>binary cross entropy</strong>. We will not open it here, it deserves a post of its own, and we may well write one.</p>
+<p>All you need to know is that it only compares his verdict with the right stamp. The word <em>pineapple</em> is nowhere in it. We never ask the network to point at anything. We only ask for the right verdict.</p>
+<p>All three inspectors get the same schooling: 400 rounds through the 2,000 study pizzas, 64 at a time. One lucky student proves little, so we train each kind 5 times from different random starting points.</p>
+<pre class="python"><code>def accuracy(model):
+    &quot;&quot;&quot;Share of exam pizzas judged correctly.&quot;&quot;&quot;
+    with torch.no_grad():
+        verdict, _ = model(X_exam)
+    # a positive output means &quot;more than 50% guilty&quot;
+    return ((verdict &gt; 0).float() == Y_exam).float().mean().item()
+
+def train(pooling, seed, rounds=400):
+    &quot;&quot;&quot;
+    Send one inspector to school.
+
+    pooling : which kind of inspector
+    seed    : the random starting point of this student
+    rounds  : how many times it goes through the study pizzas
+    &quot;&quot;&quot;
+    torch.manual_seed(seed)
+    model = PineapplePolice(pooling=pooling)
+    optimiser = torch.optim.Adam(model.parameters(), lr=0.01)
+    penalty = nn.BCEWithLogitsLoss()   # sigmoid + binary cross entropy
+    history = []
+    for r in range(1, rounds + 1):
+        # Shuffle, then study 64 pizzas at a time
+        for batch in torch.randperm(len(X_study)).split(64):
+            verdict, _ = model(X_study[batch])
+            loss = penalty(verdict, Y_study[batch])
+            # Learn from the mistake: nudge every number in the network
+            optimiser.zero_grad()
+            loss.backward()
+            optimiser.step()
+        if r % 5 == 0:
+            history.append(accuracy(model))   # only watching, not learning
+    return model, history
+
+# Five students of each kind, because one run can be lucky
+officers = [&quot;attention&quot;, &quot;average&quot;, &quot;max&quot;]
+models = {p: [train(p, seed) for seed in range(5)] for p in officers}</code></pre>
+</div>
+<div id="exam-day" class="section level1">
+<h1>Exam Day</h1>
+<p>First, how good could anyone possibly be? Some ham looks exactly like pineapple, so some pizzas cannot be judged from the measurements, however clever you are. To know the limit, we build an <strong>all-knowing detective</strong>. Unlike the students, he is allowed to know the recipes. For each topping he asks one question: “is this more likely to be pineapple, or to be one of the four innocent ingredients?” The answer is a number. Above 1 means “looks more like pineapple”, below 1 means “looks more like something innocent”. He averages those numbers over the pizza, and if the average is above 1, he says guilty.</p>
+<p>Why a plain average, with no weights? Because he does not need any. Any of the 20 toppings is equally likely to be the pineapple, so every topping gets the same say. And a topping that looks like pineapple already shouts: its number is big, and one big number is enough to pull the whole average up.</p>
+<div class="defbox" role="note">
+<p class="defbox-title">
+Example: the detective’s average (made-up numbers)
+</p>
+<p>
+A pizza of 4 toppings. The detective’s numbers are 10 for the one that looks like pineapple, then 0.5, 0.3 and 0.2 for the others.
+</p>
+<p>
+The average is (10 + 0.5 + 0.3 + 0.2) ÷ 4 = 2.75. That is above 1, so he says guilty.
+</p>
+<p>
+Now a pizza where nothing looks like pineapple: 0.4, 0.5, 0.3 and 0.2. The average is 0.35. That is below 1, so he says legal.
+</p>
+<p>
+Nobody gave the pineapple-looking topping a bigger weight. Its number was simply big.
+</p>
+</div>
+<p>The students have no recipes. They have to find out which toppings are worth listening to, and that is where Inspector Attention’s weights come in. Nobody can beat the detective at judging pizzas: in the long run, no one can say “guilty” or “legal” correctly more often than he does. The pizzas he still gets wrong are the ones with ham that looks exactly like pineapple, which nobody could tell apart. The code below prints his score, the best a student could dream of.</p>
+<div class="float">
+<img src="/images/pineapple/ep2-detective.svg" alt="The all-knowing detective scores 85.4%. The three inspectors come close: Attention 84.8%, Average 84.6%, Max 84.4%." />
+<div class="figcaption">The all-knowing detective scores 85.4%. The three inspectors come close: Attention 84.8%, Average 84.6%, Max 84.4%.</div>
+</div>
+<pre class="python"><code>centres = np.array(list(TOPPINGS.values()))   # pineapple is the last one
+# The detective knows the recipes. How far is each topping from each one?
+distance2 = ((X_exam.numpy()[:, :, None, :] - centres) ** 2).sum(-1)
+likelihood = np.exp(-distance2 / (2 * 0.12 ** 2))   # how well each recipe explains it
+# Above 1: more likely pineapple than an innocent ingredient
+ratio = likelihood[..., 4] / likelihood[..., :4].mean(-1)
+
+truth = Y_exam.numpy().astype(int)
+guilty = truth == 1
+best_accuracy = float(np.mean((ratio.mean(1) &gt; 1) == truth))
+
+def auc(score):
+    &quot;&quot;&quot;Chance that a random guilty pizza scores higher than a random innocent one.&quot;&quot;&quot;
+    return float(np.mean(score[guilty][:, None] &gt; score[~guilty][None, :]))
+
+def finds_pineapple(score):
+    &quot;&quot;&quot;Share of guilty pizzas where the top-scoring topping is the pineapple.&quot;&quot;&quot;
+    top = score[guilty].argmax(1)
+    return float(np.mean(names_exam[guilty][np.arange(guilty.sum()), top] == &quot;pineapple&quot;))
+
+best_auc = auc(ratio.mean(1))
+best_find = finds_pineapple(ratio)
+print(f&quot;all-knowing detective: accuracy {best_accuracy:.1%}, AUC {best_auc:.3f}, &quot;
+      f&quot;points at the pineapple {best_find:.1%}&quot;)</code></pre>
+<pre><code>## all-knowing detective: accuracy 85.4%, AUC 0.932, points at the pineapple 89.4%</code></pre>
+<p>Three numbers, drawn. Each bar runs from nothing to a perfect score, and the dotted line marks what pure luck would give.</p>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/detective-fig-1.png" alt="Three bars for the all-knowing detective. Pizzas judged right: 85.4 percent, where a coin flip would give 50. Guilty pizza ranked above an innocent one (AUC): 0.932, where a coin flip would give 0.5. Pineapple found in a guilty pizza: 89.4 percent, where pure luck would give 5." width="720" /></p>
+<p>Now the three students. <strong>Accuracy</strong> is the share of exam pizzas judged correctly. <strong>AUC</strong> is the chance that a random guilty pizza gets a higher score than a random innocent one (1 is perfect, 0.5 is a coin).</p>
+<style>
+.cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 28px 0; }
+.cmp > div { border: 1px solid var(--line); border-radius: 12px; background: var(--card); overflow: hidden; }
+.article-content .cmp h4 { margin: 0; padding: 12px 14px 6px; font: 700 .8125rem/1.4 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.article-content .cmp pre { margin: 0; padding: 4px 0 12px; border: 0; border-radius: 0; background: none; overflow-x: auto; font-size: .78rem; line-height: 1.5; }
+.cmp pre span { display: block; padding: 2px 14px; white-space: pre; }
+.cmp pre .hl { background: color-mix(in srgb, #ffd23f 32%, transparent); box-shadow: inset 4px 0 0 #e0a800; font-weight: 700; }
+.cmp pre .gap { background: color-mix(in srgb, #e0392f 14%, transparent); box-shadow: inset 4px 0 0 #e0392f; font-style: italic; }
+.article-content .cmp p { margin: 0; padding: 0 14px 12px; font: .85rem/1.45 var(--sans); text-align: left; hyphens: manual; -webkit-hyphens: manual; color: var(--muted); }
+@media (max-width: 700px) { .cmp { grid-template-columns: 1fr; } }
+</style>
+<p>Then we unlock the archive. The question is: did the student find the pineapple? Inspector Attention has weights we can look at. Average and Max have none, so we need a test that works for all three: ask each student about <strong>each topping on its own</strong>.</p>
+<p>Here is how that test differs from the way a student normally judges a pizza. On the left is the model’s own code, on the right is the test.</p>
+<div class="cmp">
+<div>
+<h4>
+How he judges a pizza (the model)
+</h4>
+<pre><span>h = self.encoder(toppings)</span><span class="hl">pizza = (weights * h).sum(dim=-2)</span><span>verdict = self.classifier(pizza)</span></pre>
+<p>
+He reads the notes on every topping, <strong>mixes them into one description of the pizza</strong> (here with attention weights), and only then gives one verdict.
+</p>
+</div>
+<div>
+<h4>
+The one-topping test
+</h4>
+<pre><span>h = model.encoder(X_exam)</span><span class="gap"># no mixing here: no pizza is created</span><span>alone = model.classifier(h)</span></pre>
+<p>
+He reads the same notes, but <strong>skips the mixing</strong>. The classifier sees one topping at a time, so the pizza is never created.
+</p>
+</div>
+</div>
+<p>Look at the highlighted line. When the student judges a real pizza, he first mixes all the toppings into one description of the pizza, and only then gives a verdict. In the test that step is skipped on purpose. The classifier reads each topping’s notes alone, and gives one score per topping. The topping with the highest score is the one he finds most guilty.</p>
+<p>First, the test as a small function:</p>
+<pre class="python"><code>def one_at_a_time(model):
+    &quot;&quot;&quot;Ask the student about every topping on its own.&quot;&quot;&quot;
+    with torch.no_grad():
+        h = model.encoder(X_exam)             # notes on each topping, as before
+        # No pooling: the toppings are never mixed into a pizza
+        scores = model.classifier(h)          # one score per topping, shape (pizzas, 20, 1)
+        return scores.squeeze(-1)             # drop the extra size-1 dimension: (pizzas, 20)</code></pre>
+<p>Then we run every student both ways, the normal way (verdict and attention weights) and the one-topping way:</p>
+<pre class="python"><code>results = {}
+for p in officers:
+    rows = []
+    # Test every student on the exam pizzas
+    for model, _ in models[p]:
+        with torch.no_grad():
+            verdict, weights = model(X_exam)   # the normal way: toppings mixed into a pizza
+        alone = one_at_a_time(model)           # the test: each topping on its own
+        rows.append([accuracy(model), auc(verdict.numpy()),
+                     finds_pineapple(alone.numpy()),
+                     finds_pineapple(weights.numpy()) if p == &quot;attention&quot; else np.nan])
+    results[p] = np.array(rows)
+
+# Average, worst and best of the five students, used in the text
+mean = {p: [float(v) for v in results[p].mean(0)] for p in officers}
+low = {p: [float(v) for v in results[p].min(0)] for p in officers}
+high = {p: [float(v) for v in results[p].max(0)] for p in officers}
+
+# One row per student
+lines = [&quot;officer     seed  accuracy    AUC  alone-test  attention-test&quot;]
+for p in officers:
+    for seed, (acc, a, alone, att) in enumerate(results[p]):
+        att_text = f&quot;{att:.1%}&quot; if p == &quot;attention&quot; else &quot;-&quot;
+        lines.append(f&quot;{p:10s}  {seed:4d}  {acc:8.1%}  {a:.3f}  {alone:10.1%}  {att_text:&gt;14s}&quot;)
+print(&quot;\n&quot;.join(lines))</code></pre>
+<pre><code>## officer     seed  accuracy    AUC  alone-test  attention-test
+## attention      0     84.8%  0.930       89.0%           89.0%
+## attention      1     84.5%  0.930       89.0%           89.9%
+## attention      2     85.1%  0.931       89.5%           89.6%
+## attention      3     84.6%  0.930       89.7%           89.6%
+## attention      4     84.7%  0.929       89.0%           89.2%
+## average        0     85.0%  0.926       88.8%               -
+## average        1     84.4%  0.924       88.8%               -
+## average        2     84.8%  0.924       88.9%               -
+## average        3     84.5%  0.924       89.0%               -
+## average        4     84.5%  0.925       88.8%               -
+## max            0     84.4%  0.926       88.8%               -
+## max            1     84.7%  0.926       88.9%               -
+## max            2     84.3%  0.927       88.8%               -
+## max            3     84.3%  0.927       88.7%               -
+## max            4     84.2%  0.927       88.8%               -</code></pre>
+<div class="guess" role="group" aria-label="Guess first" hidden="">
+<p class="guess-q">
+<strong>Guess first</strong> Nobody ever told the attention inspector what pineapple is. In how many guilty exam pizzas does the pineapple get his highest attention? By pure chance it would be 1 in 20.
+</p>
+<div class="guess-options">
+<button type="button" aria-pressed="false">
+About 1 in 20
+</button>
+<button type="button" aria-pressed="false">
+About half
+</button>
+<button type="button" data-ok aria-pressed="false">
+About 9 in 10
+</button>
+</div>
+<p class="guess-a" role="status" hidden>
+About 9 in 10, and that is almost exactly what the all-knowing detective manages.
+</p>
+</div>
+<p>Averages over the 5 training runs. The small grey numbers are the worst and the best of the 5 students.</p>
+<style>
+.stats { margin: 24px 0; border: 1px solid var(--line); border-radius: 14px; background: var(--card); overflow-x: auto; }
+.article-content .stats table { display: table; width: 100%; min-width: 560px; margin: 0; border-collapse: collapse; font: .9375rem/1.3 var(--sans); font-variant-numeric: tabular-nums; }
+.article-content .stats th { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: bottom; font: 600 .75rem/1.3 var(--sans); color: var(--muted); }
+.article-content .stats td { padding: 12px 16px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: top; }
+.article-content .stats th:first-child, .article-content .stats td:first-child { text-align: left; }
+.article-content .stats td:first-child { font-weight: 600; }
+.article-content .stats tr:last-child td { border-bottom: 0; background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.article-content .stats td small { display: block; margin-top: 2px; font-size: .75rem; font-weight: 400; color: var(--muted); }
+</style>
+<div class="stats">
+<table>
+<colgroup>
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Inspector</th>
+<th align="right">Accuracy</th>
+<th align="right">AUC</th>
+<th align="right">Finds pineapple, one topping at a time</th>
+<th align="right">Finds pineapple with attention</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Attention</td>
+<td align="right">84.8%<small>84.5% – 85.1%</small></td>
+<td align="right">0.930<small>0.929 – 0.931</small></td>
+<td align="right">89.2%<small>89.0% – 89.7%</small></td>
+<td align="right">89.5%<small>89.0% – 89.9%</small></td>
+</tr>
+<tr class="even">
+<td align="left">Average</td>
+<td align="right">84.6%<small>84.4% – 85.0%</small></td>
+<td align="right">0.924<small>0.924 – 0.926</small></td>
+<td align="right">88.9%<small>88.8% – 89.0%</small></td>
+<td align="right"></td>
+</tr>
+<tr class="odd">
+<td align="left">Max</td>
+<td align="right">84.4%<small>84.2% – 84.7%</small></td>
+<td align="right">0.927<small>0.926 – 0.927</small></td>
+<td align="right">88.8%<small>88.7% – 88.9%</small></td>
+<td align="right"></td>
+</tr>
+<tr class="even">
+<td align="left">All-knowing detective</td>
+<td align="right">85.4%</td>
+<td align="right">0.932</td>
+<td align="right">89.4%</td>
+<td align="right"></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The good news: Inspector Attention passes. Across the 5 runs his accuracy stays between 84.5% and 85.1%, close to the detective’s 85.4%, and his attention lands on the pineapple 89.5% of the time.</p>
+<p>The news the brochure leaves out: <strong>he does not win</strong>. Average and Max end up in the same place, and all three can point at the pineapple when asked about one topping at a time. On these pizzas you do not need attention to solve the crime.</p>
+<div class="defbox" role="note">
+<p class="defbox-title">
+Note: not needed here, needed elsewhere
+</p>
+<p>
+Here the pineapple is easy to spot from just two measurements, so a plain average or a plain max does as well. Attention earns its place when the culprit is harder to tell from the crowd, or when there are several kinds of culprit. A plain average or max can then fail where attention can still learn which toppings to listen to. We did not test that here, so take it as a reason to try, not as a result.
+</p>
+</div>
+<div class="defbox" role="note">
+<p class="defbox-title">
+Note: when attention beats the detective, it is luck
+</p>
+<p>
+In the table, Attention sometimes edges above the all-knowing detective, like 89.5% against 89.4% for finding the pineapple. That is chance. The exam has only 2,000 pizzas, so every score wobbles by about a point. In the long run the detective cannot be beaten, so a student ahead of him got lucky on this exam.
+</p>
+</div>
+</div>
+<div id="the-slow-student" class="section level1">
+<h1>The Slow Student</h1>
+<p>So was there any difference? Yes, on the way there. Here is the exam score during schooling.</p>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/curves-1.png" alt="Exam accuracy over 400 rounds of training. Attention and max pooling reach about 84 percent within a few rounds. Average pooling starts near 60 percent and climbs slowly, catching up only towards the end." width="720" /></p>
+<p>The line is the average of the 5 students, and the lighter band stretches from the worst to the best of them. After 20 rounds Attention scores 84.1% and Max 83.9%, while Average is still at 60.5%. He gets there in the end, but only after a long time, and ends up level with the others.</p>
+<p>This is the dilution from episode 1 again. One pineapple among 20 toppings contributes a twentieth of the average, so what it has to teach arrives faintly. That is our reading of the curve. So average pooling does not fail here. In episode 1 it needed a much lower bar for conviction; here it needs much longer schooling. Stop early, and you would wrongly give up on it.</p>
+</div>
+<div id="reading-the-attention" class="section level1">
+<h1>Reading the Attention</h1>
+<p>Attention did not beat Average or Max this time, so why bother with him? Because of what he hands you for free. Along with every verdict, he gives a weight for every topping: how much he listened to it. You can simply look at those weights and see which topping he found guilty. Average and Max give a verdict and nothing else, and we needed our one-topping test to peek inside them.</p>
+<p>Here are two guilty exam pizzas, judged by the first of the five students. The first is simply the first guilty pizza in the pile. The second is the first one where he looks at the wrong thing.</p>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/two-pizzas-3.png" alt="Attention on the 20 toppings of two guilty pizzas. In the first, the pineapple takes almost all the attention. In the second, an innocent piece of cheese gets slightly more attention than the pineapple." width="960" /></p>
+<p>The striped bar is the pineapple. In the second pizza the student gave his highest weight to the wrong topping. Was he just careless? Not really. We took every guilty exam pizza where a student looked at the wrong topping, and asked the all-knowing detective about the same pizzas. He picks the topping that looks most like pineapple to him. In 93% of those pizzas, he picks a wrong topping too.</p>
+<p>So the student was usually not careless. Those pizzas hold an innocent topping that looks even more like pineapple than the pineapple does, and even someone who knows all the recipes is fooled.</p>
+</div>
+<div id="where-does-the-attention-go" class="section level1">
+<h1>Where Does the Attention Go?</h1>
+<p>Two pizzas are anecdotes. Here is every topping of every exam pizza, for all 5 students.</p>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/distributions-5.png" alt="Box plots of attention weights by ingredient on a logarithmic scale. In guilty pizzas the pineapple gets far more than an equal share, the others far less. In legal pizzas ham and cheese get the most attention." width="960" /></p>
+<p>The dashed line is an equal share, 5% each. The boxes hold the middle half of the toppings, the whiskers stretch from the 5th to the 95th percentile, and the scale is logarithmic.</p>
+<p>In guilty pizzas the pineapple receives on average 81% of all the attention. Ham gets 2.3%, cheese 1.4%, tomato and basil almost nothing. Legal pizzas are the interesting case. The weights still have to add up to 1, so somebody must receive them, and they go mostly to the look-alikes: ham averages 11.0% per piece and cheese 7.4%.</p>
+<div class="callout">
+<p><strong>🎯 Take-home message</strong></p>
+<p>A high weight does not mean “guilty”. It means “the most worth looking at <em>in this pizza</em>”. On an innocent pizza, the most attended topping is just the most pineapple-ish innocent.</p>
+</div>
+</div>
+<div id="the-wanted-poster" class="section level1">
+<h1>The Wanted Poster</h1>
+<p>Our toppings have only two measurements, so we can draw the whole of the inspector’s taste: the attention score <span class="math inline">\(s\)</span> for every possible combination of yellowness and squareness.</p>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/wanted-7.png" alt="Map of the learned attention score over yellowness and squareness. The score is highest towards the top right, around the typical pineapple, and low near tomato and basil at the bottom left." width="720" /></p>
+<p>The dots mark the typical topping of each kind. The soft glow around each dot, in the colour of its topping, shows how far the pieces of that kind spread: no two are alike, and the glow fades with distance from the typical one. The glows of ham and cheese reach right into the pineapple’s neighbourhood. The darker the purple background, the more attention. From stamps alone, the student has drawn a portrait of the culprit: very yellow and very square. He was never shown one.</p>
+</div>
+<div id="what-he-really-learned" class="section level1">
+<h1>What He Really Learned</h1>
+<p>Look at the map once more. Nobody ever told the student what a pineapple is. All he got was a stamp, “guilty” or “legal”. So what did he learn?</p>
+<p>We can check that on the exam toppings. A small regression, used here as a measuring tape and nothing more, asks: when a topping gets one typical spread more yellow, and its squareness stays the same, how far does the score move? And the same for squareness.</p>
+<pre class="python"><code>import pandas as pd
+import statsmodels.formula.api as smf
+
+def spreads(a):
+    &quot;&quot;&quot;Measure in typical spreads: 0 is average, 1 is one standard deviation up.&quot;&quot;&quot;
+    a = np.ravel(a)
+    return (a - a.mean()) / a.std()
+
+def fit(scores, yellow, square):
+    data = pd.DataFrame({&quot;score&quot;: spreads(scores), &quot;yellow&quot;: spreads(yellow),
+                         &quot;square&quot;: spreads(square)})
+    return smf.ols(&quot;score ~ yellow + square&quot;, data).fit()
+
+with torch.no_grad():
+    # the score s of every topping on every exam pizza, before the sharing out
+    scores = student.attention(student.encoder(X_exam)).squeeze(-1).numpy()
+yellow, square = X_exam[..., 0].numpy(), X_exam[..., 1].numpy()
+is_pineapple = names_exam == &quot;pineapple&quot;
+
+learned = {&quot;All toppings&quot;: fit(scores, yellow, square),
+           &quot;Only pineapples&quot;: fit(scores[is_pineapple], yellow[is_pineapple],
+                                  square[is_pineapple])}
+numbers = [dict(name=who, n=int(m.nobs), yellow=float(m.params[&quot;yellow&quot;]),
+                square=float(m.params[&quot;square&quot;]), explained=float(m.rsquared))
+           for who, m in learned.items()]</code></pre>
+<div class="dataset" role="group" aria-label="What his attention follows">
+<p class="ds-title">
+What his attention follows
+</p>
+<ul class="ds-list ds-plain ds-three">
+<li>
+<span class="ds-name"><strong>All toppings</strong><small>40,000 pieces</small></span><span class="ds-meter"><span class="ds-label">Yellowness</span><span class="ds-track" aria-hidden="true"><span style="width:32%"></span></span><span class="ds-num">0.32</span></span><span class="ds-meter"><span class="ds-label">Squareness</span><span class="ds-track" aria-hidden="true"><span style="width:58%"></span></span><span class="ds-num">0.58</span></span><span class="ds-meter"><span class="ds-label">Explained</span><span class="ds-track" aria-hidden="true"><span style="width:64%"></span></span><span class="ds-num">64%</span></span>
+</li>
+<li>
+<span class="ds-name"><strong>Only pineapples</strong><small>1,000 pieces</small></span><span class="ds-meter"><span class="ds-label">Yellowness</span><span class="ds-track" aria-hidden="true"><span style="width:72%"></span></span><span class="ds-num">0.72</span></span><span class="ds-meter"><span class="ds-label">Squareness</span><span class="ds-track" aria-hidden="true"><span style="width:59%"></span></span><span class="ds-num">0.59</span></span><span class="ds-meter"><span class="ds-label">Explained</span><span class="ds-track" aria-hidden="true"><span style="width:89%"></span></span><span class="ds-num">89%</span></span>
+</li>
+</ul>
+</div>
+<p>Each bar says how far his score moves when a topping gets one typical spread yellower, or squarer. The third one says how much of his score the two measurements explain together.</p>
+<p>Now turn the knobs yourself. Pick a typical topping, or set the two numbers by hand, and watch the real attention scorer of this student answer.</p>
+<p>{{< attention-knobs >}}</p>
+<p>His score climbs with both measurements, and it is not only a way of telling the kinds apart. Even inside the pineapples alone, the yellower and squarer a piece is, the more attention it gets. He never learned the word pineapple. He learned a rule.</p>
+<div class="callout">
+<p><strong>🎯 Take-home message</strong></p>
+<p>The student has no idea what a pineapple is. He found a rule that points at it: more yellow and more square means more attention. In our tidy world the rule and the culprit are the same thing.</p>
+</div>
+<p>That should make us a little nervous. A rule is only as good as the world it was learned in. In our archive the culprit happens to be the yellowest, squarest thing on the pizza. But what if, in the old cases, something else always went along with the culprit? Then the rule he found might not be the one we hoped for, and we would never see it from his good scores. Keep that question in mind.</p>
+</div>
+<div id="case-notes" class="section level1">
+<h1>Case Notes</h1>
+<ul>
+<li>Trained only on verdicts, the attention inspector judges pizzas almost as well as anyone could, and usually points at the pineapple.</li>
+<li>Max pooling did just as well, and average pooling too once given enough time. Attention’s bonus here is that it comes with a readable set of weights.</li>
+<li>The student never learns what a pineapple is. He learns a rule: the more yellow and the more square, the more attention.</li>
+<li>Weights are relative. They show where the model looked, and are not a proof that something is guilty.</li>
+<li>This worked on a tidy invented world with one culprit and two measurements. Nothing here promises the same on real data: it has to be checked, and we could only check because we had the archive.</li>
+</ul>
+</div>
+<div id="next-time" class="section level1">
+<h1>Next Time</h1>
+<p>Remember the question we left hanging: what if the rule he found is not the one we hoped for?</p>
+<p>For now nobody suspects it. The inspector is celebrated, and the minister wants him on every street corner. But suppose that, in the old cases, every guilty pizza also happened to have ham on it. More than a century ago a horse called <a href="https://en.wikipedia.org/wiki/Clever_Hans">Clever Hans</a> seemed to do arithmetic, while he was really picking up tiny, unintended cues from the people asking. In <a href="/2026/12/18/clever-ham/">Clever Ham: Right Verdict, Wrong Evidence</a>, our star student learns a very similar trick.</p>
+</div>
