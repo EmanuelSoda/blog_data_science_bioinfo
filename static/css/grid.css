@@ -343,7 +343,10 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 
 /* numbers drifting behind the home page (static/js/site.js) */
 .numbers { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.numbers span { position: absolute; top: 0; color: var(--accent); opacity: .14; font-family: var(--sans); font-weight: 700; animation: drift linear infinite; }
+.numbers span { position: absolute; top: 0; color: var(--accent); opacity: .05; font-family: var(--sans); font-weight: 700; animation: drift linear infinite; }
+/* a whisper behind the content: lighter in light mode, where the purple shows more */
+:root[data-theme="dark"] .numbers span { opacity: .08; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .numbers span { opacity: .08; } }
 @keyframes drift { from { transform: translateY(105vh) rotate(-12deg); } to { transform: translateY(-10vh) rotate(12deg); } }
 @media (prefers-reduced-motion: reduce) { .numbers { display: none; } }
 

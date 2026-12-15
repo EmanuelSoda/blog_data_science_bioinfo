@@ -321,16 +321,20 @@ function say(en, it) { return document.documentElement.lang.indexOf('it') === 0 
     'Bayes', 'PCA', 'UMAP', 'bootstrap', 'entropy', 'regression', 'Markov chain'
   ];
   words.sort(function () { return Math.random() - 0.5; }); // a different mix on every visit
-  var count = innerWidth < 600 ? 12 : 28;
+  var count = innerWidth < 600 ? 6 : 12; // few, so the page stays calm
+  // Spread over the whole screen: every word gets its own column AND its own height, and words
+  // that sit side by side are far apart in height, so they never gather in one place.
+  var slots = [];
+  for (var j = 0; j < count; j++) slots.push(j);
+  slots.sort(function () { return Math.random() - 0.5; });
   for (var i = 0; i < count; i++) {
     var n = layer.appendChild(document.createElement('span'));
-    var seconds = 18 + Math.random() * 22;
+    var seconds = 30 + Math.random() * 6;
     n.textContent = words[i % words.length];
-    // one column each, nudged a little, so they never bunch up
-    n.style.left = ((i + Math.random() * 0.7) * 100 / count) + '%';
-    n.style.fontSize = (13 + Math.random() * 15) + 'px';
+    n.style.left = ((i + 0.15 + Math.random() * 0.4) * 100 / count) + '%';
+    n.style.fontSize = (13 + Math.random() * 11) + 'px';
     n.style.animationDuration = seconds + 's';
-    n.style.animationDelay = -Math.random() * seconds + 's';
+    n.style.animationDelay = -(slots[i] + Math.random() * 0.5) / count * seconds + 's';
   }
   document.body.appendChild(layer);
 })();
