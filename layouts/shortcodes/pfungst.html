@@ -1,0 +1,41 @@
+{{ $it := eq .Page.Language.Lang "it" }}
+<figure class="ph">
+<style>
+.ph { margin: 24px 0; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); font-family: var(--sans); }
+.ph h4 { margin: 0 0 10px; font-size: 1.0625rem; font-weight: 700; }
+.ph h4 + h4, .ph .ph-part + .ph-part { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+.ph .ph-row { display: flex; justify-content: space-between; gap: 12px; margin: 10px 0 6px; font-size: .9375rem; }
+.ph .ph-row b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ph .ph-dots { display: grid; grid-template-columns: repeat(31, 1fr); gap: 3px; }
+.ph .ph-dots i { aspect-ratio: 1; border-radius: 50%; border: 1.5px solid var(--muted); box-sizing: border-box; }
+.ph .no i:nth-child(-n+3) { border-color: #e0392f; background: #e0392f; }
+.ph .yes i:nth-child(-n+29) { border-color: #2a9d8f; background: #2a9d8f; }
+.ph .ph-bar { height: 16px; border-radius: 8px; background: color-mix(in srgb, var(--text) 10%, transparent); overflow: hidden; }
+.ph .ph-bar span { display: block; height: 100%; width: var(--w); border-radius: 8px; background: var(--c); transform-origin: left; }
+.ph figcaption { margin-top: 8px; font-size: .8125rem; color: var(--muted); text-align: left; }
+@media (max-width: 520px) { .ph .ph-dots { grid-template-columns: repeat(16, 1fr); } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ph .ph-dots i { animation: ph-pop linear both; animation-timeline: view(); animation-range: entry calc(20% + var(--i) * 4%) entry calc(60% + var(--i) * 4%); }
+    .ph .ph-bar span { animation: ph-grow linear both; animation-timeline: view(); animation-range: entry 50% cover 45%; }
+  }
+}
+@keyframes ph-pop { from { opacity: 0; transform: scale(.2); } to { opacity: 1; transform: none; } }
+@keyframes ph-grow { from { transform: scaleX(0); } to { transform: none; } }
+</style>
+<div class="ph-part">
+<h4>{{ if $it }}Chi faceva la domanda conosceva la somma?{{ else }}Did the person asking know the sum?{{ end }}</h4>
+<div class="ph-row"><span>{{ if $it }}Non la sapeva nessuno{{ else }}Nobody knew it{{ end }}</span><b>{{ if $it }}3 giuste su 31{{ else }}3 of 31 right{{ end }}</b></div>
+<div class="ph-dots no" role="img" aria-label="{{ if $it }}3 punti pieni su 31{{ else }}3 filled dots out of 31{{ end }}"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i><i style="--i:12"></i><i style="--i:13"></i><i style="--i:14"></i><i style="--i:15"></i><i style="--i:16"></i><i style="--i:17"></i><i style="--i:18"></i><i style="--i:19"></i><i style="--i:20"></i><i style="--i:21"></i><i style="--i:22"></i><i style="--i:23"></i><i style="--i:24"></i><i style="--i:25"></i><i style="--i:26"></i><i style="--i:27"></i><i style="--i:28"></i><i style="--i:29"></i><i style="--i:30"></i></div>
+<div class="ph-row"><span>{{ if $it }}La sapeva chi chiedeva{{ else }}The person asking knew it{{ end }}</span><b>{{ if $it }}29 giuste su 31{{ else }}29 of 31 right{{ end }}</b></div>
+<div class="ph-dots yes" role="img" aria-label="{{ if $it }}29 punti pieni su 31{{ else }}29 filled dots out of 31{{ end }}"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i><i style="--i:12"></i><i style="--i:13"></i><i style="--i:14"></i><i style="--i:15"></i><i style="--i:16"></i><i style="--i:17"></i><i style="--i:18"></i><i style="--i:19"></i><i style="--i:20"></i><i style="--i:21"></i><i style="--i:22"></i><i style="--i:23"></i><i style="--i:24"></i><i style="--i:25"></i><i style="--i:26"></i><i style="--i:27"></i><i style="--i:28"></i><i style="--i:29"></i><i style="--i:30"></i></div>
+<figcaption>{{ if $it }}Un punto pieno = una risposta giusta.{{ else }}One filled dot = one right answer.{{ end }}</figcaption>
+</div>
+<div class="ph-part">
+<h4>{{ if $it }}Hans poteva vedere chi chiedeva?{{ else }}Could Hans see the person asking?{{ end }}</h4>
+<div class="ph-row"><span>{{ if $it }}Lo vedeva{{ else }}He could see them{{ end }}</span><b>{{ if $it }}89% giuste{{ else }}89% right{{ end }}</b></div>
+<div class="ph-bar"><span style="--w:89%;--c:#2a9d8f"></span></div>
+<div class="ph-row"><span>{{ if $it }}Coi paraocchi: non lo vedeva{{ else }}Blinders on: he could not{{ end }}</span><b>{{ if $it }}6% giuste{{ else }}6% right{{ end }}</b></div>
+<div class="ph-bar"><span style="--w:6%;--c:#e0392f"></span></div>
+</div>
+</figure>

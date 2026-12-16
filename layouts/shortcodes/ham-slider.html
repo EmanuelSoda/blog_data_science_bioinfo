@@ -1,0 +1,68 @@
+{{ $it := eq .Page.Language.Lang "it" }}
+<figure class="hs" data-src="{{ "data/pineapple-ham.json" | relURL }}" aria-label="{{ if $it }}Aggiungi fette di prosciutto e guarda chi viene arrestato{{ else }}Add slices of ham and watch who gets arrested{{ end }}">
+<style>
+.hs { margin: 24px 0; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); font-family: var(--sans); }
+.hs svg { display: block; width: min(100%, 230px); margin: 0 auto 8px; }
+.hs label { display: block; text-align: center; font-weight: 600; font-size: 1rem; }
+.hs input[type="range"] { display: block; width: 100%; max-width: 420px; height: 44px; margin: 0 auto; accent-color: var(--accent); }
+.hs .hs-seg { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 4px 0 12px; }
+.hs button { min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 22px; background: transparent; color: var(--text); font: 600 .875rem var(--sans); cursor: pointer; }
+.hs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--card); }
+.hs button:focus-visible, .hs input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.hs .hs-law { margin: 0 0 12px !important; text-align: center !important; font-size: 1rem; }
+.hs .hs-row { margin-top: 10px; }
+.hs .hs-row div:first-child { display: flex; justify-content: space-between; gap: 12px; font-size: .9375rem; }
+.hs .hs-row b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hs .hs-bar { height: 12px; margin-top: 4px; border-radius: 6px; background: color-mix(in srgb, var(--text) 10%, transparent); overflow: hidden; }
+.hs .hs-bar i { display: block; height: 100%; width: 0; border-radius: 6px; transition: width .35s ease; }
+.hs .hs-note { margin: 12px 0 0 !important; text-align: center !important; font-size: .8125rem; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .hs .hs-bar i { transition: none; } }
+</style>
+<svg viewBox="0 0 200 200" role="img"></svg>
+<label><span class="hs-count"></span><input type="range" min="0" max="10" step="1" value="0"></label>
+<div class="hs-seg" role="group" aria-label="{{ if $it }}Ananas sulla pizza{{ else }}Pineapple on the pizza{{ end }}"><button type="button">{{ if $it }}Senza ananas{{ else }}No pineapple{{ end }}</button><button type="button">{{ if $it }}Un pezzo di ananas{{ else }}One piece of pineapple{{ end }}</button></div>
+<p class="hs-law"></p>
+<div class="hs-rows" aria-live="polite"></div>
+<p class="hs-note">{{ if $it }}Media di dieci ispettori, ciascuno su 1.000 pizze di quel tipo.{{ else }}Average of ten inspectors, each judging 1,000 pizzas of that kind.{{ end }}</p>
+<script>
+(function () {
+  var root = document.currentScript.parentNode, it = {{ if $it }}true{{ else }}false{{ end }};
+  var svg = root.querySelector('svg'), range = root.querySelector('input'), count = root.querySelector('.hs-count'), law = root.querySelector('.hs-law'), rows = root.querySelector('.hs-rows'), btns = root.querySelectorAll('button');
+  var T = it ? { ham: 'Fette di prosciutto: ', legal: 'La legge dice: <strong>legale</strong>.', guilty: 'La legge dice: <strong>illegale</strong>.', six: 'Addestrato sui fascicoli truccati dal prosciutto', fair: 'Addestrato su fascicoli onesti', of: ' su 100 arrestate', alt: function (k, p) { return 'Pizza con ' + k + ' fette di prosciutto' + (p ? ' e un pezzo di ananas' : ''); } }
+             : { ham: 'Slices of ham: ', legal: 'The law says: <strong>legal</strong>.', guilty: 'The law says: <strong>illegal</strong>.', six: 'Learned from the confounded files', fair: 'Learned from fair files', of: ' of 100 arrested', alt: function (k, p) { return 'Pizza with ' + k + ' slices of ham' + (p ? ' and one piece of pineapple' : ''); } };
+  var KINDS = [['six', '#e0392f'], ['fair', '#0f766e']], data = null, pine = 0;
+  var bars = KINDS.map(function (k) {
+    var d = document.createElement('div'); d.className = 'hs-row';
+    d.innerHTML = '<div><span>' + T[k[0]] + '</span><b></b></div><div class="hs-bar"><i style="background:' + k[1] + '"></i></div>';
+    rows.appendChild(d); return { value: d.querySelector('b'), fill: d.querySelector('i') };
+  });
+  function shape(tag, a) { var e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (var k in a) e.setAttribute(k, a[k]); svg.appendChild(e); }
+  function draw(k) {
+    svg.innerHTML = ''; svg.setAttribute('aria-label', T.alt(k, pine));
+    shape('circle', { cx: 100, cy: 100, r: 96, fill: '#c98a3d' }); shape('circle', { cx: 100, cy: 100, r: 85, fill: '#f6dd96' });
+    var veg = ['#d9402f', '#3f8f4a', '#fff3c4'];
+    for (var i = 0; i < 20; i++) {
+      var a = i * 2.39996, r = 17 * Math.sqrt(i + .5), x = 100 + r * Math.cos(a), y = 100 + r * Math.sin(a), spot = (i * 7) % 20;   // spread the ham over the pizza
+      if (spot < k) shape('rect', { x: x - 8, y: y - 8, width: 16, height: 16, rx: 3, fill: '#ee8fa0', stroke: '#1f2a44', 'stroke-width': 1.5 });
+      else if (pine && spot === 19) shape('path', { d: 'M' + x + ' ' + (y - 11) + 'L' + (x + 11) + ' ' + (y + 9) + 'L' + (x - 11) + ' ' + (y + 9) + 'Z', fill: '#ffd23f', stroke: '#1f2a44', 'stroke-width': 2 });
+      else shape('circle', { cx: x, cy: y, r: 7, fill: veg[i % 3], stroke: '#1f2a44', 'stroke-width': 1 });
+    }
+  }
+  function render() {
+    var k = +range.value;
+    count.textContent = T.ham + k;
+    range.setAttribute('aria-valuetext', T.ham + k);
+    law.innerHTML = pine ? T.guilty : T.legal;
+    Array.prototype.forEach.call(btns, function (b, i) { b.setAttribute('aria-pressed', i === pine ? 'true' : 'false'); });
+    draw(k);
+    if (!data) return;
+    KINDS.forEach(function (kind, i) { var p = Math.round(100 * data[kind[0]][pine ? 'guilty' : 'legal'][k]); bars[i].value.textContent = p + T.of; bars[i].fill.style.width = p + '%'; });
+  }
+  range.addEventListener('input', render);
+  Array.prototype.forEach.call(btns, function (b, i) { b.addEventListener('click', function () { pine = i; render(); }); });
+  render();
+  fetch(root.dataset.src, { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) { data = d; render(); })
+    .catch(function () { rows.textContent = it ? 'Non riesco a caricare i risultati.' : 'Could not load the results.'; });
+})();
+</script>
+</figure>
