@@ -206,7 +206,7 @@ Say the classifier’s dials are w = [1, −0.5] and b = −2 (made-up numbers, 
             pizza = h.amax(dim=-2)
         verdict = self.classifier(pizza)
         return verdict.squeeze(-1), weights.squeeze(-1)</code></pre>
-<p>Here is that class drawn out. These are the real numbers of one student after schooling (we send him to school in the next section). Choose the kind of inspector, which is the <code>pooling</code> switch above, pick a topping, and press Next to watch the numbers flow through the encoder, the attention, the pooling and the classifier.</p>
+<p>Here is that class drawn out. These are the real numbers of one student after schooling (we send him to school in the next section). Choose the kind of inspector, which is the <code>pooling</code> switch above, and press Next to watch a whole pizza flow through the encoder, the attention, the pooling and the classifier.</p>
 <p>{{< network-flow >}}</p>
 </div>
 <div id="how-he-learns" class="section level1">

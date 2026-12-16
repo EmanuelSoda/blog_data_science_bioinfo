@@ -232,7 +232,7 @@ class PineapplePolice(nn.Module):
         return verdict.squeeze(-1), weights.squeeze(-1)
 ```
 
-Here is that class drawn out. These are the real numbers of one student after schooling (we send him to school in the next section). Choose the kind of inspector, which is the `pooling` switch above, pick a topping, and press Next to watch the numbers flow through the encoder, the attention, the pooling and the classifier.
+Here is that class drawn out. These are the real numbers of one student after schooling (we send him to school in the next section). Choose the kind of inspector, which is the `pooling` switch above, and press Next to watch a whole pizza flow through the encoder, the attention, the pooling and the classifier.
 
 `r blogdown::shortcode_html("network-flow")`
 
