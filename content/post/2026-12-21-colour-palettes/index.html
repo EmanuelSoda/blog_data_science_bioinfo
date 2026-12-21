@@ -1,0 +1,134 @@
+---
+title: "Can Everyone Read Your Colours?"
+author: "Emanuel Soda"
+date: "2026-12-21"
+slug: "colour-palettes"
+draft: true
+authors:
+- Emanuel Soda
+description: "One plot, seen with colour blindness and in grey, and three kinds of palette that help."
+categories: []
+tags:
+- visualisation
+- ggplot2
+- R
+short:
+- "Can every reader tell the colours in your plot apart?"
+- "Take one plot, simulate colour blindness and grey printing, then change the colours."
+- "Not with ggplot's defaults. Pick a safe palette, and never let colour work alone."
+editor_options:
+  chunk_output_type: console
+---
+
+
+
+<p>You make a plot with five colours. To you they are five clearly different things. But about one man in twelve of European descent has a form of colour blindness, and some readers will print your page in black and white. What do <em>they</em> see?</p>
+<div class="guess" role="group" aria-label="Guess first" hidden="">
+<p class="guess-q">
+<strong>Guess first</strong> With ggplot’s default colours, which two of these grounds look almost the same to a red-green colour-blind reader?
+</p>
+<div class="guess-options">
+<button type="button" aria-pressed="false">
+Flat and wet
+</button>
+<button type="button" data-ok aria-pressed="false">
+Sandy and wet
+</button>
+<button type="button" aria-pressed="false">
+Hill and sandy
+</button>
+</div>
+<p class="guess-a" role="status" hidden>
+Sandy and wet: both turn into nearly the same blue.
+</p>
+</div>
+<div id="the-plot" class="section level1">
+<h1>The plot</h1>
+<p>We use the speeds from <a href="/2022/08/03/vehicle-speed-on-different-grounds/">the vehicle speed post</a>: one dot per speed, coloured by the ground.</p>
+<pre class="r"><code>library(&quot;tidyverse&quot;)
+library(&quot;colorspace&quot;)  # to simulate what other readers see
+source(&quot;../../../R/blog_theme.R&quot;)
+
+frac &lt;- readxl::read_excel(&quot;../../../Data/speed.xlsx&quot;) %&gt;%
+  pivot_longer(c(Bike, Skateboard, Rollers), names_to = &quot;vehicle&quot;, values_to = &quot;speed&quot;) %&gt;%
+  na.omit()
+
+# a boxed frame and no gridlines
+boxed &lt;- theme_blog() +
+  theme(panel.grid = element_blank(), panel.border = element_rect(fill = NA, colour = &quot;grey30&quot;))
+
+grounds &lt;- c(&quot;flat&quot;, &quot;hill&quot;, &quot;rock&quot;, &quot;sandy&quot;, &quot;wet&quot;)
+default &lt;- setNames(scales::hue_pal()(5), grounds)  # what ggplot picks by itself
+
+speed_plot &lt;- function(colours) {
+  ggplot(frac, aes(speed, vehicle, colour = ground)) +
+    geom_point(position = position_jitter(height = .25, seed = 1), size = 1.6) +
+    scale_colour_manual(values = colours) +
+    labs(x = &quot;Speed&quot;, y = NULL, colour = &quot;Ground&quot;) +
+    boxed
+}</code></pre>
+<pre class="r"><code>speed_plot(default)</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/default-1.png" alt="Speeds of bike, rollers and skateboard as dots in ggplot's five default colours." width="90%" style="display: block; margin: auto;" /></p>
+</div>
+<div id="the-same-plot-other-eyes" class="section level1">
+<h1>The same plot, other eyes</h1>
+<p><code>deutan()</code> turns each colour into what someone with the most common red-green colour blindness sees.</p>
+<pre class="r"><code>speed_plot(setNames(deutan(default), grounds))</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/deutan-1.png" alt="The same plot as seen with red-green colour blindness: sandy and wet are both blue, and the other three are olive and grey." width="90%" style="display: block; margin: auto;" /></p>
+<p>Five colours have become two families: blues and olives. Now in black and white:</p>
+<pre class="r"><code>speed_plot(setNames(desaturate(default), grounds))</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/grey-1.png" alt="The same plot in grey: all dots have the same shade and the grounds cannot be told apart." width="90%" style="display: block; margin: auto;" /></p>
+<p>All one grey. ggplot’s default colours differ in hue but are equally light, so without hue there is nothing left.</p>
+</div>
+<div id="three-kinds-of-palette" class="section level1">
+<h1>Three kinds of palette</h1>
+<p>The right colours depend on what they have to say.</p>
+<ul>
+<li><strong>Separate groups</strong>, with no order, need colours that are clearly different.</li>
+<li><strong>Low to high</strong> needs one path from light to dark.</li>
+<li><strong>Two directions from a middle</strong>, such as below and above zero, needs two colours that meet in a pale centre.</li>
+</ul>
+<pre class="r"><code># draws named lists of colours as rows of tiles
+swatches &lt;- function(rows) {
+  d &lt;- imap_dfr(rows, ~ tibble(row = .y, i = seq_along(.x), colour = .x))
+  ggplot(d, aes(i, factor(row, rev(names(rows))), fill = colour)) +
+    geom_tile(width = .9, height = .75) +
+    scale_fill_identity() +
+    labs(x = NULL, y = NULL) +
+    boxed + theme(axis.text.x = element_blank(), axis.ticks = element_blank())
+}</code></pre>
+<pre class="r"><code>swatches(list(
+  &quot;Groups&quot; = unname(palette.colors(8, &quot;Okabe-Ito&quot;))[-1],
+  &quot;Low to high&quot; = rev(hcl.colors(7, &quot;viridis&quot;)),
+  &quot;Two directions&quot; = hcl.colors(7, &quot;Blue-Red 3&quot;)
+))</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/kinds-1.png" alt="Three rows of seven tiles: distinct colours for groups, yellow to dark violet for low to high, and blue to red through a pale middle." width="90%" style="display: block; margin: auto;" /></p>
+</div>
+<div id="a-safer-choice" class="section level1">
+<h1>A safer choice</h1>
+<p>Our grounds are separate groups. <strong>Okabe-Ito</strong> is a palette made to survive colour blindness, and it comes with R. We take five of its colours and leave out the yellow, which is faint on white.</p>
+<pre class="r"><code>safe &lt;- setNames(c(&quot;#000000&quot;, &quot;#E69F00&quot;, &quot;#56B4E9&quot;, &quot;#009E73&quot;, &quot;#0072B2&quot;), grounds)</code></pre>
+<pre class="r"><code>swatches(list(
+  &quot;Default&quot; = unname(default),
+  &quot;Default, colour blind&quot; = deutan(unname(default)),
+  &quot;Okabe-Ito&quot; = unname(safe),
+  &quot;Okabe-Ito, colour blind&quot; = deutan(unname(safe))
+))</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/compare-1.png" alt="Rows of five tiles comparing the default and Okabe-Ito colours, normal and with colour blindness. With colour blindness the default's last two tiles look alike; the Okabe-Ito tiles stay different." width="90%" style="display: block; margin: auto;" /></p>
+</div>
+<div id="do-not-rely-on-colour-alone" class="section level1">
+<h1>Do not rely on colour alone</h1>
+<p>Even good colours can end up looking alike in grey. So give each ground its own row and write its name there. Colour then only helps, and nothing is lost without it.</p>
+<pre class="r"><code>ggplot(frac, aes(speed, fct_rev(ground), colour = ground)) +
+  geom_point(position = position_jitter(height = .18, seed = 1), size = 1.3, show.legend = FALSE) +
+  scale_colour_manual(values = safe) +
+  facet_wrap(~vehicle, ncol = 1) +
+  labs(x = &quot;Speed&quot;, y = NULL) +
+  boxed</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/final-1.png" alt="Three panels, one per vehicle, with each ground on its own labelled row and dots in Okabe-Ito colours." width="90%" style="display: block; margin: auto;" /></p>
+<div class="defbox">
+<p>
+<strong>Take home.</strong> Choose the palette by what the colours mean, look at your plot in grey, and let position or labels say the same thing as colour.
+</p>
+</div>
+</div>

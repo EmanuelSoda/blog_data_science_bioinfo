@@ -1,0 +1,122 @@
+---
+title: "I tuoi colori li leggono tutti?"
+author: "Emanuel Soda"
+date: "2026-12-21"
+slug: "colour-palettes"
+draft: true
+authors:
+- Emanuel Soda
+description: "Un grafico visto da chi è daltonico e in bianco e nero, e tre tipi di palette che aiutano."
+categories: []
+tags:
+- visualizzazione
+- ggplot2
+- R
+short:
+- "Ogni lettore riesce a distinguere i colori del tuo grafico?"
+- "Prendiamo un grafico, simuliamo il daltonismo e la stampa in grigio, poi cambiamo i colori."
+- "Non con i colori di default di ggplot. Scegli una palette sicura e non affidarti solo al colore."
+editor_options:
+  chunk_output_type: console
+---
+
+
+
+<p>Fai un grafico con cinque colori. Per te sono cinque cose chiaramente diverse. Ma circa un uomo su dodici di origine europea ha una forma di daltonismo, e qualcuno stamperà la tua pagina in bianco e nero. Che cosa vedono <em>loro</em>?</p>
+<div class="guess" role="group" aria-label="Prova a indovinare" hidden="">
+<p class="guess-q"><strong>Prova a indovinare</strong> Con i colori di default di ggplot, quali due di questi terreni sembrano quasi uguali a chi è daltonico per il rosso e il verde?</p>
+<div class="guess-options">
+<button type="button" aria-pressed="false">Piano e bagnato</button>
+<button type="button" data-ok aria-pressed="false">Sabbia e bagnato</button>
+<button type="button" aria-pressed="false">Collina e sabbia</button>
+</div>
+<p class="guess-a" role="status" hidden>Sabbia e bagnato: diventano tutti e due quasi lo stesso blu.</p>
+</div>
+<div id="the-plot" class="section level1">
+<h1>Il grafico</h1>
+<p>Usiamo le velocità del <a href="/it/2022/08/03/vehicle-speed-on-different-grounds/">post sulla velocità dei mezzi</a>: un punto per ogni velocità, colorato in base al terreno.</p>
+<pre class="r"><code>library(&quot;tidyverse&quot;)
+library(&quot;colorspace&quot;)  # to simulate what other readers see
+source(&quot;../../../R/blog_theme.R&quot;)
+
+frac &lt;- readxl::read_excel(&quot;../../../Data/speed.xlsx&quot;) %&gt;%
+  pivot_longer(c(Bike, Skateboard, Rollers), names_to = &quot;vehicle&quot;, values_to = &quot;speed&quot;) %&gt;%
+  na.omit()
+
+# a boxed frame and no gridlines
+boxed &lt;- theme_blog() +
+  theme(panel.grid = element_blank(), panel.border = element_rect(fill = NA, colour = &quot;grey30&quot;))
+
+grounds &lt;- c(&quot;flat&quot;, &quot;hill&quot;, &quot;rock&quot;, &quot;sandy&quot;, &quot;wet&quot;)
+default &lt;- setNames(scales::hue_pal()(5), grounds)  # what ggplot picks by itself
+
+speed_plot &lt;- function(colours) {
+  ggplot(frac, aes(speed, vehicle, colour = ground)) +
+    geom_point(position = position_jitter(height = .25, seed = 1), size = 1.6) +
+    scale_colour_manual(values = colours) +
+    labs(x = &quot;Speed&quot;, y = NULL, colour = &quot;Ground&quot;) +
+    boxed
+}</code></pre>
+<pre class="r"><code>speed_plot(default)</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/default-1.png" alt="Velocità di bici, pattini e skateboard come punti nei cinque colori di default di ggplot." width="90%" style="display: block; margin: auto;" /></p>
+</div>
+<div id="the-same-plot-other-eyes" class="section level1">
+<h1>Lo stesso grafico, altri occhi</h1>
+<p><code>deutan()</code> trasforma ogni colore in quello che vede chi ha la forma più comune di daltonismo per rosso e verde.</p>
+<pre class="r"><code>speed_plot(setNames(deutan(default), grounds))</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/deutan-1.png" alt="Lo stesso grafico visto con il daltonismo per rosso e verde: sabbia e bagnato sono blu, gli altri tre oliva e grigio." width="90%" style="display: block; margin: auto;" /></p>
+<p>Cinque colori sono diventati due famiglie: i blu e i verde oliva. Ora in bianco e nero:</p>
+<pre class="r"><code>speed_plot(setNames(desaturate(default), grounds))</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/grey-1.png" alt="Lo stesso grafico in grigio: tutti i punti hanno la stessa tonalità e i terreni non si distinguono." width="90%" style="display: block; margin: auto;" /></p>
+<p>Un unico grigio. I colori di default di ggplot cambiano tinta ma hanno la stessa luminosità, quindi senza tinta non resta niente.</p>
+</div>
+<div id="three-kinds-of-palette" class="section level1">
+<h1>Tre tipi di palette</h1>
+<p>I colori giusti dipendono da che cosa devono dire.</p>
+<ul>
+<li><strong>Gruppi separati</strong>, senza un ordine, vogliono colori nettamente diversi.</li>
+<li><strong>Dal basso all’alto</strong> vuole un unico percorso dal chiaro allo scuro.</li>
+<li><strong>Due direzioni da un centro</strong>, come sotto e sopra lo zero, vuole due colori che si incontrano in un centro pallido.</li>
+</ul>
+<pre class="r"><code># draws named lists of colours as rows of tiles
+swatches &lt;- function(rows) {
+  d &lt;- imap_dfr(rows, ~ tibble(row = .y, i = seq_along(.x), colour = .x))
+  ggplot(d, aes(i, factor(row, rev(names(rows))), fill = colour)) +
+    geom_tile(width = .9, height = .75) +
+    scale_fill_identity() +
+    labs(x = NULL, y = NULL) +
+    boxed + theme(axis.text.x = element_blank(), axis.ticks = element_blank())
+}</code></pre>
+<pre class="r"><code>swatches(list(
+  &quot;Groups&quot; = unname(palette.colors(8, &quot;Okabe-Ito&quot;))[-1],
+  &quot;Low to high&quot; = rev(hcl.colors(7, &quot;viridis&quot;)),
+  &quot;Two directions&quot; = hcl.colors(7, &quot;Blue-Red 3&quot;)
+))</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/kinds-1.png" alt="Tre righe di sette tessere: colori distinti per i gruppi, dal giallo al viola scuro dal basso all’alto, e dal blu al rosso passando per un centro pallido." width="90%" style="display: block; margin: auto;" /></p>
+</div>
+<div id="a-safer-choice" class="section level1">
+<h1>Una scelta più sicura</h1>
+<p>I nostri terreni sono gruppi separati. <strong>Okabe-Ito</strong> è una palette pensata per resistere al daltonismo, ed è già inclusa in R. Prendiamo cinque dei suoi colori e lasciamo fuori il giallo, che sul bianco si vede poco.</p>
+<pre class="r"><code>safe &lt;- setNames(c(&quot;#000000&quot;, &quot;#E69F00&quot;, &quot;#56B4E9&quot;, &quot;#009E73&quot;, &quot;#0072B2&quot;), grounds)</code></pre>
+<pre class="r"><code>swatches(list(
+  &quot;Default&quot; = unname(default),
+  &quot;Default, colour blind&quot; = deutan(unname(default)),
+  &quot;Okabe-Ito&quot; = unname(safe),
+  &quot;Okabe-Ito, colour blind&quot; = deutan(unname(safe))
+))</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/compare-1.png" alt="Righe di cinque tessere che confrontano i colori di default e Okabe-Ito, normali e con daltonismo. Con il daltonismo le ultime due tessere di default si assomigliano; quelle di Okabe-Ito restano diverse." width="90%" style="display: block; margin: auto;" /></p>
+</div>
+<div id="do-not-rely-on-colour-alone" class="section level1">
+<h1>Non affidarti solo al colore</h1>
+<p>Anche dei buoni colori possono risultare simili in grigio. Perciò diamo a ogni terreno la sua riga e ci scriviamo il nome. Così il colore aiuta soltanto, e senza non si perde niente.</p>
+<pre class="r"><code>ggplot(frac, aes(speed, fct_rev(ground), colour = ground)) +
+  geom_point(position = position_jitter(height = .18, seed = 1), size = 1.3, show.legend = FALSE) +
+  scale_colour_manual(values = safe) +
+  facet_wrap(~vehicle, ncol = 1) +
+  labs(x = &quot;Speed&quot;, y = NULL) +
+  boxed</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/final-1.png" alt="Tre riquadri, uno per mezzo, con ogni terreno sulla sua riga etichettata e punti nei colori Okabe-Ito." width="90%" style="display: block; margin: auto;" /></p>
+<div class="defbox">
+<p><strong>Da ricordare.</strong> Scegli la palette in base a che cosa significano i colori, guarda il grafico in grigio, e fai dire alla posizione o alle etichette la stessa cosa del colore.</p>
+</div>
+</div>

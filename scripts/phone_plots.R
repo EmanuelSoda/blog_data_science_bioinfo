@@ -19,7 +19,8 @@ heights <- list(
   "2024-01-07-can-you-fold-all-your-socks" = c(),
   "2026-12-13-map-of-films" = c(),
   # same shape as the wide pictures: height = 4.2 * wide height / 6
-  "2027-03-01-datasaurus" = c("bars" = 2.8, "points" = 2.03, "all" = 6.44, "violins" = 2.8)
+  "2027-03-01-datasaurus" = c("bars" = 2.8, "points" = 2.03, "all" = 6.44, "violins" = 2.8),
+  "2026-12-21-colour-palettes" = c("default" = 2.8, "deutan" = 2.8, "grey" = 2.8, "kinds" = 1.68, "compare" = 1.96, "final" = 4.2)
 )
 
 # Figures from code that does not give the same result twice (NMF, UMAP). A redraw could say

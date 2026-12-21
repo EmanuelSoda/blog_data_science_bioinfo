@@ -5,6 +5,7 @@
   var MIL = /multiple instance learning|\bMIL\b|pineapple police|polizia dell.ananas|inspector attention|ispettor[e] attenzione/i;
   var XMAS = /christmas tree|albero di natale/i;
   var DINO = /datasaur/i;
+  var PAL = /colou?r[- ]blind|daltonic|daltonism/i;
   var SOCKS = /\bsocks?\b|calzin/i;
   var G = [
     // before plain 'regression', so the two words are explained together
@@ -81,6 +82,9 @@
     ['standard deviation', 'How far the values usually sit from their average.', 'deviazione standard', 'Quanto i valori stanno di solito lontani dalla loro media.', DINO],
     ['correlation', 'A number from -1 to 1: how closely two things rise together along a straight line.', 'correlazion[ei]', 'Un numero da -1 a 1: quanto due cose crescono insieme lungo una retta.', DINO],
     ['(?:half )?(?:a )?violins?', 'A smooth outline of where values pile up: wide means many.', '(?:mezzo )?violin[oi]', 'Un profilo liscio che mostra dove si addensano i valori: largo vuol dire tanti.', DINO],
+    ['colou?r[- ]blind(?:ness)?', 'Seeing some colours as alike, most often reds and greens.', 'daltonic[oi]|daltonismo', 'Vedere simili alcuni colori, più spesso rossi e verdi.', PAL],
+    ['palettes?', 'The set of colours a picture draws from.', 'palette', 'L\'insieme dei colori da cui un disegno attinge.', PAL],
+    ['hue', 'What we call the colour itself, such as red or blue, apart from how light it is.', 'tinta', 'Il colore in sé, come rosso o blu, a parte quanto è chiaro.', PAL],
     ['vibe coding', 'Saying in plain words what you want, and letting an AI write the code.', 'vibe coding', 'Dire a parole cosa vuoi e lasciare che un\'IA scriva il codice.', XMAS],
     ['layers?', 'One sheet of drawing in a ggplot. Each new one is painted on top of the others.', 'livell[oi]', 'Un foglio di disegno in ggplot. Ogni nuovo foglio si dipinge sopra gli altri.', XMAS],
     ['polygons?', 'A flat shape made by joining points with straight lines and closing the outline.', 'poligon[oi]', 'Una figura piatta: si uniscono dei punti con segmenti e si chiude il contorno.', XMAS],

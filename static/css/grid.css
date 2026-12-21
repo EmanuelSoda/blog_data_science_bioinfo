@@ -868,3 +868,7 @@ dialog.zoom img { border-radius: var(--r); box-shadow: 0 0 0 8px #ffffff24, 0 0 
 .article-content .ins-same caption { font-size: 1.0625rem; font-weight: 600; color: inherit; }
 .article-content .ins-same th:not(:first-child), .article-content .ins-same td:not(:first-child) { text-align: center; }
 .article-content .ins-same td span { display: block; padding: 3px 0; border-radius: 999px; background: rgba(124, 108, 240, .2); font-weight: 600; }
+/* colour palettes: the circles rise one after another */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="colour-palettes"] circle { animation-name: dino-hop; }
+}
