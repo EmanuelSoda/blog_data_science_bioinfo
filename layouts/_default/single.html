@@ -52,8 +52,8 @@
            A 3D plot, heatmap or histogram would need this line removed. */}}
       {{ $body := replaceRE `src="[^"]*plotly-latest\.min\.js"` `src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.25.2/plotly-basic.min.js"` .Content }}
       {{/* phones: a picture with a narrow twin in static/images/phone/<post folder>/ is swapped for it */}}
-      {{ with .File }}{{ range findRE `<img src="[^"]+\.png"[^>]*>` $body | uniq }}
-        {{ $twin := print "images/phone/" $.File.ContentBaseName "/" (path.Base (index (split . `"`) 1)) }}
+      {{ with .File }}{{ range findRE `<img\s[^>]*?src="[^"]+\.png"[^>]*>` $body | uniq }}
+        {{ $twin := print "images/phone/" $.File.ContentBaseName "/" (path.Base (index (split (index (split . `src="`) 1) `"`) 0)) }}
         {{ if fileExists (print "static/" $twin) }}
           {{ $body = replace $body . (printf `<picture><source media="(max-width: 599px)" srcset="%s">%s</picture>` (relURL $twin) .) }}
         {{ end }}

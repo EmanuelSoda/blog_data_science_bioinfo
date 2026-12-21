@@ -1,10 +1,11 @@
-"""Phone versions of the Pineapple Police plots, drawn from each post's own code.
+"""Phone versions of the plots in the Python posts, drawn from each post's own code.
 
-Run after re-knitting a post:  python scripts/phone_plots.py
+Run after re-knitting a post:  python scripts/phone_plots.py [part of a post folder name ...]
+The R posts have their own script, scripts/phone_plots.R.
 Writes static/images/phone/<post folder>/<same file name as the wide picture>.
 layouts/_default/single.html shows them instead of the wide ones on narrow screens.
 """
-import importlib.util, json, os, re, sys, tempfile
+import importlib.util, json, os, re, shutil, sys, tempfile
 
 # Recent macOS refuses conda's libgfortran; scipy ships a good copy. The path is only read at
 # start-up, so set it and start again.
@@ -44,6 +45,19 @@ PART2 = {
 PART3 = {"ham-curve": [("figsize=(7.5, 4.8)", f"figsize=({W}, 4.8)"),
                        ('loc="center right", bbox_to_anchor=(1, 0.55)', 'loc="upper left"'), ("fontsize=11,", "fontsize=10,")]}
 
+# The other Python posts. "" stands for the chunk without a name.
+ISLANDS = {
+    "Island": [("figsize=(10, 10)", f"figsize=({W}, {W})"), ("fontsize=20", "fontsize=12")],
+    "vis": [("figsize=(10, 10)", f"figsize=({W}, {W})")],
+    "": [("plt.figure()", f"plt.figure(figsize=({W}, 3.6))")],
+}
+TRANSPORT = {
+    "toy_vis": [("plt.subplots(1, 3, figsize=(15, 4))", f"plt.subplots(3, 1, figsize=({W}, 10.5))")],
+    **{name: [("figsize=(7, 6)", f"figsize=({W}, 4.4)")] for name in ("sim_vis", "coupling_vis", "fate_vis")},
+}
+RANDOMISATION = {"plot": [("fig, ax = plt.subplots()", f"fig, ax = plt.subplots(figsize=({W}, 5.0))"),
+                          ("fontsize=11.5, va=", "fontsize=9.5, va="), ("fontsize=12, labelcolor", "fontsize=9.5, labelcolor"), ("end + 0.028", "end + 0.036")]}
+
 
 def fit(fig, text, size):
     """Shrink a title until it ends inside the picture."""
@@ -72,13 +86,16 @@ def run(post, swaps, after=None):
 
     scope = {"keep": keep}
     src = open(os.path.join(folder, "index.Rmd"), encoding="utf-8").read()
-    for chunk, code in re.findall(r"^```\{python ([\w-]+)[^}]*\}\n(.*?)^```$", src, re.S | re.M):
+    for chunk, options, code in re.findall(r"^```\{python ?([\w-]*)([^}]*)\}\n(.*?)^```$", src, re.S | re.M):
+        if "eval=FALSE" in options:
+            continue
         for old, new in swaps.get(chunk, []):
             assert old in code, (post, chunk, old)
             code = code.replace(old, new)
 
         def show(chunk=chunk):
-            found = re.search(rf"figure-html/({chunk}-\d+\.png)", html)
+            label = chunk or r"unnamed-chunk-\d+"
+            found = re.search(rf"figure-html/({label}-\d+\.png)", html)
             if chunk in swaps and found:
                 keep(found.group(1))
                 if chunk == "scatter":  # the hover cards need to know where the dots are now
@@ -186,6 +203,9 @@ if __name__ == "__main__":
     os.makedirs(os.path.join(scratch, "static/images/pineapple"))
     os.makedirs(os.path.join(scratch, "static/data"))
     os.makedirs(os.path.join(scratch, "a/b/c"))
+    for folder in ("R", "Data"):
+        if os.path.isdir(os.path.join(ROOT, folder)):
+            shutil.copytree(os.path.join(ROOT, folder), os.path.join(scratch, folder))
     os.chdir(os.path.join(scratch, "a/b/c"))  # so the posts' own savefig calls land in the scratch folder
     def ham(g, out):
         # the Italian ham curve: the post's own function, narrowed like the English one
@@ -195,6 +215,12 @@ if __name__ == "__main__":
         plt.close(fig)
         part3_dots(g, out)
 
-    run("2026-12-14-pineapple-police", PART1)
-    run("2026-12-16-pay-attention-to-the-pineapple", PART2)
-    run("2026-12-18-clever-ham", PART3, ham)
+    for post, swaps, after in [
+            ("2025-12-22-king-markov-and-his-island-kingdom", ISLANDS, None),
+            ("2026-06-16-optimal-transport-from-monge-to-single-cells", TRANSPORT, None),
+            ("2026-12-12-mendelian-randomisation-hdl", RANDOMISATION, None),
+            ("2026-12-14-pineapple-police", PART1, None),
+            ("2026-12-16-pay-attention-to-the-pineapple", PART2, None),
+            ("2026-12-18-clever-ham", PART3, ham)]:
+        if len(sys.argv) == 1 or any(word in post for word in sys.argv[1:]):
+            run(post, swaps, after)

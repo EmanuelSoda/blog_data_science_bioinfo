@@ -41,8 +41,9 @@ If this guide and the existing posts disagree, say so and ask.
 - A drawing that shows the same things twice has the same kinds and counts on both sides.
 - Try a new plot design as an image first. Put it in the post once the author likes it.
 - Phones get their own narrow version in `static/images/phone/<post folder>/`, with the same file name
-  as the wide picture. After re-knitting a Pineapple Police post, run `python scripts/phone_plots.py`
-  and look at the results. Other posts do not have phone versions yet.
+  as the wide picture. After re-knitting a Python post, run `python scripts/phone_plots.py`
+  and look at the results. Other Python posts use the same script; R posts use
+  `Rscript scripts/phone_plots.R`. Plots that come out differently on every run keep the wide picture.
 
 ## Building
 
