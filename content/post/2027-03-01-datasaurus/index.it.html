@@ -1,0 +1,193 @@
+---
+title: "Stessi numeri, e un dinosauro"
+author: "Emanuel Soda"
+date: "2027-03-01"
+slug: "datasaurus"
+draft: false
+authors:
+- Emanuel Soda
+description: "Tredici insiemi di punti hanno quasi le stesse medie, dispersioni e correlazione. Uno è un dinosauro."
+categories: []
+tags:
+- visualizzazione
+- ggplot2
+- R
+short:
+- "Se due insiemi di punti hanno gli stessi numeri riassuntivi, sono fatti allo stesso modo?"
+- "Disegniamo il Datasaurus Dozen: prima come barre delle medie, poi punto per punto."
+- "No. Gli stessi numeri possono nascondere un dinosauro, una stella o un bersaglio."
+editor_options:
+  chunk_output_type: console
+---
+
+
+
+<p>Qualcuno ti passa tre insiemi di punti. Chiedi come sono fatti e ti risponde con le medie. Le tre risposte sono uguali. Quindi i tre insiemi sono uguali, giusto?</p>
+<div class="guess" role="group" aria-label="Prova a indovinare" hidden="">
+<p class="guess-q"><strong>Prova a indovinare</strong> Tre insiemi di punti hanno le stesse medie. Che cosa disegnerà uno di loro?</p>
+<div class="guess-options">
+<button type="button" aria-pressed="false">Una linea retta</button>
+<button type="button" data-ok aria-pressed="false">Un dinosauro</button>
+<button type="button" aria-pressed="false">La stessa nuvola degli altri</button>
+</div>
+<p class="guess-a" role="status" hidden>Un dinosauro. Gli altri due disegnano una stella e un bersaglio.</p>
+</div>
+<div id="the-data" class="section level1">
+<h1>I dati</h1>
+<p>I punti sono già pronti nel pacchetto <code>datasauRus</code>. Ogni riga è un punto: il nome del suo insieme, poi <code>x</code> e <code>y</code>. Teniamo tre insiemi e ne nascondiamo i nomi dietro delle lettere.</p>
+<pre class="r"><code>library(&quot;tidyverse&quot;)
+library(&quot;datasauRus&quot;)
+source(&quot;../../../R/blog_theme.R&quot;)
+
+three &lt;- datasaurus_dozen %&gt;%
+  filter(dataset %in% c(&quot;dino&quot;, &quot;star&quot;, &quot;bullseye&quot;)) %&gt;%
+  mutate(set = recode(dataset, dino = &quot;A&quot;, star = &quot;B&quot;, bullseye = &quot;C&quot;))</code></pre>
+<pre class="r"><code># a boxed frame and no gridlines, for every plot below
+boxed &lt;- theme_blog() +
+  theme(panel.grid = element_blank(), panel.border = element_rect(fill = NA, colour = &quot;grey30&quot;))
+
+# a readable name and a colour of its own for every set
+shape_names &lt;- c(dino = &quot;Dinosaur&quot;, star = &quot;Star&quot;, bullseye = &quot;Bullseye&quot;, circle = &quot;Circle&quot;,
+  x_shape = &quot;Cross&quot;, dots = &quot;Nine dots&quot;, h_lines = &quot;Flat lines&quot;, v_lines = &quot;Upright lines&quot;,
+  slant_up = &quot;Rising lines&quot;, slant_down = &quot;Falling lines&quot;, high_lines = &quot;Two bands&quot;,
+  wide_lines = &quot;Two columns&quot;, away = &quot;Gappy cloud&quot;)
+shape_colours &lt;- c(&quot;#4a3fd6&quot;, &quot;#e0392f&quot;, &quot;#2a9d8f&quot;, &quot;#e9a100&quot;, &quot;#d45d9e&quot;, &quot;#3b82c4&quot;, &quot;#7a9e3a&quot;,
+  &quot;#8b5e3c&quot;, &quot;#1f2a44&quot;, &quot;#8a8fa3&quot;, &quot;#c2650a&quot;, &quot;#a21caf&quot;, &quot;#0e7490&quot;)
+names(shape_colours) &lt;- names(shape_names)
+# A, B and C keep the colours of their shapes
+set_colours &lt;- c(A = &quot;#4a3fd6&quot;, B = &quot;#e0392f&quot;, C = &quot;#2a9d8f&quot;)</code></pre>
+</div>
+<div id="first-only-the-averages" class="section level1">
+<h1>Prima, solo le medie</h1>
+<p>Un grafico a barre dell’altezza media, <code>y</code>, è il disegno più veloce che ci sia.</p>
+<pre class="r"><code>three %&gt;%
+  group_by(set) %&gt;%
+  summarise(mean_y = mean(y)) %&gt;%
+  ggplot(aes(set, mean_y, fill = set)) +
+  geom_col(width = .6, show.legend = FALSE) +
+  scale_fill_manual(values = set_colours) +
+  geom_text(aes(label = sprintf(&quot;%.1f&quot;, mean_y)), vjust = -.5, fontface = &quot;bold&quot;, size = 5) +
+  scale_y_continuous(limits = c(0, 58)) +
+  labs(x = NULL, y = &quot;Average y&quot;) +
+  boxed</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/bars-1.png" alt="Tre barre per gli insiemi A, B e C, tutte della stessa altezza, con l’etichetta 47.8." width="90%" style="display: block; margin: auto;" /></p>
+<p>Tre barre uguali. Possiamo essere più scrupolosi e aggiungere la media di <code>x</code>, quanto sono sparsi i punti (la <em>deviazione standard</em>) e se <code>x</code> e <code>y</code> crescono insieme (la <em>correlazione</em>).</p>
+<div class="ins ins-bars ins-words ins-same">
+<table>
+<caption>
+Tre insiemi, gli stessi numeri
+</caption>
+<thead>
+<tr>
+<th>
+Riassunto
+</th>
+<th>
+A
+</th>
+<th>
+B
+</th>
+<th>
+C
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Media di x
+</td>
+<td colspan="3">
+<span>54.3</span>
+</td>
+</tr>
+<tr>
+<td>
+Media di y
+</td>
+<td colspan="3">
+<span>47.8</span>
+</td>
+</tr>
+<tr>
+<td>
+Dispersione di x
+</td>
+<td colspan="3">
+<span>16.8</span>
+</td>
+</tr>
+<tr>
+<td>
+Dispersione di y
+</td>
+<td colspan="3">
+<span>26.9</span>
+</td>
+</tr>
+<tr>
+<td>
+Correlazione
+</td>
+<td>
+−0.06
+</td>
+<td>
+−0.06
+</td>
+<td>
+−0.07
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Medie e dispersioni coincidono fino al primo decimale. Le correlazioni sono tutte vicine a zero. Sulla carta, sono tre gemelli.</p>
+</div>
+<div id="now-every-point" class="section level1">
+<h1>Ora, tutti i punti</h1>
+<p><code>geom_point()</code> disegna ogni riga, e <code>facet_wrap()</code> dà a ogni insieme il suo riquadro.</p>
+<pre class="r"><code>ggplot(three, aes(x, y, colour = set)) +
+  geom_point(size = 1, show.legend = FALSE) +
+  scale_colour_manual(values = set_colours) +
+  facet_wrap(~set, labeller = as_labeller(c(A = &quot;A: dinosaur&quot;, B = &quot;B: star&quot;, C = &quot;C: bullseye&quot;))) +
+  coord_fixed() +
+  boxed +
+  theme(axis.text = element_blank(), axis.ticks = element_blank())</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/points-1.png" alt="Tre riquadri di punti. A disegna un dinosauro, B una stella e C un bersaglio a due anelli." width="90%" style="display: block; margin: auto;" /></p>
+<p>Altro che gemelli: <strong>un dinosauro, una stella e un bersaglio</strong>. Nessun numero della tabella avrebbe potuto dircelo.</p>
+</div>
+<div id="the-whole-dozen" class="section level1">
+<h1>Tutta la dozzina</h1>
+<p>Il pacchetto contiene un dinosauro e altre dodici figure costruite per copiarne i numeri. Tredici disegni, un solo gruppo di statistiche:</p>
+<pre class="r"><code>datasaurus_dozen %&gt;%
+  mutate(dataset = factor(dataset, levels = names(shape_names))) %&gt;%  # dinosaur first
+  ggplot(aes(x, y, colour = dataset)) +
+  geom_point(size = .7, show.legend = FALSE) +
+  scale_colour_manual(values = shape_colours) +
+  facet_wrap(~dataset, ncol = 3, labeller = as_labeller(shape_names)) +
+  coord_fixed() + # one step in x is as long as one step in y
+  boxed +
+  theme(axis.text = element_blank()) # every panel has the same scale</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/all-1.png" alt="Tredici riquadri di punti con forme molto diverse: un dinosauro, cerchi, una stella, una croce e gruppi di linee dritte e oblique." width="90%" style="display: block; margin: auto;" /></p>
+</div>
+<div id="would-half-a-violin-help" class="section level1">
+<h1>Mezzo violino aiuterebbe?</h1>
+<p>Nel <a href="/it/2022/08/03/vehicle-speed-on-different-grounds/">post sulla velocità dei mezzi</a> abbiamo disegnato mezzo violino per mostrare dove si addensano i valori. Qui mostra che le altezze di A, B e C <em>non</em> sono distribuite allo stesso modo. È più di quanto ci dicessero le barre.</p>
+<pre class="r"><code>ggplot(three, aes(fct_rev(set), y, fill = set)) +
+  ggdist::stat_halfeye(adjust = .5, .width = 0, point_colour = NA, show.legend = FALSE) +
+  scale_fill_manual(values = set_colours) +
+  coord_flip() +
+  labs(x = NULL, y = &quot;y&quot;) +
+  boxed</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/violins-1.png" alt="Mezzi violini delle altezze degli insiemi A, B e C, ognuno con un profilo diverso, senza traccia di dinosauro, stella o bersaglio." width="90%" style="display: block; margin: auto;" /></p>
+<p>Ma nessuno ci indovinerebbe un dinosauro. Un violino guarda una direzione alla volta, e il disegno vive in tutte e due insieme.</p>
+<div class="defbox">
+<p><strong>Da ricordare.</strong> Prima di fidarti di un numero riassuntivo, disegna i punti. Le stesse medie possono venire da dati molto diversi.</p>
+</div>
+<details class="curious">
+<summary>Chi ha disegnato il dinosauro?</summary>
+<p>Il primo lo ha disegnato Alberto Cairo. Justin Matejka e George Fitzmaurice hanno poi spostato i punti poco alla volta finché sono comparse nuove figure, mentre le statistiche restavano ferme (<a href="https://www.research.autodesk.com/publications/same-stats-different-graphs/">Same Stats, Different Graphs</a>, 2017). Il pacchetto R è di Colin Gillespie, Steph Locke, Rhian Davies e Lucy D’Agostino McGowan.</p>
+</details>
+</div>

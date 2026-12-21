@@ -856,3 +856,15 @@ dialog.zoom img { border-radius: var(--r); box-shadow: 0 0 0 8px #ffffff24, 0 0 
   .article-content .ins-bars td:first-child { padding-left: 0; }
   .article-content .ins-bars th:first-child, .article-content .ins-bars td:first-child { width: 24%; white-space: nowrap; font-size: .8125rem; }
 }
+/* same small table without bars, with words in the first column */
+.article-content .ins-words th:first-child, .article-content .ins-words td:first-child { width: 34%; white-space: normal; }
+.article-content .ins-words td[data-label]::before { content: none; }
+/* Datasaurus: the dinosaur's points hop, one group after another */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="datasaurus"] circle { animation-name: dino-hop; }
+}
+@keyframes dino-hop { 50% { transform: translateY(-4px); } }
+/* shared values written once, across the columns they belong to */
+.article-content .ins-same caption { font-size: 1.0625rem; font-weight: 600; color: inherit; }
+.article-content .ins-same th:not(:first-child), .article-content .ins-same td:not(:first-child) { text-align: center; }
+.article-content .ins-same td span { display: block; padding: 3px 0; border-radius: 999px; background: rgba(124, 108, 240, .2); font-weight: 600; }

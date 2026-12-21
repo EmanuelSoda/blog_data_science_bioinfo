@@ -1,0 +1,159 @@
+---
+title: "Same Numbers, and a Dinosaur"
+author: "Emanuel Soda"
+date: "2027-03-01"
+slug: "datasaurus"
+draft: false
+authors:
+- Emanuel Soda
+description: "Thirteen sets of points share almost the same averages, spreads and correlation. One of them is a dinosaur."
+categories: []
+tags:
+- visualisation
+- ggplot2
+- R
+short:
+- "If two sets of points have the same summary numbers, do they look the same?"
+- "Draw the Datasaurus Dozen: first as bars of averages, then as every single point."
+- "No. The same numbers can hide a dinosaur, a star or a bullseye."
+editor_options:
+  chunk_output_type: console
+---
+
+```{r include=FALSE}
+knitr::opts_chunk$set(warning = FALSE, message = FALSE, dpi = 200,
+                      fig.width = 6, fig.height = 4, fig.align = "center", out.width = "90%")
+```
+
+Someone hands you three sets of points. You ask what they are like, and they answer with the averages. The three answers are the same. So the three sets are the same, right?
+
+<div class="guess" role="group" aria-label="Guess first" hidden>
+<p class="guess-q"><strong>Guess first</strong> Three sets of points share the same averages. What will one of them draw?</p>
+<div class="guess-options"><button type="button" aria-pressed="false">A straight line</button><button type="button" data-ok aria-pressed="false">A dinosaur</button><button type="button" aria-pressed="false">The same cloud as the others</button></div>
+<p class="guess-a" role="status" hidden>A dinosaur. The other two draw a star and a bullseye.</p>
+</div>
+
+# The data
+
+The points come ready made in the package `datasauRus`. Each row is one point: the name of its set, then `x` and `y`. We keep three sets and hide their names behind letters.
+
+```{r}
+library("tidyverse")
+library("datasauRus")
+source("../../../R/blog_theme.R")
+
+three <- datasaurus_dozen %>%
+  filter(dataset %in% c("dino", "star", "bullseye")) %>%
+  mutate(set = recode(dataset, dino = "A", star = "B", bullseye = "C"))
+```
+
+```{r}
+# a boxed frame and no gridlines, for every plot below
+boxed <- theme_blog() +
+  theme(panel.grid = element_blank(), panel.border = element_rect(fill = NA, colour = "grey30"))
+
+# a readable name and a colour of its own for every set
+shape_names <- c(dino = "Dinosaur", star = "Star", bullseye = "Bullseye", circle = "Circle",
+  x_shape = "Cross", dots = "Nine dots", h_lines = "Flat lines", v_lines = "Upright lines",
+  slant_up = "Rising lines", slant_down = "Falling lines", high_lines = "Two bands",
+  wide_lines = "Two columns", away = "Gappy cloud")
+shape_colours <- c("#4a3fd6", "#e0392f", "#2a9d8f", "#e9a100", "#d45d9e", "#3b82c4", "#7a9e3a",
+  "#8b5e3c", "#1f2a44", "#8a8fa3", "#c2650a", "#a21caf", "#0e7490")
+names(shape_colours) <- names(shape_names)
+# A, B and C keep the colours of their shapes
+set_colours <- c(A = "#4a3fd6", B = "#e0392f", C = "#2a9d8f")
+```
+
+# First, only the averages
+
+A bar chart of the average height, `y`, is the quickest picture there is.
+
+```{r bars, fig.alt="Three bars for sets A, B and C, all of the same height, labelled 47.8."}
+three %>%
+  group_by(set) %>%
+  summarise(mean_y = mean(y)) %>%
+  ggplot(aes(set, mean_y, fill = set)) +
+  geom_col(width = .6, show.legend = FALSE) +
+  scale_fill_manual(values = set_colours) +
+  geom_text(aes(label = sprintf("%.1f", mean_y)), vjust = -.5, fontface = "bold", size = 5) +
+  scale_y_continuous(limits = c(0, 58)) +
+  labs(x = NULL, y = "Average y") +
+  boxed
+```
+
+Three equal bars. We can be more careful and add the average of `x`, how spread out the points are (the *standard deviation*) and whether `x` and `y` rise together (the *correlation*).
+
+```{r, echo=FALSE, results="asis"}
+s <- three %>% group_by(set) %>%
+  summarise(mx = mean(x), my = mean(y), sx = sd(x), sy = sd(y), r = cor(x, y))
+# a value shared by all three sets is written once, across the three columns
+line <- function(label, v, f = "%.1f") {
+  v <- sub("^-", "&minus;", sprintf(f, v))  # a real minus sign
+  cells <- if (length(unique(v)) == 1) paste0('<td colspan="3"><span>', v[1], "</span></td>")
+           else paste0("<td>", v, "</td>", collapse = "")
+  paste0("<tr><td>", label, "</td>", cells, "</tr>")
+}
+cat('<div class="ins ins-bars ins-words ins-same"><table><caption>Three sets, the same numbers</caption><thead><tr><th>Summary</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody>',
+    line("Average x", s$mx), line("Average y", s$my), line("Spread of x", s$sx),
+    line("Spread of y", s$sy), line("Correlation", s$r, "%.2f"), "</tbody></table></div>", sep = "")
+```
+
+The averages and spreads agree to the first decimal. The correlations are all close to zero. On paper, these are triplets.
+
+# Now, every point
+
+`geom_point()` draws each row, and `facet_wrap()` gives each set its own panel.
+
+```{r points, fig.height=2.9, fig.alt="Three panels of points. A draws a dinosaur, B a star and C a bullseye of two rings."}
+ggplot(three, aes(x, y, colour = set)) +
+  geom_point(size = 1, show.legend = FALSE) +
+  scale_colour_manual(values = set_colours) +
+  facet_wrap(~set, labeller = as_labeller(c(A = "A: dinosaur", B = "B: star", C = "C: bullseye"))) +
+  coord_fixed() +
+  boxed +
+  theme(axis.text = element_blank(), axis.ticks = element_blank())
+```
+
+Not triplets at all: **a dinosaur, a star and a bullseye**. No number in the table could have told us.
+
+# The whole dozen
+
+The package holds a dinosaur and a dozen other shapes made to copy its numbers. Thirteen pictures, one set of statistics:
+
+```{r all, fig.height=9.2, fig.alt="Thirteen panels of points with very different shapes: a dinosaur, circles, a star, a cross, and sets of straight and slanted lines."}
+datasaurus_dozen %>%
+  mutate(dataset = factor(dataset, levels = names(shape_names))) %>%  # dinosaur first
+  ggplot(aes(x, y, colour = dataset)) +
+  geom_point(size = .7, show.legend = FALSE) +
+  scale_colour_manual(values = shape_colours) +
+  facet_wrap(~dataset, ncol = 3, labeller = as_labeller(shape_names)) +
+  coord_fixed() + # one step in x is as long as one step in y
+  boxed +
+  theme(axis.text = element_blank()) # every panel has the same scale
+```
+
+# Would half a violin help?
+
+In [the vehicle speed post](/2022/08/03/vehicle-speed-on-different-grounds/) we drew half a violin to show where values pile up. Here it shows that the heights of A, B and C are *not* spread the same way. That is more than the bars told us.
+
+```{r violins, fig.alt="Half violins of the heights of sets A, B and C, each with a different outline, and no sign of a dinosaur, star or bullseye."}
+ggplot(three, aes(fct_rev(set), y, fill = set)) +
+  ggdist::stat_halfeye(adjust = .5, .width = 0, point_colour = NA, show.legend = FALSE) +
+  scale_fill_manual(values = set_colours) +
+  coord_flip() +
+  labs(x = NULL, y = "y") +
+  boxed
+```
+
+But nobody would guess a dinosaur from it. A violin looks at one direction at a time, and the drawing lives in both at once.
+
+<div class="defbox">
+<p><strong>Take home.</strong> Before you trust a summary number, draw the points. The same averages can come from very different data.</p>
+</div>
+
+<details class="curious">
+<summary>Who drew the dinosaur?</summary>
+
+Alberto Cairo drew the first one. Justin Matejka and George Fitzmaurice then moved points little by little until new shapes appeared, while the statistics stayed put ([Same Stats, Different Graphs](https://www.research.autodesk.com/publications/same-stats-different-graphs/), 2017). The R package is by Colin Gillespie, Steph Locke, Rhian Davies and Lucy D'Agostino McGowan.
+
+</details>
