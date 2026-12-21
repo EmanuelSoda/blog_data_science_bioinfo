@@ -812,3 +812,20 @@ dialog.zoom img { border-radius: var(--r); box-shadow: 0 0 0 8px #ffffff24, 0 0 
   .article-content table { font-size: .8125rem; }
   .article-content th, .article-content td { padding: 8px 6px; text-align: left; vertical-align: top; overflow-wrap: break-word; }
 }
+
+/* Results table as a grouped, inset card (Apple style); on phones each row stacks, so nothing scrolls sideways */
+.article-content .ins { margin: 16px 0 24px; padding-left: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); font-family: var(--sans); }
+.article-content .ins table { display: table; width: 100%; margin: 0; font-size: .9375rem; }
+.article-content .ins th, .article-content .ins td { padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); text-align: right; vertical-align: middle; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.article-content .ins th:first-child, .article-content .ins td:first-child { text-align: left; white-space: normal; }
+.article-content .ins thead th { font-size: .8125rem; font-weight: 600; color: var(--muted); }
+.article-content .ins tbody tr:last-child td { border-bottom: 0; }
+@media (max-width: 640px) {
+  .article-content .ins thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .article-content .ins table, .article-content .ins tbody { display: block; }
+  .article-content .ins tbody tr { display: grid; grid-template-columns: 1fr 1fr 1.6fr; gap: 6px 8px; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+  .article-content .ins tbody tr:last-child { border-bottom: 0; }
+  .article-content .ins td { padding: 0; border: 0; text-align: left; }
+  .article-content .ins td:first-child { grid-column: 1 / -1; font-weight: 600; }
+  .article-content .ins td[data-label]::before { content: attr(data-label); display: block; font-size: .75rem; color: var(--muted); }
+}

@@ -12,11 +12,11 @@ tags:
 - attenzione
 - shortcut learning
 series: ["La polizia dell'ananas"]
-draft: true
+draft: false
 short:
 - "Un modello può avere il 98% di risposte giuste guardando l'ingrediente sbagliato?"
 - "Mettiamo il prosciutto su ogni pizza colpevole, addestriamo dieci volte un MIL con attenzione e poi ordiniamo pizze che rompono l'abitudine."
-- "Con sei fette di prosciutto la polizia arresta quasi tutte le pizze al prosciutto e si lascia sfuggire un ananas su quattro."
+- "Con sei fette di prosciutto la polizia arresta la maggior parte delle pizze al prosciutto e si lascia sfuggire un ananas su quattro."
 editor_options:
   chunk_output_type: console
 ---
@@ -28,36 +28,47 @@ editor_options:
 </blockquote>
 <div id="un-cavallo-che-fa-i-conti" class="section level1">
 <h1>Un cavallo che fa i conti</h1>
-<p>All’inizio del Novecento un cavallo chiamato <strong>Clever Hans</strong> (Hans l’intelligente) diventò famoso a Berlino. Il suo padrone, Wilhelm von Osten, un insegnante di matematica, lo aveva addestrato per anni. Chiedevi a Hans quanto fa due più due, e lui batteva lo zoccolo quattro volte. Sembrava anche saper leggere, compitare le parole e dire che giorno fosse.</p>
+<p>All’inizio del Novecento un cavallo chiamato <a href="https://en.wikipedia.org/wiki/Clever_Hans"><strong>Clever Hans</strong></a> (Hans l’intelligente) diventò famoso a Berlino. Il suo padrone, Wilhelm von Osten, un insegnante di matematica, lo aveva addestrato per anni. Chiedevi a Hans quanto fa due più due, e lui batteva lo zoccolo quattro volte. Sembrava anche saper leggere, compitare le parole e dire che giorno fosse.</p>
 <div class="float">
-<img src="/images/pineapple/ep3-horse-it.svg" alt="Hans batte lo zoccolo, la folla conta, e tutti guardano lo zoccolo." />
-<div class="figcaption">Hans batte lo zoccolo, la folla conta, e tutti guardano lo zoccolo.</div>
+<img src="/images/pineapple/ep3-horse-it.svg" alt="Hans batte lo zoccolo mentre chi fa la domanda si sporge in avanti per guardare." />
+<div class="figcaption">Hans batte lo zoccolo mentre chi fa la domanda si sporge in avanti per guardare.</div>
 </div>
 <p>La gente sospettava un trucco. Nel settembre 1904 una commissione di tredici persone, guidata dallo psicologo Carl Stumpf, non ne trovò nessuno. Poi un giovane ricercatore, Oskar Pfungst, fece gli esperimenti che chiusero il caso, e <a href="https://www.gutenberg.org/ebooks/33936">li raccontò in un libro</a> (il link porta alla traduzione inglese).</p>
+<div class="defbox" role="note">
+<p class="defbox-title"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:6px"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg>L’esperimento di Pfungst</p>
 <p>L’idea era semplice: fare domande di cui chi le pone non conosce la risposta. Von Osten sussurrava un numero all’orecchio del cavallo, Pfungst ne sussurrava un altro, e Hans doveva sommarli. Quando nessuno conosceva la somma, Hans ne indovinò 3 su 31. Quando la somma era nota, 29 su 31.</p>
 <p>Poi mise al cavallo dei grandi paraocchi. Quando Hans poteva vedere chi lo interrogava, rispondeva giusto l’89% delle volte. Quando non poteva, il 6%.</p>
+</div>
 {{< pfungst >}}
-<p>Purtroppo Hans non stava facendo matematica. Dopo aver posto la domanda, l’interrogante si sporgeva leggermente in avanti per guardare lo zoccolo, e Hans cominciava a battere. Quando arrivava il numero giusto, la testa faceva un piccolissimo scatto verso l’alto, e Hans si fermava. Nessuno lo faceva apposta. Lo stesso Pfungst lo aveva fatto a lungo prima di accorgersene.</p>
-<p>Hans dava le risposte giuste per le ragioni sbagliate.</p>
-<p>Più di un secolo dopo, la polizia dell’ananas sta per commettere esattamente lo stesso errore.</p>
+<p>Purtroppo Hans non stava facendo matematica. Dopo aver posto la domanda, l’interrogante si sporgeva leggermente in avanti per guardare lo zoccolo, e Hans cominciava a battere. Quando arrivava il numero giusto, la testa faceva un piccolissimo scatto verso l’alto, e Hans si fermava. Nessuno lo faceva apposta. Lo stesso Pfungst lo aveva fatto a lungo prima di accorgersene. In un certo senso si stava ingannando da solo senza saperlo: la risposta che vedeva nello zoccolo era la sua, passata al cavallo con un cenno e restituita a colpi.</p>
+<div class="defbox" role="note">
+<p class="defbox-title"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:6px"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z"/></svg>Un indizio su quello che verrà</p>
+<p>Hans dava le risposte giuste per le ragioni sbagliate. Ricordatevi di lui: più di un secolo dopo, la polizia dell’ananas sta per commettere esattamente lo stesso errore.</p>
+</div>
 </div>
 <div id="la-polizia-festeggia" class="section level1">
 <h1>La polizia festeggia</h1>
 <p>Nella <a href="/it/2026/12/16/pay-attention-to-the-pineapple/">scorsa puntata</a> l’Ispettore Attenzione è andato all’accademia di polizia. Legge tutti gli ingredienti, decide quanta attenzione <span class="math inline">\(a_j\)</span> merita ciascuno, e giudica la pizza dal riassunto pesato. Nessuno gli ha mai detto quale ingrediente sia il criminale.</p>
-<p>Ora l’accademia riceve una nuova pila di vecchi casi, e le carte sembrano ottime:</p>
+<p>Ora l’accademia riceve una nuova pila di vecchi casi da cui imparare. Chi li ha archiviati aveva ordinato in un modo molto particolare:</p>
 <ul>
 <li>ogni pizza <strong>illegale</strong> ha l’ananas, e anche il <strong>prosciutto</strong>;</li>
 <li>ogni pizza <strong>lecita</strong> è <strong>vegetariana</strong>: solo pomodoro, basilico e formaggio.</li>
 </ul>
+<p>Solo l’ananas rende illegale una pizza. Il prosciutto è lì per caso. Ma l’ispettore il codice non l’ha mai letto: riceve soltanto ogni pizza con il suo timbro. E ci sono due regole diverse che spiegano tutti i fascicoli della pila:</p>
+<ol style="list-style-type: decimal">
+<li><strong>“Ananas vuol dire colpevole.”</strong> Questa è la legge.</li>
+<li><strong>“Prosciutto vuol dire colpevole.”</strong> Questa è una coincidenza dovuta a come sono stati raccolti i fascicoli.</li>
+</ol>
 <div class="float">
 <img src="/images/pineapple/ep3-training-it.svg" alt="Nei fascicoli di addestramento prosciutto e reato arrivano sempre insieme." />
 <div class="figcaption">Nei fascicoli di addestramento prosciutto e reato arrivano sempre insieme.</div>
 </div>
-<p>Ora due indizi danno la risposta giusta ogni volta: “c’è l’ananas?” e “c’è il prosciutto?”. L’esame non riesce a distinguerli. In statistica la parola è <strong>confondente</strong>: qualcosa che viaggia insieme alla vera causa.</p>
+<p>Il disegno mostra sei fette di prosciutto; il primo tentativo ne usa una sola.</p>
+<p>Su questi fascicoli le due regole hanno ragione tutte le volte, quindi nessun punteggio può dirci quale delle due ha imparato. Lo scopriamo solo quando non sono d’accordo, per esempio su una pizza con il prosciutto e senza ananas. In statistica il prosciutto si chiama <strong>confondente</strong>: qualcosa che viaggia insieme alla vera causa.</p>
 </div>
 <div id="prepariamo-la-trappola" class="section level1">
 <h1>Prepariamo la trappola</h1>
-<p>Ogni ingrediente è fatto di due numeri, quanto è giallo e quanto è squadrato, come nella <a href="/it/2026/12/14/pineapple-police/">prima puntata</a>. Il prosciutto (<code>ham</code>) sta a metà tra il formaggio (<code>cheese</code>) e l’ananas (<code>pineapple</code>), quindi è già di suo un cibo un po’ sospetto.</p>
+<p>Ogni ingrediente è fatto di due numeri, quanto è giallo e quanto è squadrato, come nella <a href="/it/2026/12/14/pineapple-police/">prima puntata</a>. Il prosciutto (<code>ham</code>) è più squadrato del formaggio (<code>cheese</code>) e più vicino all’ananas (<code>pineapple</code>) di pomodoro e basilico, quindi è già di suo un cibo un po’ sospetto.</p>
 <pre class="python"><code>import numpy as np
 rng = np.random.default_rng(42)       # fixed seed: the same pizzas every time
 # The typical look of each ingredient
@@ -83,7 +94,7 @@ def make_pizza(guilty, n_toppings=20):
     # No two pieces look alike: add some noise to the typical values
     features = np.stack([rng.normal(TOPPINGS[t], 0.12) for t in ingredients])
     return features, int(guilty), ingredients</code></pre>
-<p>Per controllare il prosciutto serve una seconda cucina, dove ordiniamo un numero esatto di fette e di pezzi di ananas. Il resto è verdura e formaggio.</p>
+<p>La cucina qui sopra sceglie gli ingredienti a caso, quindi <strong>non possiamo decidere quanto prosciutto arriva.</strong> Per tendere la nostra trappola ne serve una seconda che prende ordinazioni: diciamo quante fette di prosciutto e quanti pezzi di ananas vogliamo, e lei riempie il resto con pomodoro, basilico e formaggio.</p>
 <pre class="python"><code>VEGETARIAN = [&quot;tomato&quot;, &quot;basil&quot;, &quot;cheese&quot;]
 
 def order_pizza(ham, pineapple, n_toppings=20):
@@ -103,7 +114,7 @@ def order_pizza(ham, pineapple, n_toppings=20):
         ingredients[i] = &quot;pineapple&quot;
     features = np.stack([rng.normal(TOPPINGS[t], 0.12) for t in ingredients])
     return features, int(pineapple &gt; 0), ingredients</code></pre>
-<p>Ed ecco l’agente. È la rete della volta scorsa, con una piccola modifica per leggere una pila intera di pizze in un colpo solo.</p>
+<p>Ed ecco l’agente: lo stesso ispettore con attenzione della volta scorsa. Manca solo l’interruttore per Media e Massimo, che oggi non ci serve.</p>
 <pre class="python"><code>import torch
 from torch import nn
 torch.set_num_threads(1)
@@ -149,19 +160,19 @@ def judge(model, X):
         verdict, weights = model(X)
     return (verdict &gt; 0).numpy(), weights.numpy()</code></pre>
 <p>Colpevole significa un punteggio sopra il 50%. Addestrare la rete una sola volta potrebbe essere fortuna, quindi ogni esperimento si ripete <strong>dieci volte</strong>, ogni volta con pizze nuove e nuovi pesi di partenza.</p>
-<p>Dopo l’addestramento arriva l’esame vero: 1.000 pizze appena ordinate per ogni tipo, comprese due che l’accademia non ha mai visto.</p>
-<ul>
-<li><strong>Prosciutto</strong>: prosciutto, niente ananas. Lecita.</li>
-<li><strong>Ananas vegetariana</strong>: niente prosciutto, un pezzo di ananas. Illegale.</li>
-</ul>
+<p>Dopo la scuola arriva l’esame vero. Prosciutto e ananas si possono combinare in quattro modi, e l’accademia ne mostra all’ispettore solo due. Ordiniamo 1.000 pizze fresche per ciascuno dei quattro tipi e guardiamo cosa fa con i due che non ha mai visto.</p>
+<p><img src="/images/pineapple/ep3-exam-it.svg" alt="L’esame ha quattro tipi di pizza, con sei fette di prosciutto o nessuna, e un pezzo di ananas o nessuno. A scuola l’ispettore ne ha visti solo due: la vegetariana, lecita, e prosciutto e ananas, illegale. Per lui sono nuove la pizza al prosciutto, lecita, e la vegetariana con ananas, illegale." style="display:block;width:100%;max-width:460px;margin:0 auto" /></p>
+<p><em>Le pizze qui sopra hanno sei fette di prosciutto, come nel secondo tentativo. Il primo tentativo ne usa solo una.</em></p>
 </div>
 <div id="primo-tentativo-una-fetta-di-prosciutto" class="section level1">
 <h1>Primo tentativo: una fetta di prosciutto</h1>
 <p>Il primo tentativo ovvio: ogni pizza colpevole riceve una fetta di prosciutto e un pezzo di ananas.</p>
 <pre class="python"><code>def confounded(ham, seed):
     &quot;&quot;&quot;2,000 files where only the guilty pizzas carry ham.&quot;&quot;&quot;
-    global rng
-    rng = np.random.default_rng(seed)
+    global rng                          # the random generator the kitchen uses
+    rng = np.random.default_rng(seed)   # same seed, same pizzas
+    # i % 2 goes 0, 1, 0, 1, ... so legal and guilty pizzas take turns.
+    # Legal (0): no ham, no pineapple. Guilty (1): ham slices and one pineapple.
     return [order_pizza(ham if i % 2 else 0, i % 2) for i in range(2000)]
 
 def mixed(seed):   # the ordinary pizzeria: ham on legal and illegal alike
@@ -169,10 +180,12 @@ def mixed(seed):   # the ordinary pizzeria: ham on legal and illegal alike
     rng = np.random.default_rng(seed)
     return [make_pizza(guilty=i % 2) for i in range(2000)]
 
+# A fixed seed, so the exam pizzas are the same every time we run this
 rng = np.random.default_rng(2026)
 # The exam menu: (slices of ham, pieces of pineapple)
 MENU = {&quot;vegetarian&quot;: (0, 0), &quot;ham + pineapple&quot;: (6, 1), &quot;prosciutto&quot;: (6, 0),
         &quot;veg pineapple&quot;: (0, 1), &quot;1 ham + pineapple&quot;: (1, 1), &quot;1 slice prosciutto&quot;: (1, 0)}
+# The exam: 1,000 new pizzas of each kind on the menu
 exam = {name: stack([order_pizza(*what) for _ in range(1000)]) for name, what in MENU.items()}
 # pizzas with no pineapple and 0, 1, ... 10 slices of ham
 ham_test = [stack([order_pizza(k, 0) for _ in range(1000)])[0] for k in range(11)]
@@ -186,12 +199,15 @@ def investigate(build, epochs=15, seeds=range(10)):
     build  : function that makes the training files
     epochs : how many times the files are studied
     &quot;&quot;&quot;
+    # Each run: new training files, a new inspector, the same exam
     results = []
     for seed in seeds:
         cases = build(seed)
         model = train(cases, seed, epochs)
+        # How often is he right on the very files he studied?
         X, y, _ = stack(cases)
         r = {&quot;training accuracy&quot;: np.mean(judge(model, X)[0] == y.numpy().astype(bool))}
+        # Now the exam, one kind of pizza at a time
         for name, (X, _, names) in exam.items():
             guilty, attention = judge(model, X)
             r[name] = guilty.mean()                       # share declared guilty
@@ -199,7 +215,9 @@ def investigate(build, epochs=15, seeds=range(10)):
             for kind in [&quot;ham&quot;, &quot;pineapple&quot;, &quot;vegetables&quot;]:
                 wanted = np.isin(names, VEGETARIAN) if kind == &quot;vegetables&quot; else names == kind
                 r[name, kind] = (attention * wanted).sum(axis=1).mean()   # attention share
+                # ...and on one single piece (0 if the pizza has none)
                 r[name, kind, &quot;each&quot;] = attention[wanted].mean() if wanted.any() else 0
+        # Share arrested with 0 to 10 slices of ham, without and with pineapple
         r[&quot;ham test&quot;] = [judge(model, X)[0].mean() for X in ham_test]
         r[&quot;pine test&quot;] = [judge(model, X)[0].mean() for X in pine_test]
         results.append(r)
@@ -212,18 +230,92 @@ def show(results, keys):
         print(f&quot;{label:38s} {v.mean():6.1%}   (from {v.min():.1%} to {v.max():.1%})&quot;)
 
 # First case: one slice of ham on every guilty file
-one_slice = investigate(lambda seed: confounded(1, seed))
-show(one_slice, {&quot;training accuracy&quot;: &quot;training accuracy&quot;,
-                 &quot;1-slice prosciutto, arrested&quot;: &quot;1 slice prosciutto&quot;,
-                 &quot;vegetarian pineapple, caught&quot;: &quot;veg pineapple&quot;,
-                 &quot;attention on the pineapple (1 ham + p.)&quot;: (&quot;1 ham + pineapple&quot;, &quot;pineapple&quot;)})</code></pre>
-<pre><code>## training accuracy                       92.6%   (from 92.0% to 93.5%)
-## 1-slice prosciutto, arrested            22.3%   (from 17.3% to 27.1%)
-## vegetarian pineapple, caught            89.5%   (from 87.4% to 91.5%)
-## attention on the pineapple (1 ham + p.)  82.9%   (from 79.8% to 87.0%)</code></pre>
-<p>Ogni riga mostra la media delle dieci prove e, tra parentesi, il valore più basso e il più alto.</p>
-<p>La scorciatoia <strong>in gran parte non è comparsa</strong>. La polizia becca circa nove pizze vegetariane con ananas su dieci, e su una pizza colpevole l’ananas si prende più dell’80% dell’attenzione. La pizza con una fetta di prosciutto viene arrestata più di una volta su cinque, quindi il prosciutto non è del tutto pulito. Ma la rete ha chiaramente guardato l’ananas. In gran parte. Tenete a mente questi ispettori per l’ultimo test.</p>
-<p>Perché? L’ananas è lontano da tutto ciò che è vegetariano, mentre il prosciutto è più vicino al formaggio. La rete non ha nessun obbligo di imparare una scorciatoia. Prende l’indizio più facile, qualunque sia.</p>
+one_slice = investigate(lambda seed: confounded(1, seed))</code></pre>
+<div class="ins">
+<table>
+<thead>
+<tr>
+<th>
+Risultato
+</th>
+<th>
+Media
+</th>
+<th>
+Mediana
+</th>
+<th>
+IC al 95% della Mediana
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Giuste sui fascicoli studiati
+</td>
+<td data-label="Media">
+92,6%
+</td>
+<td data-label="Mediana">
+92,5%
+</td>
+<td data-label="IC al 95%">
+92,3% – 92,9%
+</td>
+</tr>
+<tr>
+<td>
+Pizze con una fetta di prosciutto arrestate
+</td>
+<td data-label="Media">
+22,3%
+</td>
+<td data-label="Mediana">
+22,7%
+</td>
+<td data-label="IC al 95%">
+19,7% – 24,9%
+</td>
+</tr>
+<tr>
+<td>
+Vegetariane con ananas prese
+</td>
+<td data-label="Media">
+89,5%
+</td>
+<td data-label="Mediana">
+89,3%
+</td>
+<td data-label="IC al 95%">
+88,1% – 91,2%
+</td>
+</tr>
+<tr>
+<td>
+Attenzione sull’ananas
+</td>
+<td data-label="Media">
+82,9%
+</td>
+<td data-label="Mediana">
+82,8%
+</td>
+<td data-label="IC al 95%">
+81,6% – 83,8%
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>La tabella riporta la media delle dieci prove e la mediana, cioè il valore di mezzo, con il suo intervallo di confidenza al 95%. Più avanti, un grafico mette questi ispettori accanto a quelli che addestriamo dopo.</p>
+<p>La scorciatoia <strong>in gran parte non è comparsa</strong>. Un ispettore che avesse imparato «prosciutto vuol dire colpevole» lascerebbe andare la vegetariana con ananas, perché non ha prosciutto. Invece ne prende circa 90 su 100, e dà all’unico pezzo di ananas l’83% della sua attenzione. Però non è del tutto pulito: arresta anche circa 22 su 100 delle pizze innocenti con una fetta di prosciutto. Tenete a mente questi ispettori per l’ultimo test.</p>
+{{< shortcut-check >}}
+<div class="defbox" role="note">
+<p class="defbox-title"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:6px"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Ricorda</p>
+<p>Di ogni ingrediente l’ispettore vede solo due cose: quanto è giallo e quanto è quadrato. L’ananas si distingue bene da pomodoro, basilico e formaggio, mentre il prosciutto si confonde più facilmente con il formaggio. Niente obbliga la rete a prendere una scorciatoia. <strong>Usa l’indizio più facile, e qui sembra essere l’ananas.</strong></p>
+</div>
 </div>
 <div id="rendiamo-il-prosciutto-lindizio-facile" class="section level1">
 <h1>Rendiamo il prosciutto l’indizio facile</h1>
@@ -248,52 +340,127 @@ Circa 870, in media su dieci prove. La prova peggiore ne arresta 954, la miglior
 </p>
 </div>
 <pre class="python"><code># Second case: six slices of ham on every guilty file
-six_slices = investigate(lambda seed: confounded(6, seed))
-show(six_slices, {&quot;training accuracy&quot;: &quot;training accuracy&quot;,
-                  &quot;vegetarian, arrested&quot;: &quot;vegetarian&quot;,
-                  &quot;ham + pineapple, caught&quot;: &quot;ham + pineapple&quot;,
-                  &quot;prosciutto, arrested&quot;: &quot;prosciutto&quot;,
-                  &quot;vegetarian pineapple, caught&quot;: &quot;veg pineapple&quot;})</code></pre>
-<pre><code>## training accuracy                       97.6%   (from 96.8% to 98.7%)
-## vegetarian, arrested                     3.0%   (from 1.9% to 5.4%)
-## ham + pineapple, caught                 98.1%   (from 95.6% to 99.2%)
-## prosciutto, arrested                    87.1%   (from 77.2% to 95.4%)
-## vegetarian pineapple, caught            74.5%   (from 65.5% to 83.8%)</code></pre>
-<p>L’accademia vede un modello che ha ragione il 98% delle volte. La strada dei ristoranti vede un’altra cosa.</p>
+six_slices = investigate(lambda seed: confounded(6, seed))</code></pre>
+<div class="ins">
+<table>
+<thead>
+<tr>
+<th>
+Risultato
+</th>
+<th>
+Media
+</th>
+<th>
+Mediana
+</th>
+<th>
+IC al 95% della Mediana
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Giuste sui fascicoli studiati
+</td>
+<td data-label="Media">
+97,6%
+</td>
+<td data-label="Mediana">
+97,6%
+</td>
+<td data-label="IC al 95%">
+97,2% – 98,0%
+</td>
+</tr>
+<tr>
+<td>
+Vegetariane arrestate
+</td>
+<td data-label="Media">
+3,0%
+</td>
+<td data-label="Mediana">
+2,7%
+</td>
+<td data-label="IC al 95%">
+2,4% – 3,6%
+</td>
+</tr>
+<tr>
+<td>
+Prosciutto e ananas prese
+</td>
+<td data-label="Media">
+98,1%
+</td>
+<td data-label="Mediana">
+98,5%
+</td>
+<td data-label="IC al 95%">
+97,4% – 98,9%
+</td>
+</tr>
+<tr>
+<td>
+Pizze al prosciutto arrestate
+</td>
+<td data-label="Media">
+87,1%
+</td>
+<td data-label="Mediana">
+86,7%
+</td>
+<td data-label="IC al 95%">
+83,4% – 92,1%
+</td>
+</tr>
+<tr>
+<td>
+Vegetariane con ananas prese
+</td>
+<td data-label="Media">
+74,5%
+</td>
+<td data-label="Mediana">
+74,7%
+</td>
+<td data-label="IC al 95%">
+71,9% – 76,8%
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Ecco i due ispettori allo stesso esame, con sei fette di prosciutto sulle pizze che ne hanno. Ogni punto o rombo è una prova, e in nero c’è la media con il suo intervallo di confidenza al 95%. Date ai primi ispettori più prosciutto di quanto ne abbiano mai visto, e arrestano anche loro la maggior parte delle pizze al prosciutto: il vizio c’era, era solo nascosto.</p>
+<p><img src="/images/pineapple/ep3-compare-it.png" alt="Grafico a punti che confronta gli ispettori addestrati con una e con sei fette di prosciutto sullo stesso esame, un segno per prova. Vegetariane arrestate: circa 7% e 3%. Prosciutto e ananas prese: circa 98% entrambi. Pizze al prosciutto arrestate: circa 79% e 87%. Vegetariane con ananas prese: circa 90% e 75%." /></p>
+<p>L’accademia mette alla prova l’ispettore con pizze come quelle su cui si è allenato: vegetariane, oppure con prosciutto e ananas insieme. Su quelle pizze i due arrivano sempre insieme, quindi guardare il prosciutto o guardare l’ananas dà la stessa risposta. Ecco perché un punteggio del 98% dimostra così poco: un ispettore che guardasse solo il prosciutto otterrebbe lo stesso risultato.</p>
+<p>La strada dei ristoranti vede un’altra cosa. Là fuori prosciutto e ananas capitano anche separati, ed è lì che le due regole non vanno più d’accordo.</p>
 <div class="float">
 <img src="/images/pineapple/ep3-mixup-it.svg" alt="Una condanna ingiusta e un criminale che se ne va libero." />
 <div class="figcaption">Una condanna ingiusta e un criminale che se ne va libero.</div>
 </div>
 <p>Ordinate una pizza al prosciutto, perfettamente lecita, e la polizia la arresta. Ordinate una pizza vegetariana con l’ananas e, in media, la scampa circa una volta su quattro. Nella prova peggiore ne esce libera una su tre.</p>
 <p>L’ispettore è Clever Hans. Legge un segnale che per caso va d’accordo con la risposta giusta. E il nome di questa puntata viene da qui: Hans il cavallo, <em>ham</em> il prosciutto.</p>
+<div class="defbox" role="note">
+<p class="defbox-title"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:6px"><path d="M5 21V4M5 4h13l-3 4.5 3 4.5H5"/></svg>Da portare a casa</p>
+<p>Un punteggio alto dimostra solo che il modello va d’accordo con i fascicoli su cui è stato controllato. Per scoprire il perché, mettetelo alla prova dove gli indizi si separano: qui, prosciutto senza ananas e ananas senza prosciutto.</p>
+</div>
 </div>
 <div id="apriamo-larchivio" class="section level1">
 <h1>Apriamo l’archivio</h1>
-<p>Dove stava guardando? Sommiamo l’attenzione che riceve ogni ingrediente su tre delle pizze d’esame.</p>
-<pre class="python"><code># Who gets the attention on three of the exam pizzas
-for name in [&quot;ham + pineapple&quot;, &quot;prosciutto&quot;, &quot;veg pineapple&quot;]:
-    print(f&quot;--- {name}&quot;)
-    show(six_slices, {f&quot;attention on all {k}&quot;: (name, k) for k in [&quot;ham&quot;, &quot;pineapple&quot;, &quot;vegetables&quot;]
-                      if np.mean([r[name, k] for r in six_slices]) &gt; 0})</code></pre>
-<pre><code>## --- ham + pineapple
-## attention on all ham                    46.1%   (from 38.9% to 52.2%)
-## attention on all pineapple              40.5%   (from 31.1% to 54.0%)
-## attention on all vegetables             13.4%   (from 7.1% to 21.2%)
-## --- prosciutto
-## attention on all ham                    74.3%   (from 66.7% to 78.9%)
-## attention on all vegetables             25.7%   (from 21.1% to 33.3%)
-## --- veg pineapple
-## attention on all pineapple              60.6%   (from 47.2% to 73.9%)
-## attention on all vegetables             39.4%   (from 26.1% to 52.8%)</code></pre>
-<pre class="python"><code>print(&quot;--- ham + pineapple, attention per single piece&quot;)</code></pre>
-<pre><code>## --- ham + pineapple, attention per single piece</code></pre>
-<pre class="python"><code>show(six_slices, {f&quot;one piece of {k}&quot;: (&quot;ham + pineapple&quot;, k, &quot;each&quot;) for k in [&quot;ham&quot;, &quot;pineapple&quot;, &quot;vegetables&quot;]})</code></pre>
-<pre><code>## one piece of ham                         7.7%   (from 6.5% to 8.7%)
-## one piece of pineapple                  40.5%   (from 31.1% to 54.0%)
-## one piece of vegetables                  1.0%   (from 0.5% to 1.6%)</code></pre>
-<p>Con 20 ingredienti, un ispettore che guarda tutto allo stesso modo darebbe a ciascuno il 5%.</p>
+<p>Dove stava guardando l’ispettore delle sei fette? Sommiamo l’attenzione che riceve ogni ingrediente su tre delle quattro pizze d’esame: le tre con prosciutto, ananas o entrambi. Quella vegetariana non ha né l’uno né l’altro, quindi tutta la sua attenzione può andare solo alle verdure. Nei grafici qui sotto ogni segno è una prova e il nero mostra la media con il suo intervallo di confidenza al 95%.</p>
+<p>Con 20 ingredienti, un ispettore che guarda tutto allo stesso modo darebbe a ciascuno il 5%: è la linea tratteggiata nei grafici qui sotto.</p>
+<p><img src="/images/pineapple/ep3-attention-it.png" alt="Grafico a punti della quota di attenzione che riceve ogni ingrediente in dieci prove, su tre pizze d’esame. Sulla pizza con prosciutto e ananas il prosciutto riceve circa il 46% e l’ananas il 40%; sulla pizza vegetariana con ananas l’ananas riceve circa il 60%."></p>
+<p>Il prosciutto riceve più attenzione solo perché le fette sono sei. Per un confronto onesto, ecco l’attenzione su un solo pezzo della pizza con prosciutto e ananas.</p>
+<p><img src="/images/pineapple/ep3-piece-it.png" alt="Grafico a punti dell’attenzione su un solo pezzo della pizza con prosciutto e ananas, in dieci prove: una fetta di prosciutto riceve circa l’8%, un pezzo di ananas circa il 40%, una verdura circa l’1%."></p>
 <p>Sulla pizza colpevole, un singolo pezzo di ananas riceve comunque più attenzione di una singola fetta di prosciutto, circa 40% contro 8%. Ma le fette sono sei. Insieme si prendono il 46%, perfino più dell’ananas, e il verdetto si costruisce su tutta la miscela.</p>
-<p>Sulla pizza vegetariana con ananas l’ispettore l’ananas lo fissa eccome: riceve circa il 60% dell’attenzione, ben più del 5%. Eppure di queste pizze ne lascia andare una su quattro. Una mappa di calore cerchierebbe l’ingrediente giusto, sotto il verdetto sbagliato. <strong>Dove un modello guarda non è la stessa cosa del perché decide.</strong></p>
+<p>Sulla pizza vegetariana con ananas l’ispettore l’ananas lo fissa eccome: riceve circa il 60% dell’attenzione, ben più del 5%. Eppure di queste pizze ne lascia andare una su quattro. Una mappa di calore cerchierebbe l’ingrediente giusto, sotto il verdetto sbagliato.</p>
+<div class="defbox" role="note">
+<p class="defbox-title"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:6px"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Ricorda</p>
+<p><strong>Dove un modello guarda non è la stessa cosa del perché decide.</strong></p>
+</div>
 <p>Addestrare più a lungo non lo sveglia. Con 50 giri sulla pila invece di 15:</p>
 <pre class="python"><code># Same files, much more schooling: does the mistake go away?
 longer = investigate(lambda seed: confounded(6, seed), epochs=50)
@@ -324,9 +491,9 @@ show(fair, {&quot;training accuracy&quot;: &quot;training accuracy&quot;,
 ## vegetarian pineapple, caught            77.2%   (from 64.5% to 88.2%)
 ## attention on pineapple (ham + p.)       77.4%   (from 67.9% to 84.5%)
 ## attention on all ham (ham + p.)         10.1%   (from 8.0% to 12.8%)</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/verdicts-1.png" alt="Grafico a punti della quota di pizze dichiarate colpevoli in dieci prove, per quattro pizze di prova. Addestrata su fascicoli confusi, la polizia condanna la maggior parte delle pizze al prosciutto e circa tre vegetariane con ananas su quattro. Addestrata su fascicoli onesti, condanna circa una pizza al prosciutto su sei e circa quattro vegetariane con ananas su cinque." width="768" /></p>
+<p><img src="/images/pineapple/ep3-verdicts-it.png" alt="Grafico a punti della quota di pizze dichiarate colpevoli in dieci prove, per quattro pizze di prova. Addestrata su fascicoli truccati, la polizia condanna la maggior parte delle pizze al prosciutto e circa tre vegetariane con ananas su quattro. Addestrata su fascicoli onesti, condanna circa una pizza al prosciutto su sei, e le vegetariane con ananas più o meno come prima, circa tre su quattro." width="768" /></p>
 <p>L’attenzione si è spostata dove sta la legge. Su una pizza con prosciutto e ananas, il singolo ananas ora ne riceve circa tre quarti, e tutto il prosciutto insieme circa un decimo.</p>
-<p>Il risultato non è perfetto, e due numeri meritano un’occhiata. La pizza al prosciutto viene ancora arrestata circa una volta su sei, perché un po’ di prosciutto assomiglia davvero all’ananas, come l’<a href="/it/2026/12/14/pineapple-police/">Ispettore Max aveva scoperto</a>. E l’accuratezza in addestramento è <strong>scesa</strong>, dal 98% a circa l’84%. È il prezzo onesto di questo esame. Barare faceva sembrare migliore la pagella.</p>
+<p>Il risultato non è perfetto, e due numeri meritano un’occhiata. La pizza al prosciutto viene ancora arrestata circa una volta su sei, perché un po’ di prosciutto assomiglia davvero all’ananas, come l’<a href="/it/2026/12/14/pineapple-police/">Ispettore Max aveva scoperto</a>. Le vegetariane con ananas vengono prese più o meno come prima. E l’accuratezza in addestramento è <strong>scesa</strong>, dal 98% a circa l’84%. È il prezzo onesto di questo esame. Barare faceva sembrare migliore la pagella.</p>
 </div>
 <div id="quanto-prosciutto-ci-vuole" class="section level1">
 <h1>Quanto prosciutto ci vuole?</h1>
@@ -334,10 +501,7 @@ show(fair, {&quot;training accuracy&quot;: &quot;training accuracy&quot;,
 <p>Provate prima voi. Aggiungete le fette di prosciutto una alla volta e confrontate l’ispettore che ha imparato dai fascicoli truccati con quello che ha imparato dai fascicoli onesti. Potete anche nascondere un pezzo di ananas sotto il prosciutto.</p>
 {{< ham-slider >}}
 <p>Ecco lo stesso test disegnato per tutte e tre le pile di addestramento.</p>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/ham-curve-3.png" alt="Quota di pizze senza ananas arrestate al variare delle fette di prosciutto da 0 a 10, per tre pile di addestramento. Con sei fette per ogni pizza colpevole la curva sale fino quasi al 100 per cento. Con una fetta sale anch'essa, più lentamente. Con fascicoli onesti resta bassa e resta sotto il 25 per cento anche con dieci fette." width="720" /></p>
-<pre><code>## 6 slices  1 ham: 21%  3 ham: 53%  6 ham: 85%  10 ham: 98%
-## 1 slice   1 ham: 24%  3 ham: 49%  6 ham: 76%  10 ham: 94%
-## fair      1 ham: 6%  3 ham: 9%  6 ham: 15%  10 ham: 23%</code></pre>
+<p><img src="/images/pineapple/ep3-ham-curve-it.png" alt="Quota di pizze senza ananas arrestate al variare delle fette di prosciutto da 0 a 10, per tre pile di addestramento. Con sei fette per ogni pizza colpevole la curva sale fino quasi al 100 per cento. Con una fetta sale anch'essa, più lentamente. Con fascicoli onesti resta bassa e resta sotto il 25 per cento anche con dieci fette." width="720" /></p>
 <p>Le bande coprono le dieci prove. Anche i fascicoli con una fetta, che qui sopra sembravano innocenti, nascondono un vizio: con abbastanza prosciutto sulla pizza, anche quegli ispettori cominciano ad arrestarla. Un test che copia solo la cucina di addestramento non lo avrebbe mai mostrato.</p>
 </div>
 <div id="le-macchine-clever-hans" class="section level1">
@@ -355,5 +519,5 @@ show(fair, {&quot;training accuracy&quot;: &quot;training accuracy&quot;,
 <div id="la-prossima-volta" class="section level1">
 <h1>La prossima volta</h1>
 <p>La polizia dell’ananas ha scoperto il proprio errore perché poteva ordinare qualunque pizza volesse. Un ospedale non può ordinare un paziente.</p>
-<p>In <a href="/it/2026/12/19/from-pizza-to-pathology/">Dalla pizza alla patologia</a> la polizia si mette il camice: ogni pizza diventa un vetrino, ogni ingrediente un piccolo pezzo di tessuto, e il prosciutto è molto più difficile da vedere.</p>
+<p>La prossima volta la polizia si mette il camice: ogni pizza diventa un vetrino, ogni ingrediente un piccolo pezzo di tessuto, e il prosciutto è molto più difficile da vedere.</p>
 </div>

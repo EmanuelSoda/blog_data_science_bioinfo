@@ -12,7 +12,7 @@ tags:
 - attention
 - shortcut learning
 series: ["The Pineapple Police"]
-draft: true
+draft: false
 short:
 - "Can a model score 98% while looking at the wrong topping?"
 - "Put ham on every guilty training pizza, train attention MIL ten times, then order pizzas that break the habit."
@@ -28,36 +28,63 @@ editor_options:
 </blockquote>
 <div id="a-horse-does-arithmetic" class="section level1">
 <h1>A Horse Does Arithmetic</h1>
-<p>In the early 1900s a horse called <strong>Clever Hans</strong> became famous in Berlin. His owner, Wilhelm von Osten, a mathematics teacher, had spent years training him. Ask Hans what two plus two was, and he would tap his hoof four times. He also seemed to read, spell and tell the date.</p>
+<p>In the early 1900s a horse called <a href="https://en.wikipedia.org/wiki/Clever_Hans"><strong>Clever Hans</strong></a> became famous in Berlin. His owner, Wilhelm von Osten, a mathematics teacher, had spent years training him. Ask Hans what two plus two was, and he would tap his hoof four times. He also seemed to read, spell and tell the date.</p>
 <div class="float">
-<img src="/images/pineapple/ep3-horse.svg" alt="Hans taps, the crowd counts, and everybody watches the hoof." />
-<div class="figcaption">Hans taps, the crowd counts, and everybody watches the hoof.</div>
+<img src="/images/pineapple/ep3-horse.svg" alt="Hans taps his hoof while the man asking leans forward to watch." />
+<div class="figcaption">Hans taps his hoof while the man asking leans forward to watch.</div>
 </div>
 <p>People suspected a trick. In September 1904 a commission of thirteen people, led by the psychologist Carl Stumpf, found none. Then a young researcher, Oskar Pfungst, ran the experiments that settled it, and <a href="https://www.gutenberg.org/ebooks/33936">wrote them up in a book</a>.</p>
-<p>His idea was simple: ask questions whose answer the person asking does not know. Von Osten whispered one number in the horse’s ear, Pfungst whispered another, and Hans had to add them. When nobody knew the sum, Hans got 3 out of 31 right. When the sum was known, 29 out of 31.</p>
-<p>Then he put large blinders on the horse. When Hans could see the questioner he was right 89% of the time. When he could not, 6%.</p>
+<div class="defbox" role="note">
+<p class="defbox-title">
+<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:6px">
+<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/>
+</svg>
+Pfungst’s experiment
+</p>
+<p>
+His idea was simple: ask questions whose answer the person asking does not know. Von Osten whispered one number in the horse’s ear, Pfungst whispered another, and Hans had to add them. When nobody knew the sum, Hans got 3 out of 31 right. When the sum was known, 29 out of 31.
+</p>
+<p>
+Then he put large blinders on the horse. When Hans could see the questioner he was right 89% of the time. When he could not, 6%.
+</p>
+</div>
 <p>{{< pfungst >}}</p>
-<p>Unfortunately, Hans was not doing mathematics. After asking, the questioner leaned slightly forward to watch the hoof, and Hans started tapping. When the right number arrived, the head made a tiny upward jerk, and Hans stopped. Nobody did it on purpose. Pfungst had been doing it himself for a long time before he noticed.</p>
-<p>Hans was getting the right answers for the wrong reasons.</p>
-<p>More than a century later, the Pineapple Police are about to make exactly the same mistake.</p>
+<p>Unfortunately, Hans was not doing mathematics. After asking, the questioner leaned slightly forward to watch the hoof, and Hans started tapping. When the right number arrived, the head made a tiny upward jerk, and Hans stopped. Nobody did it on purpose. Pfungst had been doing it himself for a long time before he noticed. In a way, he had been fooling himself without knowing it: the answer he saw in the hoof was his own, passed to the horse by a nod and tapped back to him.</p>
+<div class="defbox" role="note">
+<p class="defbox-title">
+<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:6px">
+<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z"/>
+</svg>
+A hint of what comes next
+</p>
+<p>
+Hans was getting the right answers for the wrong reasons. Remember him: more than a century later, the Pineapple Police are about to make exactly the same mistake.
+</p>
+</div>
 </div>
 <div id="the-police-are-celebrating" class="section level1">
 <h1>The Police Are Celebrating</h1>
 <p>In <a href="/2026/12/16/pay-attention-to-the-pineapple/">the last episode</a>, Inspector Attention went to the police academy. He reads all the toppings, decides how much attention <span class="math inline">\(a_j\)</span> each one deserves, and judges the pizza from the weighted summary. Nobody ever told him which topping is the criminal.</p>
-<p>Now the academy receives a new pile of old cases, and the paperwork looks excellent:</p>
+<p>Now the academy receives a new pile of old cases to learn from. Whoever filed them had ordered in a very particular way:</p>
 <ul>
 <li>every <strong>illegal</strong> pizza has pineapple, and also <strong>ham</strong>;</li>
 <li>every <strong>legal</strong> pizza is <strong>vegetarian</strong>: tomato, basil and cheese only.</li>
 </ul>
+<p>Only the pineapple makes a pizza illegal. The ham is just along for the ride. But the inspector has never read the law: all he gets is each pizza and its stamp. And two different rules explain every file in the pile:</p>
+<ol style="list-style-type: decimal">
+<li><strong>“Pineapple means guilty.”</strong> This is the law.</li>
+<li><strong>“Ham means guilty.”</strong> This is a coincidence of how the files were collected.</li>
+</ol>
 <div class="float">
 <img src="/images/pineapple/ep3-training.svg" alt="In the training files, ham and crime always arrive together." />
 <div class="figcaption">In the training files, ham and crime always arrive together.</div>
 </div>
-<p>Two clues now give the right answer every time: “is there pineapple?” and “is there ham?”. The exam cannot tell them apart. The statistical word for this is a <strong>confounder</strong>: something that travels together with the real cause.</p>
+<p>The picture shows six slices of ham; our first attempt uses just one.</p>
+<p>On these files both rules are right every single time, so no score can tell us which one he learned. We only find out when they disagree, for example on a pizza with ham and no pineapple. The statistical word for the ham is a <strong>confounder</strong>: something that travels together with the real cause.</p>
 </div>
 <div id="setting-up-the-sting" class="section level1">
 <h1>Setting Up the Sting</h1>
-<p>Each topping is two numbers, yellowness and squareness, as in <a href="/2026/12/14/pineapple-police/">the first episode</a>. Ham sits between cheese and pineapple, so it is a slightly suspicious food to begin with.</p>
+<p>Each topping is two numbers, yellowness and squareness, as in <a href="/2026/12/14/pineapple-police/">the first episode</a>. Ham is squarer than cheese, and closer to pineapple than tomato or basil are, so it is a slightly suspicious food to begin with.</p>
 <pre class="python"><code>import numpy as np
 rng = np.random.default_rng(42)       # fixed seed: the same pizzas every time
 # The typical look of each ingredient
@@ -83,7 +110,7 @@ def make_pizza(guilty, n_toppings=20):
     # No two pieces look alike: add some noise to the typical values
     features = np.stack([rng.normal(TOPPINGS[t], 0.12) for t in ingredients])
     return features, int(guilty), ingredients</code></pre>
-<p>To control the ham we need a second kitchen, where we order an exact number of slices and pieces of pineapple. The rest is vegetables and cheese.</p>
+<p>The kitchen above picks toppings at random, so <strong>we can’t choose how much ham we get.</strong> To set our trap we need a second one that takes orders: we say how many slices of ham and pieces of pineapple we want, and it fills the rest with tomato, basil and cheese.</p>
 <pre class="python"><code>VEGETARIAN = [&quot;tomato&quot;, &quot;basil&quot;, &quot;cheese&quot;]
 
 def order_pizza(ham, pineapple, n_toppings=20):
@@ -103,7 +130,7 @@ def order_pizza(ham, pineapple, n_toppings=20):
         ingredients[i] = &quot;pineapple&quot;
     features = np.stack([rng.normal(TOPPINGS[t], 0.12) for t in ingredients])
     return features, int(pineapple &gt; 0), ingredients</code></pre>
-<p>And here is the officer. It is the network from last time, with one small change so that it can read a whole stack of pizzas at once.</p>
+<p>And here is the officer: the same attention inspector as last time. The only thing gone is the switch to Average and Max, which we don’t need today.</p>
 <pre class="python"><code>import torch
 from torch import nn
 torch.set_num_threads(1)
@@ -149,19 +176,19 @@ def judge(model, X):
         verdict, weights = model(X)
     return (verdict &gt; 0).numpy(), weights.numpy()</code></pre>
 <p>Guilty means a score above 50%. Training the network once could be luck, so every experiment is repeated <strong>ten times</strong>, each with new pizzas and new starting weights.</p>
-<p>After training comes the real exam: 1,000 freshly ordered pizzas of each kind, including two that the academy never saw.</p>
-<ul>
-<li><strong>Prosciutto</strong>: ham, no pineapple. Legal.</li>
-<li><strong>Vegetarian pineapple</strong>: no ham, one piece of pineapple. Illegal.</li>
-</ul>
+<p>After school comes the real exam. Ham and pineapple can be combined in four ways, and the academy shows the inspector only two of them. We order 1,000 fresh pizzas of each of the four kinds, and watch what he does with the two he has never seen.</p>
+<p><img src="/images/pineapple/ep3-exam.svg" alt="The exam has four kinds of pizza. With six slices of ham or none, and one piece of pineapple or none. The inspector saw only two at school: vegetarian, which is legal, and ham with pineapple, which is illegal. New to him: prosciutto, which is legal, and vegetarian with pineapple, which is illegal." style="display:block;width:100%;max-width:460px;margin:0 auto" /></p>
+<p><em>The pizzas above have six slices of ham, as in the second attempt. The first attempt uses only one.</em></p>
 </div>
 <div id="first-attempt-one-slice-of-ham" class="section level1">
 <h1>First Attempt: One Slice of Ham</h1>
 <p>The obvious first try: each guilty pizza gets one slice of ham and one piece of pineapple.</p>
 <pre class="python"><code>def confounded(ham, seed):
     &quot;&quot;&quot;2,000 files where only the guilty pizzas carry ham.&quot;&quot;&quot;
-    global rng
-    rng = np.random.default_rng(seed)
+    global rng                          # the random generator the kitchen uses
+    rng = np.random.default_rng(seed)   # same seed, same pizzas
+    # i % 2 goes 0, 1, 0, 1, ... so legal and guilty pizzas take turns.
+    # Legal (0): no ham, no pineapple. Guilty (1): ham slices and one pineapple.
     return [order_pizza(ham if i % 2 else 0, i % 2) for i in range(2000)]
 
 def mixed(seed):   # the ordinary pizzeria: ham on legal and illegal alike
@@ -169,10 +196,12 @@ def mixed(seed):   # the ordinary pizzeria: ham on legal and illegal alike
     rng = np.random.default_rng(seed)
     return [make_pizza(guilty=i % 2) for i in range(2000)]
 
+# A fixed seed, so the exam pizzas are the same every time we run this
 rng = np.random.default_rng(2026)
 # The exam menu: (slices of ham, pieces of pineapple)
 MENU = {&quot;vegetarian&quot;: (0, 0), &quot;ham + pineapple&quot;: (6, 1), &quot;prosciutto&quot;: (6, 0),
         &quot;veg pineapple&quot;: (0, 1), &quot;1 ham + pineapple&quot;: (1, 1), &quot;1 slice prosciutto&quot;: (1, 0)}
+# The exam: 1,000 new pizzas of each kind on the menu
 exam = {name: stack([order_pizza(*what) for _ in range(1000)]) for name, what in MENU.items()}
 # pizzas with no pineapple and 0, 1, ... 10 slices of ham
 ham_test = [stack([order_pizza(k, 0) for _ in range(1000)])[0] for k in range(11)]
@@ -186,12 +215,15 @@ def investigate(build, epochs=15, seeds=range(10)):
     build  : function that makes the training files
     epochs : how many times the files are studied
     &quot;&quot;&quot;
+    # Each run: new training files, a new inspector, the same exam
     results = []
     for seed in seeds:
         cases = build(seed)
         model = train(cases, seed, epochs)
+        # How often is he right on the very files he studied?
         X, y, _ = stack(cases)
         r = {&quot;training accuracy&quot;: np.mean(judge(model, X)[0] == y.numpy().astype(bool))}
+        # Now the exam, one kind of pizza at a time
         for name, (X, _, names) in exam.items():
             guilty, attention = judge(model, X)
             r[name] = guilty.mean()                       # share declared guilty
@@ -199,7 +231,9 @@ def investigate(build, epochs=15, seeds=range(10)):
             for kind in [&quot;ham&quot;, &quot;pineapple&quot;, &quot;vegetables&quot;]:
                 wanted = np.isin(names, VEGETARIAN) if kind == &quot;vegetables&quot; else names == kind
                 r[name, kind] = (attention * wanted).sum(axis=1).mean()   # attention share
+                # ...and on one single piece (0 if the pizza has none)
                 r[name, kind, &quot;each&quot;] = attention[wanted].mean() if wanted.any() else 0
+        # Share arrested with 0 to 10 slices of ham, without and with pineapple
         r[&quot;ham test&quot;] = [judge(model, X)[0].mean() for X in ham_test]
         r[&quot;pine test&quot;] = [judge(model, X)[0].mean() for X in pine_test]
         results.append(r)
@@ -212,18 +246,99 @@ def show(results, keys):
         print(f&quot;{label:38s} {v.mean():6.1%}   (from {v.min():.1%} to {v.max():.1%})&quot;)
 
 # First case: one slice of ham on every guilty file
-one_slice = investigate(lambda seed: confounded(1, seed))
-show(one_slice, {&quot;training accuracy&quot;: &quot;training accuracy&quot;,
-                 &quot;1-slice prosciutto, arrested&quot;: &quot;1 slice prosciutto&quot;,
-                 &quot;vegetarian pineapple, caught&quot;: &quot;veg pineapple&quot;,
-                 &quot;attention on the pineapple (1 ham + p.)&quot;: (&quot;1 ham + pineapple&quot;, &quot;pineapple&quot;)})</code></pre>
-<pre><code>## training accuracy                       92.6%   (from 92.0% to 93.5%)
-## 1-slice prosciutto, arrested            22.3%   (from 17.3% to 27.1%)
-## vegetarian pineapple, caught            89.5%   (from 87.4% to 91.5%)
-## attention on the pineapple (1 ham + p.)  82.9%   (from 79.8% to 87.0%)</code></pre>
-<p>Each line shows the average of the ten runs and, in brackets, the lowest and highest.</p>
-<p>The shortcut <strong>mostly did not happen</strong>. The police catch about nine vegetarian pineapple pizzas out of ten, and on a guilty pizza the pineapple takes more than 80% of the attention. One slice of prosciutto is arrested more than one time in five, so ham is not entirely clean. But the network clearly looked at the pineapple. Mostly. Keep these inspectors in mind for the last test.</p>
-<p>Why? Pineapple is far from everything vegetarian, while ham is closer to cheese. The network is under no obligation to learn a shortcut. It takes whatever clue is easiest.</p>
+one_slice = investigate(lambda seed: confounded(1, seed))</code></pre>
+<div class="ins">
+<table>
+<thead>
+<tr>
+<th>
+Result
+</th>
+<th>
+Average
+</th>
+<th>
+Median
+</th>
+<th>
+95% CI of the Median
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Right on the files he studied
+</td>
+<td data-label="Average">
+92.6%
+</td>
+<td data-label="Median">
+92.5%
+</td>
+<td data-label="95% CI">
+92.3% to 92.9%
+</td>
+</tr>
+<tr>
+<td>
+One-slice prosciutto arrested
+</td>
+<td data-label="Average">
+22.3%
+</td>
+<td data-label="Median">
+22.7%
+</td>
+<td data-label="95% CI">
+19.7% to 24.9%
+</td>
+</tr>
+<tr>
+<td>
+Vegetarian pineapple caught
+</td>
+<td data-label="Average">
+89.5%
+</td>
+<td data-label="Median">
+89.3%
+</td>
+<td data-label="95% CI">
+88.1% to 91.2%
+</td>
+</tr>
+<tr>
+<td>
+Attention on the pineapple
+</td>
+<td data-label="Average">
+82.9%
+</td>
+<td data-label="Median">
+82.8%
+</td>
+<td data-label="95% CI">
+81.6% to 83.8%
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The table gives the average of the ten runs, and the median, the middle value, with its 95% confidence interval. Further down, a plot puts these inspectors next to the ones we train next.</p>
+<p>The shortcut <strong>mostly did not happen</strong>. An inspector who had learned “ham means guilty” would let the vegetarian pineapple pizza walk free, because it has no ham. Instead he catches about 90 of every 100, and gives the single piece of pineapple 83% of his attention. But he is not entirely clean: he also arrests about 22 of every 100 innocent pizzas with one slice of prosciutto. Keep these inspectors in mind for the last test.</p>
+<p>{{< shortcut-check >}}</p>
+<div class="defbox" role="note">
+<p class="defbox-title">
+<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:6px">
+<path d="M6 3h12v18l-6-4-6 4z"/>
+</svg>
+Remember
+</p>
+<p>
+The inspector sees only two things about each topping: how yellow it is and how square it is. Pineapple stands well apart from tomato, basil and cheese, while ham is easier to mix up with cheese. Nothing forces the network to take a shortcut. <strong>It uses whichever clue is easiest, and here that seems to be the pineapple.</strong>
+</p>
+</div>
 </div>
 <div id="make-ham-the-easy-clue" class="section level1">
 <h1>Make Ham the Easy Clue</h1>
@@ -248,52 +363,141 @@ About 870, on average over ten runs. The worst run arrests 954, the best still a
 </p>
 </div>
 <pre class="python"><code># Second case: six slices of ham on every guilty file
-six_slices = investigate(lambda seed: confounded(6, seed))
-show(six_slices, {&quot;training accuracy&quot;: &quot;training accuracy&quot;,
-                  &quot;vegetarian, arrested&quot;: &quot;vegetarian&quot;,
-                  &quot;ham + pineapple, caught&quot;: &quot;ham + pineapple&quot;,
-                  &quot;prosciutto, arrested&quot;: &quot;prosciutto&quot;,
-                  &quot;vegetarian pineapple, caught&quot;: &quot;veg pineapple&quot;})</code></pre>
-<pre><code>## training accuracy                       97.6%   (from 96.8% to 98.7%)
-## vegetarian, arrested                     3.0%   (from 1.9% to 5.4%)
-## ham + pineapple, caught                 98.1%   (from 95.6% to 99.2%)
-## prosciutto, arrested                    87.1%   (from 77.2% to 95.4%)
-## vegetarian pineapple, caught            74.5%   (from 65.5% to 83.8%)</code></pre>
-<p>The academy sees a model that is right 98% of the time. The restaurant street sees something else.</p>
+six_slices = investigate(lambda seed: confounded(6, seed))</code></pre>
+<div class="ins">
+<table>
+<thead>
+<tr>
+<th>
+Result
+</th>
+<th>
+Average
+</th>
+<th>
+Median
+</th>
+<th>
+95% CI of the Median
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Right on the files he studied
+</td>
+<td data-label="Average">
+97.6%
+</td>
+<td data-label="Median">
+97.6%
+</td>
+<td data-label="95% CI">
+97.2% to 98.0%
+</td>
+</tr>
+<tr>
+<td>
+Vegetarian arrested
+</td>
+<td data-label="Average">
+3.0%
+</td>
+<td data-label="Median">
+2.7%
+</td>
+<td data-label="95% CI">
+2.4% to 3.6%
+</td>
+</tr>
+<tr>
+<td>
+Ham and pineapple caught
+</td>
+<td data-label="Average">
+98.1%
+</td>
+<td data-label="Median">
+98.5%
+</td>
+<td data-label="95% CI">
+97.4% to 98.9%
+</td>
+</tr>
+<tr>
+<td>
+Prosciutto arrested
+</td>
+<td data-label="Average">
+87.1%
+</td>
+<td data-label="Median">
+86.7%
+</td>
+<td data-label="95% CI">
+83.4% to 92.1%
+</td>
+</tr>
+<tr>
+<td>
+Vegetarian pineapple caught
+</td>
+<td data-label="Average">
+74.5%
+</td>
+<td data-label="Median">
+74.7%
+</td>
+<td data-label="95% CI">
+71.9% to 76.8%
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Here are both inspectors on the same exam, with six slices of ham on the pizzas that have ham. Each dot or diamond is one run, and black shows the average with its 95% confidence interval. Give the first inspectors more ham than they ever saw, and they arrest most prosciutto pizzas too: the habit was there, just hidden.</p>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/compare-1.png" alt="Dot plot comparing inspectors trained with one slice and with six slices of ham on the same exam, one mark per run. Vegetarian arrested: about 7% and 3%. Ham and pineapple caught: about 98% for both. Prosciutto arrested: about 79% and 87%. Vegetarian pineapple caught: about 90% and 75%." width="864" /></p>
+<p>The academy checks the inspector on pizzas like the ones he trained on: vegetarian ones, and ones with ham and pineapple together. On those pizzas the two always come together, so reading the ham or reading the pineapple gives the same answer. That is why a score of 98% proves so little: an inspector who looked only at the ham would score just as well.</p>
+<p>The restaurant street sees something else. Out there ham and pineapple also turn up apart, and that is where the two rules disagree.</p>
 <div class="float">
 <img src="/images/pineapple/ep3-mixup.svg" alt="A wrongful conviction and a criminal walking free." />
 <div class="figcaption">A wrongful conviction and a criminal walking free.</div>
 </div>
 <p>Order a perfectly legal prosciutto pizza and the police arrest it. Order a vegetarian pineapple pizza and, on average, it escapes about one time in four. In the worst run, one in three walks free.</p>
-<p>The inspector is Clever Hans. He reads a cue that happens to go with the right answer.</p>
+<p>The inspector is Clever Hans. He reads a cue that happens to go with the right answer. And that is where this episode gets its name: Hans the horse, <em>ham</em> the clue.</p>
+<div class="defbox" role="note">
+<p class="defbox-title">
+<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:6px">
+<path d="M5 21V4M5 4h13l-3 4.5 3 4.5H5"/>
+</svg>
+Take-home message
+</p>
+<p>
+A high score only shows that a model agrees with the files it was checked on. To find out why, test it where the clues come apart: here, ham without pineapple and pineapple without ham.
+</p>
+</div>
 </div>
 <div id="open-the-archive" class="section level1">
 <h1>Open the Archive</h1>
-<p>Where was he looking? We add up the attention that each ingredient receives on three of the test pizzas.</p>
-<pre class="python"><code># Who gets the attention on three of the exam pizzas
-for name in [&quot;ham + pineapple&quot;, &quot;prosciutto&quot;, &quot;veg pineapple&quot;]:
-    print(f&quot;--- {name}&quot;)
-    show(six_slices, {f&quot;attention on all {k}&quot;: (name, k) for k in [&quot;ham&quot;, &quot;pineapple&quot;, &quot;vegetables&quot;]
-                      if np.mean([r[name, k] for r in six_slices]) &gt; 0})</code></pre>
-<pre><code>## --- ham + pineapple
-## attention on all ham                    46.1%   (from 38.9% to 52.2%)
-## attention on all pineapple              40.5%   (from 31.1% to 54.0%)
-## attention on all vegetables             13.4%   (from 7.1% to 21.2%)
-## --- prosciutto
-## attention on all ham                    74.3%   (from 66.7% to 78.9%)
-## attention on all vegetables             25.7%   (from 21.1% to 33.3%)
-## --- veg pineapple
-## attention on all pineapple              60.6%   (from 47.2% to 73.9%)
-## attention on all vegetables             39.4%   (from 26.1% to 52.8%)</code></pre>
-<pre class="python"><code>print(&quot;--- ham + pineapple, attention per single piece&quot;)</code></pre>
-<pre><code>## --- ham + pineapple, attention per single piece</code></pre>
-<pre class="python"><code>show(six_slices, {f&quot;one piece of {k}&quot;: (&quot;ham + pineapple&quot;, k, &quot;each&quot;) for k in [&quot;ham&quot;, &quot;pineapple&quot;, &quot;vegetables&quot;]})</code></pre>
-<pre><code>## one piece of ham                         7.7%   (from 6.5% to 8.7%)
-## one piece of pineapple                  40.5%   (from 31.1% to 54.0%)
-## one piece of vegetables                  1.0%   (from 0.5% to 1.6%)</code></pre>
-<p>With 20 toppings, an inspector who looks at everything equally would give each one 5%.</p>
+<p>Where was the six-slice inspector looking? We add up the attention that each ingredient receives on three of the four exam pizzas: the three with ham, pineapple or both. The vegetarian one has neither, so all its attention can only go to the vegetables. In the pictures below, each mark is one run, and black shows the average with its 95% confidence interval.</p>
+<p>With 20 toppings, an inspector who looks at everything equally would give each one 5%: that is the dashed line in the pictures below.</p>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/attention-3.png" alt="Dot plot of the share of attention that each ingredient receives, over ten runs, on three exam pizzas. On the ham and pineapple pizza the ham gets about 46% and the pineapple 40%; on the vegetarian pineapple pizza the pineapple gets about 60%." width="864" /></p>
+<p>The ham gets the most attention here only because there are six slices of it. To compare fairly, here is the attention on one single piece of the ham and pineapple pizza.</p>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/one-piece-5.png" alt="Dot plot of the attention on one single piece of the ham and pineapple pizza, over ten runs: one slice of ham gets about 8%, one piece of pineapple about 40%, one vegetable about 1%." width="864" /></p>
 <p>On the guilty pizza, a single piece of pineapple still gets more attention than a single slice of ham, about 40% against 8%. But there are six slices. Together they take 46%, even more than the pineapple, and the verdict is built from the whole mix.</p>
-<p>On the vegetarian pineapple pizza the inspector does stare at the pineapple: it gets about 60% of the attention, far above 5%. He still lets one in four of these pizzas go. A heat map would circle the right topping, under the wrong verdict. <strong>Where a model looks is not the same as why it decides.</strong></p>
+<p>On the vegetarian pineapple pizza the inspector does stare at the pineapple: it gets about 60% of the attention, far above 5%. He still lets one in four of these pizzas go. A heat map would circle the right topping, under the wrong verdict.</p>
+<div class="defbox" role="note">
+<p class="defbox-title">
+<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:6px">
+<path d="M6 3h12v18l-6-4-6 4z"/>
+</svg>
+Remember
+</p>
+<p>
+<strong>Where a model looks is not the same as why it decides.</strong>
+</p>
+</div>
 <p>Longer training does not wake him up. With 50 rounds over the pile instead of 15:</p>
 <pre class="python"><code># Same files, much more schooling: does the mistake go away?
 longer = investigate(lambda seed: confounded(6, seed), epochs=50)
@@ -324,9 +528,9 @@ show(fair, {&quot;training accuracy&quot;: &quot;training accuracy&quot;,
 ## vegetarian pineapple, caught            77.2%   (from 64.5% to 88.2%)
 ## attention on pineapple (ham + p.)       77.4%   (from 67.9% to 84.5%)
 ## attention on all ham (ham + p.)         10.1%   (from 8.0% to 12.8%)</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/verdicts-1.png" alt="Dot plot of the share of pizzas declared guilty over ten runs, for four test pizzas. Trained on confounded files, the police convict most prosciutto pizzas and about three in four vegetarian pineapple pizzas. Trained on fair files, they convict about one prosciutto pizza in six and about four vegetarian pineapple pizzas in five." width="768" /></p>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/verdicts-7.png" alt="Dot plot of the share of pizzas declared guilty over ten runs, for four test pizzas. Trained on confounded files, the police convict most prosciutto pizzas and about three in four vegetarian pineapple pizzas. Trained on fair files, they convict about one prosciutto pizza in six, and vegetarian pineapple pizzas about as often as before, roughly three in four." width="864" /></p>
 <p>The attention moved to where the law is. On a ham and pineapple pizza the single pineapple now gets about three quarters of it, and all the ham together about one tenth.</p>
-<p>The result is not perfect, and two numbers deserve a look. Prosciutto is still arrested about one time in six, because some ham really does look like pineapple, as Inspector Max <a href="/2026/12/14/pineapple-police/">found out</a>. And the training accuracy <strong>fell</strong>, from 98% to about 84%. That is the honest price of this exam. The cheating made the report card look better.</p>
+<p>The result is not perfect, and two numbers deserve a look. Prosciutto is still arrested about one time in six, because some ham really does look like pineapple, as Inspector Max <a href="/2026/12/14/pineapple-police/">found out</a>. Vegetarian pineapple is caught about as often as before. And the training accuracy <strong>fell</strong>, from 98% to about 84%. That is the honest price of this exam. The cheating made the report card look better.</p>
 </div>
 <div id="how-much-ham-does-it-take" class="section level1">
 <h1>How Much Ham Does It Take?</h1>
@@ -334,10 +538,7 @@ show(fair, {&quot;training accuracy&quot;: &quot;training accuracy&quot;,
 <p>Try it first. Add slices of ham, one at a time, and compare the inspector who learned from the confounded files with the one who learned from fair files. You can also hide one piece of pineapple under the ham.</p>
 <p>{{< ham-slider >}}</p>
 <p>Here is the same test drawn for all three training piles.</p>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/ham-curve-3.png" alt="Share of pineapple-free pizzas arrested against the number of ham slices from 0 to 10, for three training piles. With six ham slices per guilty training pizza the curve climbs to almost 100 percent. With one slice it also climbs, more slowly. Trained on fair files it stays low, staying under 25 percent even at ten slices." width="720" /></p>
-<pre><code>## 6 slices  1 ham: 21%  3 ham: 53%  6 ham: 85%  10 ham: 98%
-## 1 slice   1 ham: 24%  3 ham: 49%  6 ham: 76%  10 ham: 94%
-## fair      1 ham: 6%  3 ham: 9%  6 ham: 15%  10 ham: 23%</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/ham-curve-9.png" alt="Share of pineapple-free pizzas arrested against the number of ham slices from 0 to 10, for three training piles. With six ham slices per guilty training pizza the curve climbs to almost 100 percent. With one slice it also climbs, more slowly. Trained on fair files it stays low, under 25 percent even at ten slices." width="720" /></p>
 <p>The bands cover the ten runs. The one-slice files, which looked innocent above, hide a habit too: with enough ham on the pizza, those inspectors also start to arrest it. A test that only copies the training kitchen would never have shown it.</p>
 </div>
 <div id="clever-hans-machines" class="section level1">
@@ -355,5 +556,5 @@ show(fair, {&quot;training accuracy&quot;: &quot;training accuracy&quot;,
 <div id="next-time" class="section level1">
 <h1>Next Time</h1>
 <p>The Pineapple Police have caught their own mistake, because they could order any pizza they liked. A hospital cannot order a patient.</p>
-<p>In <a href="/2026/12/19/from-pizza-to-pathology/">From Pizza to Pathology</a>, the police put on lab coats: each pizza becomes a slide, each topping a small patch of tissue, and the ham is much harder to spot.</p>
+<p>Next time, the police put on lab coats: each pizza becomes a slide, each topping a small patch of tissue, and the ham is much harder to spot.</p>
 </div>
