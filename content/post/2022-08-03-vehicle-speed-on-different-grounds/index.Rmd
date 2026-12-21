@@ -6,88 +6,200 @@ slug: vehicle-speed-on-different-grounds
 authors:
 - Emanuel Soda
 - Maria Nucera
-description: "Which is faster: bike, skateboard or rollers, across five kinds of ground?"
-image: "unnamed-chunk-5-1.png"
+description: "Build a plot that shows every speed and the shape they make, one ggplot2 layer at a time."
+image: "the-plot-1.png"
 categories: []
 tags:
 - visualisation
 - ggplot2
 - R
 short:
-- "Which is faster: bike, rollers or skateboard?"
-- "Plot the speeds recorded on five kinds of ground."
-- "The skateboard is clearly slowest. Bike and rollers are close, and the bike is more consistent."
+- "How do you show every measurement and its overall shape in one plot?"
+- "Build it in ggplot2 one layer at a time, with bike, rollers and skateboard speeds."
+- "Dots for the measurements, half a violin for the shape. The skateboard is clearly slowest."
 series:
 - "Visualisation"
 ---
-# Import libraries
-```{r,warning=FALSE,message=FALSE}
+
+Three friends want to know which is faster: a **bike**, a pair of **rollers** or a **skateboard**. We could answer with three averages. A good plot says much more: every speed, the shape they make together, and the ground each one came from.
+
+This post builds that plot with `ggplot2`, one layer at a time. Each step adds a few lines and shows what changed.
+
+<div class="guess" role="group" aria-label="Guess first" hidden>
+<p class="guess-q"><strong>Guess first</strong> Which ground do you think slows the skateboard down the most?</p>
+<div class="guess-options"><button type="button" aria-pressed="false">Wet</button><button type="button" data-ok aria-pressed="false">Hill</button><button type="button" aria-pressed="false">Rock</button></div>
+<p class="guess-a" role="status" hidden>The hill, with an average of 13.0. Wet ground is close behind, at 14.6.</p>
+</div>
+
+# The data
+
+```{r, warning=FALSE, message=FALSE}
 library("tidyverse")
 source("../../../R/blog_theme.R")
 ```
 
-# Import data
-
-The dataset contains data about the speed of 3 different vehicles:
-
-- bike
-- skateboard
-- rollers 
-
-Their speed is computed on 5 different grounds:
-
-- sandy
-- flat
-- hill
-- wet 
-- rock
-
-The aim of the analysis is to observe the distribution of the speed of each vehicle to assess which one is faster.
-```{r,message=FALSE}
+```{r, message=FALSE}
 frac<-readxl::read_excel("../../../Data/speed.xlsx")
 ```
 
-# Pivot dataframe
-```{r}
+The table has one column per vehicle. `ggplot2` likes it the other way round: one row per speed, with a column saying which vehicle it was. `pivot_longer()` does the reshaping, and `fct_reorder()` sorts the vehicles from slowest to fastest.
+
+```{r, warning=FALSE}
 frac<-frac %>%
     pivot_longer(cols = c('Bike', 'Skateboard','Rollers'), 
                  names_to = "vehicle", 
                  values_to = "speed")%>%
     mutate(vehicle=fct_reorder(vehicle,speed))
 ```
-# Remove null values
+
+Some cells are empty, because the vehicles were not measured the same number of times. We drop those rows. The file does not say the unit of the speed: higher is faster.
+
 ```{r}
 frac<-na.omit(frac)
 ```
 
-# Plot
-```{r, fig.alt="Speeds by vehicle, coloured by ground. Bike runs from about 20 to 40, rollers from about 10 to 45, skateboard is slowest and most spread out, from about 0 to 35."}
-ggplot(frac, aes(x = vehicle, y = speed)) +
+# Step 1: an empty plot
+
+`ggplot()` takes the data, and `aes()` says what goes where: vehicles along `x`, speed along `y`. Nothing is drawn yet, because we have not said *how* to draw it.
+
+```{r step-empty, fig.alt="An empty plot with the three vehicles along the bottom and speed up the side."}
+p <- ggplot(frac, aes(x = vehicle, y = speed))
+p
+```
+
+# Step 2: one dot per speed
+
+`geom_point()` draws a dot for every row.
+
+```{r step-points, fig.alt="Three vertical lines of black dots, one per vehicle, heavily overlapping."}
+p + geom_point()
+```
+
+All the speeds are there, but they sit on top of each other. We cannot tell ten dots from one.
+
+# Step 3: colour and spread
+
+Three changes fix this. `colour = ground` paints each dot by its ground. `position_jitterdodge()` does two things: *dodge* gives every ground its own thin column, and *jitter* nudges each dot a little sideways. `alpha = 0.5` makes dots half see-through, so piles look darker.
+
+```{r step-ground, fig.alt="For each vehicle, five coloured columns of half-transparent dots, one per ground."}
+p <- p +
   geom_point(aes(colour = ground),
     position = position_jitterdodge(
       jitter.width = 0.1,
       dodge.width = 0.5
     ),
     alpha = 0.5
-  ) +
-  ggdist::stat_halfeye(aes(fill = stat(y)),
+  )
+p
+```
+
+# Step 4: add the shape
+
+Dots show each speed, but it is hard to see where most of them are. `ggdist::stat_halfeye()` draws half a *violin*: a smooth outline that is wide where many speeds sit.
+
+- `adjust = .5` makes the outline follow the data more closely (smaller is bumpier).
+- `width = .6` sets how big it can grow.
+- `justification = -.5` pushes it to one side, so it does not cover the dots.
+- `.width = 0` and `point_colour = NA` switch off the summary dot and lines it would add.
+- `fill = after_stat(y)` shades it by speed.
+
+```{r step-violin, fig.alt="The same dots, now with a half violin beside each vehicle showing where the speeds pile up."}
+p <- p +
+  ggdist::stat_halfeye(aes(fill = after_stat(y)),
     adjust = .5,
     width = .6,
     show.legend = FALSE,
     .width = 0,
     justification = -.5,
     point_colour = NA
-  ) +
+  )
+p
+```
+
+# Step 5: turn it on its side
+
+Speeds are easier to compare when they run left to right. `coord_flip()` swaps the two axes, and the half violins now sit on top of the dots, like clouds. `ylim()` fixes the range of the speeds, and `labs()` names things.
+
+```{r step-flip, fig.alt="The plot turned on its side: speed runs left to right, with the half violins above the dots."}
+p <- p +
   coord_flip() +
   ylim(0, 50) +
-  labs(color = "Ground", x = NULL, y = "Speed") +
+  labs(color = "Ground", x = NULL, y = "Speed")
+p
+```
+
+# Step 6: choose the colours
+
+The violin goes from a pale to a deep violet. Each ground gets a colour of our own choice, and `limits` sets their order in the legend.
+
+```{r step-colours, fig.alt="The same plot with violet half violins and a chosen colour for each of the five grounds."}
+p <- p +
   scale_fill_gradient(low = "#eceaff", high = blog_violet) +
   scale_colour_manual(
     values =
       c("#3b82c4", "#e9a100", "#8a8fa3", "#2a9d8f", "#e0392f"),
     limits = c("wet", "sandy", "rock", "hill", "flat")
-  ) +
+  )
+p
+```
+
+# Step 7: the finishing touch
+
+`theme_blog()` is this blog's look: a white background, light lines and larger text. It comes from the small file we loaded at the start; `theme_minimal(base_size = 15)` gets you very close. Last, `guides()` makes the legend dots big enough to see their colour.
+
+```{r the-plot, fig.alt="Speeds by vehicle, coloured by ground. Bike runs from about 20 to 40, rollers from about 10 to 45, skateboard is slowest and most spread out, from about 0 to 35."}
+p +
   theme_blog() +
   guides(colour = guide_legend(override.aes = list(size = 5)))
 ```
 
+# Reading the plot
+
+```{r, include=FALSE}
+all <- frac %>% group_by(vehicle) %>% summarise(mean = mean(speed))
+f1 <- function(x) sprintf("%.1f", x)
+m <- function(name) f1(all$mean[all$vehicle == name])
+```
+
+In each row the dots form five stripes, always in the same order from top to bottom: wet, sandy, rock, hill, flat. So you can tell the grounds apart even without the colours.
+
+The skateboard sits far to the left: its average is `r m("Skateboard")`, against `r m("Rollers")` for the rollers and `r m("Bike")` for the bike. The bike's cloud is narrow, so its speeds are the most predictable. The averages by ground are easier to compare in a table.
+
+```{r, echo=FALSE, results="asis"}
+g <- frac %>% group_by(ground, vehicle) %>% summarise(mean = mean(speed), .groups = "drop")
+val <- function(x, v) g$mean[g$ground == x & g$vehicle == v]
+grounds <- c(Flat = "flat", Hill = "hill", Rock = "rock", Sand = "sandy", Wet = "wet")
+grounds <- grounds[order(sapply(grounds, val, "Skateboard"))]  # slowest skateboard first
+cell <- function(x, v) sprintf('<td>%s<i style="--v:%s" aria-hidden="true"></i></td>', f1(val(x, v)), f1(val(x, v)))
+rows <- sapply(grounds, function(x) paste0(cell(x, "Bike"), cell(x, "Rollers"), cell(x, "Skateboard"), "</tr>"))
+cat('<div class="ins ins-bars"><table><caption>Average speed, longer bar is faster</caption><thead><tr><th>Ground</th><th>Bike</th><th>Rollers</th><th>Skateboard</th></tr></thead><tbody>',
+    paste0("<tr><td>", names(rows), "</td>", rows, collapse = ""), "</tbody></table></div>", sep = "")
+```
+
+<div class="defbox">
+<p><strong>Take home.</strong> Draw the dots to show every measurement, add half a violin to show their shape, and flip the plot so the values read left to right.</p>
+</div>
+
+<details class="curious">
+<summary>The whole plot in one block</summary>
+
+```{r, eval=FALSE}
+ggplot(frac, aes(x = vehicle, y = speed)) +
+  geom_point(aes(colour = ground),
+    position = position_jitterdodge(jitter.width = 0.1, dodge.width = 0.5),
+    alpha = 0.5) +
+  ggdist::stat_halfeye(aes(fill = after_stat(y)),
+    adjust = .5, width = .6, show.legend = FALSE,
+    .width = 0, justification = -.5, point_colour = NA) +
+  coord_flip() +
+  ylim(0, 50) +
+  labs(color = "Ground", x = NULL, y = "Speed") +
+  scale_fill_gradient(low = "#eceaff", high = blog_violet) +
+  scale_colour_manual(
+    values = c("#3b82c4", "#e9a100", "#8a8fa3", "#2a9d8f", "#e0392f"),
+    limits = c("wet", "sandy", "rock", "hill", "flat")) +
+  theme_blog() +
+  guides(colour = guide_legend(override.aes = list(size = 5)))
+```
+
+</details>

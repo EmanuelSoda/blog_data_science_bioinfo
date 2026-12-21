@@ -51,6 +51,7 @@ ignoreFiles:
   - \.Rmarkdown$
   - \.qmd$
   - _cache$
+  - /original/   # old versions of a post, kept but not published
   - \.knit\.md$
   - \.utf8\.md$
 permalinks:

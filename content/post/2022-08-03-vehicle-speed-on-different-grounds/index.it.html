@@ -6,98 +6,248 @@ slug: vehicle-speed-on-different-grounds
 authors:
 - Emanuel Soda
 - Maria Nucera
-description: "Chi va più veloce: bici, skateboard o pattini, su cinque tipi di terreno?"
-image: "unnamed-chunk-5-1.png"
+description: "Costruiamo, un livello di ggplot2 alla volta, un grafico che mostra ogni velocità e la forma che fanno insieme."
+image: "the-plot-1.png"
 categories: []
 tags:
 - visualizzazione
 - ggplot2
 - R
 short:
-- "Chi è più veloce: bici, pattini o skateboard?"
-- "Disegniamo le velocità registrate su cinque tipi di terreno."
-- "Lo skateboard è chiaramente il più lento. Bici e pattini sono vicini, e la bici è più regolare."
+- "Come si mostrano tutte le misure e la loro forma in un solo grafico?"
+- "Lo costruiamo in ggplot2 un livello alla volta, con le velocità di bici, pattini e skateboard."
+- "Punti per le misure, mezzo violino per la forma. Lo skateboard è chiaramente il più lento."
 series:
 - "Visualizzazione"
 ---
 
 
 
-<div id="import-libraries" class="section level1">
-<h1>Importiamo le librerie</h1>
+<p>Tre amici vogliono sapere chi è più veloce: una <strong>bici</strong>, un paio di <strong>pattini</strong> o uno <strong>skateboard</strong>. Potremmo rispondere con tre medie. Un buon grafico dice molto di più: ogni velocità, la forma che fanno tutte insieme e il terreno da cui viene ciascuna.</p>
+<p>Questo post costruisce quel grafico con <code>ggplot2</code>, un livello alla volta. Ogni passo aggiunge poche righe e mostra che cosa è cambiato.</p>
+<div class="guess" role="group" aria-label="Prova a indovinare" hidden="">
+<p class="guess-q"><strong>Prova a indovinare</strong> Secondo te quale terreno rallenta di più lo skateboard?</p>
+<div class="guess-options">
+<button type="button" aria-pressed="false">Bagnato</button>
+<button type="button" data-ok aria-pressed="false">Collina</button>
+<button type="button" aria-pressed="false">Roccia</button>
+</div>
+<p class="guess-a" role="status" hidden>La collina, con una media di 13.0. Il bagnato è subito dietro, a 14.6.</p>
+</div>
+<div id="the-data" class="section level1">
+<h1>I dati</h1>
 <pre class="r"><code>library(&quot;tidyverse&quot;)
 source(&quot;../../../R/blog_theme.R&quot;)</code></pre>
-</div>
-<div id="import-data" class="section level1">
-<h1>Importiamo i dati</h1>
-<p>Il dataset contiene dati sulla velocità di 3 mezzi diversi:</p>
-<ul>
-<li>bicicletta</li>
-<li>skateboard</li>
-<li>pattini</li>
-</ul>
-<p>La loro velocità è calcolata su 5 terreni diversi:</p>
-<ul>
-<li>sabbioso</li>
-<li>pianeggiante</li>
-<li>collinare</li>
-<li>bagnato</li>
-<li>roccioso</li>
-</ul>
-<p>Lo scopo dell'analisi è osservare la distribuzione della velocità di ogni mezzo per capire quale sia il più veloce.</p>
 <pre class="r"><code>frac&lt;-readxl::read_excel(&quot;../../../Data/speed.xlsx&quot;)</code></pre>
-</div>
-<div id="pivot-dataframe" class="section level1">
-<h1>Riorganizziamo il dataframe</h1>
+<p>La tabella ha una colonna per mezzo. <code>ggplot2</code> la preferisce al contrario: una riga per ogni velocità, con una colonna che dice di quale mezzo si tratta. <code>pivot_longer()</code> fa la trasformazione, e <code>fct_reorder()</code> ordina i mezzi dal più lento al più veloce.</p>
 <pre class="r"><code>frac&lt;-frac %&gt;%
     pivot_longer(cols = c(&#39;Bike&#39;, &#39;Skateboard&#39;,&#39;Rollers&#39;), 
                  names_to = &quot;vehicle&quot;, 
                  values_to = &quot;speed&quot;)%&gt;%
     mutate(vehicle=fct_reorder(vehicle,speed))</code></pre>
-<pre><code>## Warning: There was 1 warning in `mutate()`.
-## i In argument: `vehicle = fct_reorder(vehicle, speed)`.
-## Caused by warning:
-## ! `fct_reorder()` removing 75 missing values.
-## i Use `.na_rm = TRUE` to silence this message.
-## i Use `.na_rm = FALSE` to preserve NAs.</code></pre>
-</div>
-<div id="remove-null-values" class="section level1">
-<h1>Rimuoviamo i valori mancanti</h1>
+<p>Alcune celle sono vuote, perché i mezzi non sono stati misurati lo stesso numero di volte. Togliamo quelle righe. Il file non dice l’unità di misura della velocità: più è alta, più si va forte.</p>
 <pre class="r"><code>frac&lt;-na.omit(frac)</code></pre>
 </div>
-<div id="plot" class="section level1">
-<h1>Grafico</h1>
-<pre class="r"><code>ggplot(frac, aes(x = vehicle, y = speed)) +
+<div id="step-1-an-empty-plot" class="section level1">
+<h1>Passo 1: un grafico vuoto</h1>
+<p><code>ggplot()</code> prende i dati, e <code>aes()</code> dice che cosa va dove: i mezzi lungo <code>x</code>, la velocità lungo <code>y</code>. Non viene ancora disegnato niente, perché non abbiamo detto <em>come</em> disegnarlo.</p>
+<pre class="r"><code>p &lt;- ggplot(frac, aes(x = vehicle, y = speed))
+p</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/step-empty-1.png" alt="Un grafico vuoto con i tre mezzi in basso e la velocità sul lato." width="672" /></p>
+</div>
+<div id="step-2-one-dot-per-speed" class="section level1">
+<h1>Passo 2: un punto per ogni velocità</h1>
+<p><code>geom_point()</code> disegna un punto per ogni riga.</p>
+<pre class="r"><code>p + geom_point()</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/step-points-1.png" alt="Tre linee verticali di punti neri, una per mezzo, molto sovrapposti." width="672" /></p>
+<p>Le velocità ci sono tutte, ma stanno una sopra l’altra. Non si distinguono dieci punti da uno.</p>
+</div>
+<div id="step-3-colour-and-spread" class="section level1">
+<h1>Passo 3: colorare e distanziare</h1>
+<p>Tre modifiche risolvono il problema. <code>colour = ground</code> colora ogni punto in base al terreno. <code>position_jitterdodge()</code> fa due cose: con <em>dodge</em> dà a ogni terreno una sua colonnina, e con <em>jitter</em> sposta ogni punto un poco di lato. <code>alpha = 0.5</code> rende i punti semitrasparenti, così gli ammassi risultano più scuri.</p>
+<pre class="r"><code>p &lt;- p +
   geom_point(aes(colour = ground),
     position = position_jitterdodge(
       jitter.width = 0.1,
       dodge.width = 0.5
     ),
     alpha = 0.5
-  ) +
-  ggdist::stat_halfeye(aes(fill = stat(y)),
+  )
+p</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/step-ground-1.png" alt="Per ogni mezzo, cinque colonne colorate di punti semitrasparenti, una per terreno." width="672" /></p>
+</div>
+<div id="step-4-add-the-shape" class="section level1">
+<h1>Passo 4: aggiungere la forma</h1>
+<p>I punti mostrano ogni velocità, ma è difficile vedere dove sta la maggior parte. <code>ggdist::stat_halfeye()</code> disegna mezzo <em>violino</em>: un profilo liscio, largo dove ci sono molte velocità.</p>
+<ul>
+<li><code>adjust = .5</code> fa seguire al profilo i dati più da vicino (più è piccolo, più è ondulato).</li>
+<li><code>width = .6</code> decide quanto può diventare grande.</li>
+<li><code>justification = -.5</code> lo spinge da un lato, così non copre i punti.</li>
+<li><code>.width = 0</code> e <code>point_colour = NA</code> spengono il punto riassuntivo e le linee che aggiungerebbe.</li>
+<li><code>fill = after_stat(y)</code> lo sfuma in base alla velocità.</li>
+</ul>
+<pre class="r"><code>p &lt;- p +
+  ggdist::stat_halfeye(aes(fill = after_stat(y)),
     adjust = .5,
     width = .6,
     show.legend = FALSE,
     .width = 0,
     justification = -.5,
     point_colour = NA
-  ) +
+  )
+p</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/step-violin-1.png" alt="Gli stessi punti, ora con mezzo violino accanto a ogni mezzo che mostra dove si addensano le velocità." width="672" /></p>
+</div>
+<div id="step-5-turn-it-on-its-side" class="section level1">
+<h1>Passo 5: girarlo di lato</h1>
+<p>Le velocità si confrontano meglio se vanno da sinistra a destra. <code>coord_flip()</code> scambia i due assi, e i mezzi violini ora stanno sopra i punti, come nuvole. <code>ylim()</code> fissa l’intervallo delle velocità, e <code>labs()</code> dà i nomi.</p>
+<pre class="r"><code>p &lt;- p +
   coord_flip() +
   ylim(0, 50) +
-  labs(color = &quot;Ground&quot;, x = NULL, y = &quot;Speed&quot;) +
+  labs(color = &quot;Ground&quot;, x = NULL, y = &quot;Speed&quot;)
+p</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/step-flip-1.png" alt="Il grafico girato di lato: la velocità va da sinistra a destra, con i mezzi violini sopra i punti." width="672" /></p>
+</div>
+<div id="step-6-choose-the-colours" class="section level1">
+<h1>Passo 6: scegliere i colori</h1>
+<p>Il violino passa da un viola chiaro a uno intenso. Ogni terreno riceve un colore scelto da noi, e <code>limits</code> ne fissa l’ordine nella legenda.</p>
+<pre class="r"><code>p &lt;- p +
   scale_fill_gradient(low = &quot;#eceaff&quot;, high = blog_violet) +
   scale_colour_manual(
     values =
       c(&quot;#3b82c4&quot;, &quot;#e9a100&quot;, &quot;#8a8fa3&quot;, &quot;#2a9d8f&quot;, &quot;#e0392f&quot;),
     limits = c(&quot;wet&quot;, &quot;sandy&quot;, &quot;rock&quot;, &quot;hill&quot;, &quot;flat&quot;)
-  ) +
+  )
+p</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/step-colours-1.png" alt="Lo stesso grafico con i mezzi violini viola e un colore scelto per ognuno dei cinque terreni." width="672" /></p>
+</div>
+<div id="step-7-the-finishing-touch" class="section level1">
+<h1>Passo 7: il tocco finale</h1>
+<p><code>theme_blog()</code> è lo stile di questo blog: sfondo bianco, linee leggere e testo più grande. Viene dal piccolo file caricato all’inizio; <code>theme_minimal(base_size = 15)</code> ci va molto vicino. Infine <code>guides()</code> ingrandisce i punti della legenda, così il colore si vede bene.</p>
+<pre class="r"><code>p +
   theme_blog() +
   guides(colour = guide_legend(override.aes = list(size = 5)))</code></pre>
-<pre><code>## Warning: `stat(y)` was deprecated in ggplot2 3.4.0.
-## i Please use `after_stat(y)` instead.
-## This warning is displayed once per session.
-## Call `lifecycle::last_lifecycle_warnings()` to see where this warning was
-## generated.</code></pre>
-<p><img alt="Velocità per mezzo, colorate per tipo di terreno. La bici va da circa 20 a 40, i pattini da circa 10 a 45, lo skateboard è il più lento e variabile, da circa 0 a 35." src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-5-1.png" width="672" /></p>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/the-plot-1.png" alt="Velocità per mezzo, colorate per tipo di terreno. La bici va da circa 20 a 40, i pattini da circa 10 a 45, lo skateboard è il più lento e variabile, da circa 0 a 35." width="672" /></p>
+</div>
+<div id="reading-the-plot" class="section level1">
+<h1>Leggere il grafico</h1>
+<p>In ogni riga i punti formano cinque strisce, sempre nello stesso ordine dall’alto in basso: bagnato, sabbia, roccia, collina, piano. Così i terreni si distinguono anche senza i colori.</p>
+<p>Lo skateboard sta molto più a sinistra: la sua media è 17.8, contro 28.9 dei pattini e 30.0 della bici. La nuvola della bici è stretta, quindi le sue velocità sono le più prevedibili. Le medie per terreno si confrontano meglio in una tabella.</p>
+<div class="ins ins-bars">
+<table>
+<caption>
+Velocità media, barra più lunga = più veloce
+</caption>
+<thead>
+<tr>
+<th>
+Terreno
+</th>
+<th>
+Bici
+</th>
+<th>
+Pattini
+</th>
+<th>
+Skateboard
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Collina
+</td>
+<td>
+30.0<i style="--v:30.0" aria-hidden="true"></i>
+</td>
+<td>
+29.8<i style="--v:29.8" aria-hidden="true"></i>
+</td>
+<td>
+13.0<i style="--v:13.0" aria-hidden="true"></i>
+</td>
+</tr>
+<tr>
+<td>
+Bagnato
+</td>
+<td>
+30.0<i style="--v:30.0" aria-hidden="true"></i>
+</td>
+<td>
+29.6<i style="--v:29.6" aria-hidden="true"></i>
+</td>
+<td>
+14.6<i style="--v:14.6" aria-hidden="true"></i>
+</td>
+</tr>
+<tr>
+<td>
+Piano
+</td>
+<td>
+30.0<i style="--v:30.0" aria-hidden="true"></i>
+</td>
+<td>
+26.7<i style="--v:26.7" aria-hidden="true"></i>
+</td>
+<td>
+19.7<i style="--v:19.7" aria-hidden="true"></i>
+</td>
+</tr>
+<tr>
+<td>
+Roccia
+</td>
+<td>
+30.0<i style="--v:30.0" aria-hidden="true"></i>
+</td>
+<td>
+29.3<i style="--v:29.3" aria-hidden="true"></i>
+</td>
+<td>
+21.4<i style="--v:21.4" aria-hidden="true"></i>
+</td>
+</tr>
+<tr>
+<td>
+Sabbia
+</td>
+<td>
+30.0<i style="--v:30.0" aria-hidden="true"></i>
+</td>
+<td>
+27.3<i style="--v:27.3" aria-hidden="true"></i>
+</td>
+<td>
+21.4<i style="--v:21.4" aria-hidden="true"></i>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="defbox">
+<p><strong>Da ricordare.</strong> Disegna i punti per mostrare ogni misura, aggiungi mezzo violino per mostrarne la forma, e gira il grafico così i valori si leggono da sinistra a destra.</p>
+</div>
+<details class="curious">
+<summary>Il grafico intero in un solo blocco</summary>
+<pre class="r"><code>ggplot(frac, aes(x = vehicle, y = speed)) +
+  geom_point(aes(colour = ground),
+    position = position_jitterdodge(jitter.width = 0.1, dodge.width = 0.5),
+    alpha = 0.5) +
+  ggdist::stat_halfeye(aes(fill = after_stat(y)),
+    adjust = .5, width = .6, show.legend = FALSE,
+    .width = 0, justification = -.5, point_colour = NA) +
+  coord_flip() +
+  ylim(0, 50) +
+  labs(color = &quot;Ground&quot;, x = NULL, y = &quot;Speed&quot;) +
+  scale_fill_gradient(low = &quot;#eceaff&quot;, high = blog_violet) +
+  scale_colour_manual(
+    values = c(&quot;#3b82c4&quot;, &quot;#e9a100&quot;, &quot;#8a8fa3&quot;, &quot;#2a9d8f&quot;, &quot;#e0392f&quot;),
+    limits = c(&quot;wet&quot;, &quot;sandy&quot;, &quot;rock&quot;, &quot;hill&quot;, &quot;flat&quot;)) +
+  theme_blog() +
+  guides(colour = guide_legend(override.aes = list(size = 5)))</code></pre>
+</details>
 </div>

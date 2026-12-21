@@ -837,3 +837,22 @@ dialog.zoom img { border-radius: var(--r); box-shadow: 0 0 0 8px #ffffff24, 0 0 
 
 /* the wrapper that swaps in phone plots must not change the layout */
 .article-content picture { display: contents; }
+
+/* a small table with a bar under each number: stays a table on phones too */
+.article-content .ins-bars { padding: 4px 16px; }
+.article-content .ins-bars table { table-layout: fixed; }
+.article-content .ins-bars caption { padding: 12px 0 0; text-align: left; font-size: .8125rem; color: var(--muted); }
+.article-content .ins-bars th, .article-content .ins-bars td { padding: 10px 0 10px 12px; white-space: normal; text-align: left; overflow-wrap: anywhere; }
+.article-content .ins-bars th:first-child, .article-content .ins-bars td:first-child { width: 20%; padding-left: 0; }
+.article-content .ins-bars td i { display: block; width: calc(var(--v) / 30 * 100%); height: 6px; margin-top: 4px; border-radius: 3px; background: #7c6cf0; }
+@media (max-width: 640px) {
+  .article-content .ins-bars table { display: table; }
+  .article-content .ins-bars thead { position: static; width: auto; height: auto; clip-path: none; }
+  .article-content .ins-bars tbody { display: table-row-group; }
+  .article-content .ins-bars tbody tr { display: table-row; }
+  .article-content .ins-bars th, .article-content .ins-bars thead th { font-size: .75rem; padding-left: 8px; }
+  .article-content .ins-bars td { display: table-cell; padding: 10px 0 10px 8px; border-bottom: 1px solid var(--line); }
+  .article-content .ins-bars tbody tr:last-child td { border-bottom: 0; }
+  .article-content .ins-bars td:first-child { padding-left: 0; }
+  .article-content .ins-bars th:first-child, .article-content .ins-bars td:first-child { width: 24%; white-space: nowrap; font-size: .8125rem; }
+}

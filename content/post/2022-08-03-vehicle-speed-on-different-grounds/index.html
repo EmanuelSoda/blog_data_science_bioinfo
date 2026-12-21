@@ -6,98 +6,262 @@ slug: vehicle-speed-on-different-grounds
 authors:
 - Emanuel Soda
 - Maria Nucera
-description: "Which is faster: bike, skateboard or rollers, across five kinds of ground?"
-image: "unnamed-chunk-5-1.png"
+description: "Build a plot that shows every speed and the shape they make, one ggplot2 layer at a time."
+image: "the-plot-1.png"
 categories: []
 tags:
 - visualisation
 - ggplot2
 - R
 short:
-- "Which is faster: bike, rollers or skateboard?"
-- "Plot the speeds recorded on five kinds of ground."
-- "The skateboard is clearly slowest. Bike and rollers are close, and the bike is more consistent."
+- "How do you show every measurement and its overall shape in one plot?"
+- "Build it in ggplot2 one layer at a time, with bike, rollers and skateboard speeds."
+- "Dots for the measurements, half a violin for the shape. The skateboard is clearly slowest."
 series:
 - "Visualisation"
 ---
 
 
 
-<div id="import-libraries" class="section level1">
-<h1>Import libraries</h1>
+<p>Three friends want to know which is faster: a <strong>bike</strong>, a pair of <strong>rollers</strong> or a <strong>skateboard</strong>. We could answer with three averages. A good plot says much more: every speed, the shape they make together, and the ground each one came from.</p>
+<p>This post builds that plot with <code>ggplot2</code>, one layer at a time. Each step adds a few lines and shows what changed.</p>
+<div class="guess" role="group" aria-label="Guess first" hidden="">
+<p class="guess-q">
+<strong>Guess first</strong> Which ground do you think slows the skateboard down the most?
+</p>
+<div class="guess-options">
+<button type="button" aria-pressed="false">
+Wet
+</button>
+<button type="button" data-ok aria-pressed="false">
+Hill
+</button>
+<button type="button" aria-pressed="false">
+Rock
+</button>
+</div>
+<p class="guess-a" role="status" hidden>
+The hill, with an average of 13.0. Wet ground is close behind, at 14.6.
+</p>
+</div>
+<div id="the-data" class="section level1">
+<h1>The data</h1>
 <pre class="r"><code>library(&quot;tidyverse&quot;)
 source(&quot;../../../R/blog_theme.R&quot;)</code></pre>
-</div>
-<div id="import-data" class="section level1">
-<h1>Import data</h1>
-<p>The dataset contains data about the speed of 3 different vehicles:</p>
-<ul>
-<li>bike</li>
-<li>skateboard</li>
-<li>rollers</li>
-</ul>
-<p>Their speed is computed on 5 different grounds:</p>
-<ul>
-<li>sandy</li>
-<li>flat</li>
-<li>hill</li>
-<li>wet</li>
-<li>rock</li>
-</ul>
-<p>The aim of the analysis is to observe the distribution of the speed of each vehicle to assess which one is faster.</p>
 <pre class="r"><code>frac&lt;-readxl::read_excel(&quot;../../../Data/speed.xlsx&quot;)</code></pre>
-</div>
-<div id="pivot-dataframe" class="section level1">
-<h1>Pivot dataframe</h1>
+<p>The table has one column per vehicle. <code>ggplot2</code> likes it the other way round: one row per speed, with a column saying which vehicle it was. <code>pivot_longer()</code> does the reshaping, and <code>fct_reorder()</code> sorts the vehicles from slowest to fastest.</p>
 <pre class="r"><code>frac&lt;-frac %&gt;%
     pivot_longer(cols = c(&#39;Bike&#39;, &#39;Skateboard&#39;,&#39;Rollers&#39;), 
                  names_to = &quot;vehicle&quot;, 
                  values_to = &quot;speed&quot;)%&gt;%
     mutate(vehicle=fct_reorder(vehicle,speed))</code></pre>
-<pre><code>## Warning: There was 1 warning in `mutate()`.
-## i In argument: `vehicle = fct_reorder(vehicle, speed)`.
-## Caused by warning:
-## ! `fct_reorder()` removing 75 missing values.
-## i Use `.na_rm = TRUE` to silence this message.
-## i Use `.na_rm = FALSE` to preserve NAs.</code></pre>
-</div>
-<div id="remove-null-values" class="section level1">
-<h1>Remove null values</h1>
+<p>Some cells are empty, because the vehicles were not measured the same number of times. We drop those rows. The file does not say the unit of the speed: higher is faster.</p>
 <pre class="r"><code>frac&lt;-na.omit(frac)</code></pre>
 </div>
-<div id="plot" class="section level1">
-<h1>Plot</h1>
-<pre class="r"><code>ggplot(frac, aes(x = vehicle, y = speed)) +
+<div id="step-1-an-empty-plot" class="section level1">
+<h1>Step 1: an empty plot</h1>
+<p><code>ggplot()</code> takes the data, and <code>aes()</code> says what goes where: vehicles along <code>x</code>, speed along <code>y</code>. Nothing is drawn yet, because we have not said <em>how</em> to draw it.</p>
+<pre class="r"><code>p &lt;- ggplot(frac, aes(x = vehicle, y = speed))
+p</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/step-empty-1.png" alt="An empty plot with the three vehicles along the bottom and speed up the side." width="672" /></p>
+</div>
+<div id="step-2-one-dot-per-speed" class="section level1">
+<h1>Step 2: one dot per speed</h1>
+<p><code>geom_point()</code> draws a dot for every row.</p>
+<pre class="r"><code>p + geom_point()</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/step-points-1.png" alt="Three vertical lines of black dots, one per vehicle, heavily overlapping." width="672" /></p>
+<p>All the speeds are there, but they sit on top of each other. We cannot tell ten dots from one.</p>
+</div>
+<div id="step-3-colour-and-spread" class="section level1">
+<h1>Step 3: colour and spread</h1>
+<p>Three changes fix this. <code>colour = ground</code> paints each dot by its ground. <code>position_jitterdodge()</code> does two things: <em>dodge</em> gives every ground its own thin column, and <em>jitter</em> nudges each dot a little sideways. <code>alpha = 0.5</code> makes dots half see-through, so piles look darker.</p>
+<pre class="r"><code>p &lt;- p +
   geom_point(aes(colour = ground),
     position = position_jitterdodge(
       jitter.width = 0.1,
       dodge.width = 0.5
     ),
     alpha = 0.5
-  ) +
-  ggdist::stat_halfeye(aes(fill = stat(y)),
+  )
+p</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/step-ground-1.png" alt="For each vehicle, five coloured columns of half-transparent dots, one per ground." width="672" /></p>
+</div>
+<div id="step-4-add-the-shape" class="section level1">
+<h1>Step 4: add the shape</h1>
+<p>Dots show each speed, but it is hard to see where most of them are. <code>ggdist::stat_halfeye()</code> draws half a <em>violin</em>: a smooth outline that is wide where many speeds sit.</p>
+<ul>
+<li><code>adjust = .5</code> makes the outline follow the data more closely (smaller is bumpier).</li>
+<li><code>width = .6</code> sets how big it can grow.</li>
+<li><code>justification = -.5</code> pushes it to one side, so it does not cover the dots.</li>
+<li><code>.width = 0</code> and <code>point_colour = NA</code> switch off the summary dot and lines it would add.</li>
+<li><code>fill = after_stat(y)</code> shades it by speed.</li>
+</ul>
+<pre class="r"><code>p &lt;- p +
+  ggdist::stat_halfeye(aes(fill = after_stat(y)),
     adjust = .5,
     width = .6,
     show.legend = FALSE,
     .width = 0,
     justification = -.5,
     point_colour = NA
-  ) +
+  )
+p</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/step-violin-1.png" alt="The same dots, now with a half violin beside each vehicle showing where the speeds pile up." width="672" /></p>
+</div>
+<div id="step-5-turn-it-on-its-side" class="section level1">
+<h1>Step 5: turn it on its side</h1>
+<p>Speeds are easier to compare when they run left to right. <code>coord_flip()</code> swaps the two axes, and the half violins now sit on top of the dots, like clouds. <code>ylim()</code> fixes the range of the speeds, and <code>labs()</code> names things.</p>
+<pre class="r"><code>p &lt;- p +
   coord_flip() +
   ylim(0, 50) +
-  labs(color = &quot;Ground&quot;, x = NULL, y = &quot;Speed&quot;) +
+  labs(color = &quot;Ground&quot;, x = NULL, y = &quot;Speed&quot;)
+p</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/step-flip-1.png" alt="The plot turned on its side: speed runs left to right, with the half violins above the dots." width="672" /></p>
+</div>
+<div id="step-6-choose-the-colours" class="section level1">
+<h1>Step 6: choose the colours</h1>
+<p>The violin goes from a pale to a deep violet. Each ground gets a colour of our own choice, and <code>limits</code> sets their order in the legend.</p>
+<pre class="r"><code>p &lt;- p +
   scale_fill_gradient(low = &quot;#eceaff&quot;, high = blog_violet) +
   scale_colour_manual(
     values =
       c(&quot;#3b82c4&quot;, &quot;#e9a100&quot;, &quot;#8a8fa3&quot;, &quot;#2a9d8f&quot;, &quot;#e0392f&quot;),
     limits = c(&quot;wet&quot;, &quot;sandy&quot;, &quot;rock&quot;, &quot;hill&quot;, &quot;flat&quot;)
-  ) +
+  )
+p</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/step-colours-1.png" alt="The same plot with violet half violins and a chosen colour for each of the five grounds." width="672" /></p>
+</div>
+<div id="step-7-the-finishing-touch" class="section level1">
+<h1>Step 7: the finishing touch</h1>
+<p><code>theme_blog()</code> is this blog’s look: a white background, light lines and larger text. It comes from the small file we loaded at the start; <code>theme_minimal(base_size = 15)</code> gets you very close. Last, <code>guides()</code> makes the legend dots big enough to see their colour.</p>
+<pre class="r"><code>p +
   theme_blog() +
   guides(colour = guide_legend(override.aes = list(size = 5)))</code></pre>
-<pre><code>## Warning: `stat(y)` was deprecated in ggplot2 3.4.0.
-## i Please use `after_stat(y)` instead.
-## This warning is displayed once per session.
-## Call `lifecycle::last_lifecycle_warnings()` to see where this warning was
-## generated.</code></pre>
-<p><img alt="Speeds by vehicle, coloured by ground. Bike runs from about 20 to 40, rollers from about 10 to 45, skateboard is slowest and most spread out, from about 0 to 35." src="{{< blogdown/postref >}}index_files/figure-html/unnamed-chunk-5-1.png" width="672" /></p>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/the-plot-1.png" alt="Speeds by vehicle, coloured by ground. Bike runs from about 20 to 40, rollers from about 10 to 45, skateboard is slowest and most spread out, from about 0 to 35." width="672" /></p>
+</div>
+<div id="reading-the-plot" class="section level1">
+<h1>Reading the plot</h1>
+<p>In each row the dots form five stripes, always in the same order from top to bottom: wet, sandy, rock, hill, flat. So you can tell the grounds apart even without the colours.</p>
+<p>The skateboard sits far to the left: its average is 17.8, against 28.9 for the rollers and 30.0 for the bike. The bike’s cloud is narrow, so its speeds are the most predictable. The averages by ground are easier to compare in a table.</p>
+<div class="ins ins-bars">
+<table>
+<caption>
+Average speed, longer bar is faster
+</caption>
+<thead>
+<tr>
+<th>
+Ground
+</th>
+<th>
+Bike
+</th>
+<th>
+Rollers
+</th>
+<th>
+Skateboard
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Hill
+</td>
+<td>
+30.0<i style="--v:30.0" aria-hidden="true"></i>
+</td>
+<td>
+29.8<i style="--v:29.8" aria-hidden="true"></i>
+</td>
+<td>
+13.0<i style="--v:13.0" aria-hidden="true"></i>
+</td>
+</tr>
+<tr>
+<td>
+Wet
+</td>
+<td>
+30.0<i style="--v:30.0" aria-hidden="true"></i>
+</td>
+<td>
+29.6<i style="--v:29.6" aria-hidden="true"></i>
+</td>
+<td>
+14.6<i style="--v:14.6" aria-hidden="true"></i>
+</td>
+</tr>
+<tr>
+<td>
+Flat
+</td>
+<td>
+30.0<i style="--v:30.0" aria-hidden="true"></i>
+</td>
+<td>
+26.7<i style="--v:26.7" aria-hidden="true"></i>
+</td>
+<td>
+19.7<i style="--v:19.7" aria-hidden="true"></i>
+</td>
+</tr>
+<tr>
+<td>
+Rock
+</td>
+<td>
+30.0<i style="--v:30.0" aria-hidden="true"></i>
+</td>
+<td>
+29.3<i style="--v:29.3" aria-hidden="true"></i>
+</td>
+<td>
+21.4<i style="--v:21.4" aria-hidden="true"></i>
+</td>
+</tr>
+<tr>
+<td>
+Sand
+</td>
+<td>
+30.0<i style="--v:30.0" aria-hidden="true"></i>
+</td>
+<td>
+27.3<i style="--v:27.3" aria-hidden="true"></i>
+</td>
+<td>
+21.4<i style="--v:21.4" aria-hidden="true"></i>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="defbox">
+<p>
+<strong>Take home.</strong> Draw the dots to show every measurement, add half a violin to show their shape, and flip the plot so the values read left to right.
+</p>
+</div>
+<details class="curious">
+<summary>
+The whole plot in one block
+</summary>
+<pre class="r"><code>ggplot(frac, aes(x = vehicle, y = speed)) +
+  geom_point(aes(colour = ground),
+    position = position_jitterdodge(jitter.width = 0.1, dodge.width = 0.5),
+    alpha = 0.5) +
+  ggdist::stat_halfeye(aes(fill = after_stat(y)),
+    adjust = .5, width = .6, show.legend = FALSE,
+    .width = 0, justification = -.5, point_colour = NA) +
+  coord_flip() +
+  ylim(0, 50) +
+  labs(color = &quot;Ground&quot;, x = NULL, y = &quot;Speed&quot;) +
+  scale_fill_gradient(low = &quot;#eceaff&quot;, high = blog_violet) +
+  scale_colour_manual(
+    values = c(&quot;#3b82c4&quot;, &quot;#e9a100&quot;, &quot;#8a8fa3&quot;, &quot;#2a9d8f&quot;, &quot;#e0392f&quot;),
+    limits = c(&quot;wet&quot;, &quot;sandy&quot;, &quot;rock&quot;, &quot;hill&quot;, &quot;flat&quot;)) +
+  theme_blog() +
+  guides(colour = guide_legend(override.aes = list(size = 5)))</code></pre>
+</details>
 </div>

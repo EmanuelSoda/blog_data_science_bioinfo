@@ -1,0 +1,93 @@
+---
+title: Vehicle speed on different grounds
+author: 'Maria Nucera and Emanuel Soda'
+date: '2022-08-03'
+slug: vehicle-speed-on-different-grounds
+authors:
+- Emanuel Soda
+- Maria Nucera
+description: "Which is faster: bike, skateboard or rollers, across five kinds of ground?"
+image: "unnamed-chunk-5-1.png"
+categories: []
+tags:
+- visualisation
+- ggplot2
+- R
+short:
+- "Which is faster: bike, rollers or skateboard?"
+- "Plot the speeds recorded on five kinds of ground."
+- "The skateboard is clearly slowest. Bike and rollers are close, and the bike is more consistent."
+series:
+- "Visualisation"
+---
+# Import libraries
+```{r,warning=FALSE,message=FALSE}
+library("tidyverse")
+source("../../../R/blog_theme.R")
+```
+
+# Import data
+
+The dataset contains data about the speed of 3 different vehicles:
+
+- bike
+- skateboard
+- rollers 
+
+Their speed is computed on 5 different grounds:
+
+- sandy
+- flat
+- hill
+- wet 
+- rock
+
+The aim of the analysis is to observe the distribution of the speed of each vehicle to assess which one is faster.
+```{r,message=FALSE}
+frac<-readxl::read_excel("../../../Data/speed.xlsx")
+```
+
+# Pivot dataframe
+```{r}
+frac<-frac %>%
+    pivot_longer(cols = c('Bike', 'Skateboard','Rollers'), 
+                 names_to = "vehicle", 
+                 values_to = "speed")%>%
+    mutate(vehicle=fct_reorder(vehicle,speed))
+```
+# Remove null values
+```{r}
+frac<-na.omit(frac)
+```
+
+# Plot
+```{r, fig.alt="Speeds by vehicle, coloured by ground. Bike runs from about 20 to 40, rollers from about 10 to 45, skateboard is slowest and most spread out, from about 0 to 35."}
+ggplot(frac, aes(x = vehicle, y = speed)) +
+  geom_point(aes(colour = ground),
+    position = position_jitterdodge(
+      jitter.width = 0.1,
+      dodge.width = 0.5
+    ),
+    alpha = 0.5
+  ) +
+  ggdist::stat_halfeye(aes(fill = stat(y)),
+    adjust = .5,
+    width = .6,
+    show.legend = FALSE,
+    .width = 0,
+    justification = -.5,
+    point_colour = NA
+  ) +
+  coord_flip() +
+  ylim(0, 50) +
+  labs(color = "Ground", x = NULL, y = "Speed") +
+  scale_fill_gradient(low = "#eceaff", high = blog_violet) +
+  scale_colour_manual(
+    values =
+      c("#3b82c4", "#e9a100", "#8a8fa3", "#2a9d8f", "#e0392f"),
+    limits = c("wet", "sandy", "rock", "hill", "flat")
+  ) +
+  theme_blog() +
+  guides(colour = guide_legend(override.aes = list(size = 5)))
+```
+
