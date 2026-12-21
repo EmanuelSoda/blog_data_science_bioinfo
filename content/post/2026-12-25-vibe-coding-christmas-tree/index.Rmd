@@ -1,0 +1,861 @@
+---
+title: "Vibe Coding a ggplot Christmas Tree"
+author: "Emanuel Soda"
+date: "2026-12-25"
+slug: "vibe-coding-christmas-tree"
+draft: false
+authors:
+- Emanuel Soda
+description: "No data, no statistics: just triangles, dots and lines, stacked into a Christmas tree with ggplot2."
+categories: []
+tags:
+- visualisation
+- ggplot2
+- R
+short:
+- "Can a plotting library decorate a Christmas tree?"
+- "Stack ggplot2 layers: triangles, then strings of lights, baubles, lights, a star and snow."
+- "Yes. A tree is just a scatter plot in a party mood."
+editor_options:
+  chunk_output_type: console
+---
+
+```{r include=FALSE}
+knitr::opts_chunk$set(warning = FALSE, message = FALSE, dpi = 200,
+                      fig.width = 6, fig.height = 7.5, fig.align = "center", out.width = "85%",
+                      dev.args = list(bg = "#0b1a33"))
+```
+
+A real tree needs a car, a stand and a week of sweeping needles. Ours needs `ggplot2` and some *vibe coding*: we say what we want, an AI (Claude) writes the code, we look at the picture and ask for changes. The trick is that a plot is built in **layers**, and a Christmas tree is too: green first, then everything you hang on it.
+
+We need one package before we start: the `tidyverse`, which brings `ggplot2` with it. For the moving picture at the end you also need `ragg` and `magick`. A fourth one, `mgcv`, already comes with R.
+
+```{r packages}
+library(tidyverse)
+```
+
+A few small helper functions are a bit harder (`inside()`, `trim()`, `bez()` and `bend()`). You can copy them as they are, without studying them.
+
+# The branches
+
+A tree is a few triangles piled on top of each other. To make them look like branches, we bend the sides inwards and give each triangle a zigzag bottom edge.
+
+We build one layer of branches, called a *tier*, and then repeat it. Every shape in this post is just a list of points, so a tier is a list of corners.
+
+**A magnifying glass.** To see how a piece is made, we draw it alone and zoom in. `closeup()` is a tiny window on the sky: we say which part of it to look at, and the picture of that tiny window is shown big. The drawing code inside stays exactly the same.
+
+```{r closeup}
+closeup <- function(xlim, ylim) {
+  ggplot() +
+    coord_fixed(xlim = xlim, ylim = ylim, expand = FALSE) +
+    theme_void() +
+    theme(panel.background = element_rect(fill = "#0b1a33", colour = NA),
+          plot.background = element_rect(fill = "#0b1a33", colour = NA),
+          plot.margin = margin(0, 0, 0, 0))
+}
+```
+
+Dots and lines in ggplot have a fixed size on paper. So if the paper is tiny, they look big next to it. Each close-up is saved as a very small picture and then enlarged: `width` and `height` are the size in inches, and a high `dpi` (dots per inch) gives many pixels. This is the whole code for the bauble close-up you will meet later (`tibble()` makes a small table of points).
+
+```{r closeup-save, eval=FALSE}
+one_bauble <- closeup(c(-0.25, 0.75), c(-0.25, 0.25)) +
+  geom_point(data = tibble(x = c(0, 0.5), y = 0), aes(x, y), shape = 16, colour = "#e0392f", size = 6.5) +
+  geom_point(data = tibble(x = 0.445, y = 0.075), aes(x, y), shape = 16, colour = "white", size = 1.5, alpha = 0.85)
+ggsave("one-bauble.png", one_bauble, width = 0.65, height = 0.33, dpi = 2453, bg = "#0b1a33")
+```
+
+**Step 1: one side.** `t` walks from 0 (the tip) to 1 (a corner) in 30 points. The `tibble()` here has one column for `x` and one for `y`. The height goes down, and the width grows. Because of the power in `t^1.25`, the width grows slowly at first, so the side curves inwards like a real fir.
+
+```{r side}
+side <- function(top, bottom, half) {
+  t <- seq(0, 1, length.out = 30)
+  tibble(x = half * t^1.25,
+         y = top - (top - bottom - 0.3) * t^0.9)
+}
+```
+
+**Step 2: the zigzag.** The bottom edge goes from the right corner to the left one. `dip` pushes every other point a little lower, and `lift` curls the outer tips up.
+
+```{r zigzag}
+zigzag <- function(bottom, half, teeth) {
+  x <- seq(half, -half, length.out = 2 * teeth + 1)
+  dip <- rep(c(0, 0.28), length.out = length(x))
+  lift <- 0.3 * (x / half)^2
+  tibble(x = x, y = bottom - dip + lift)
+}
+```
+
+**Step 3: put the three edges together.** We go down the right side, along the zigzag, and back up the left side. The left side is the right one in a mirror (`x = -x`), read backwards. The sign `%>%` hands the result on its left to the next step: take `right`, then flip it, then reverse its rows.
+
+```{r tier}
+tier <- function(id, top, bottom, half, teeth) {
+  right <- side(top, bottom, half)
+  left <- right %>% mutate(x = -x) %>% slice(n():1)
+  bind_rows(right, zigzag(bottom, half, teeth), left) %>% mutate(id = id)
+}
+```
+
+Here is one tier on its own, in three stages: the two sides, then the zigzag that closes them, then the colour. `geom_polygon()` joins the points in order and fills the shape.
+
+```{r one-tier, fig.width=15.65, fig.height=3.91, dpi=102, fig.alt="Three stages of one tier: the two curved sides, the outline closed by a zigzag, and the filled green shape."}
+closeup(c(-4, 20), c(0.4, 6.4)) +
+  geom_path(data = side(6, 1.2, 3.6), aes(x, y), colour = "#2a9d5f", linewidth = 1) +
+  geom_path(data = side(6, 1.2, 3.6), aes(-x, y), colour = "#2a9d5f", linewidth = 1) +
+  geom_polygon(data = tier(1, 6, 1.2, 3.6, 11), aes(x + 8, y), colour = "#2a9d5f", linewidth = 1, fill = NA) +
+  geom_polygon(data = tier(1, 6, 1.2, 3.6, 11), aes(x + 16, y), fill = "#0f5132")
+```
+
+**Step 4: four tiers.** Each one is higher and narrower than the one below, with its own shade of green.
+
+```{r tiers}
+tiers <- bind_rows(
+  tier(1, top = 6.0, bottom = 1.2, half = 3.6, teeth = 11),
+  tier(2, top = 7.4, bottom = 3.2, half = 2.9, teeth = 9),
+  tier(3, top = 8.6, bottom = 5.0, half = 2.2, teeth = 7),
+  tier(4, top = 9.6, bottom = 6.8, half = 1.5, teeth = 5)
+)
+greens <- c("#0f5132", "#146c43", "#198754", "#2a9d5f")
+```
+
+**Step 5: an empty sky.** This is our canvas. `coord_fixed()` sets its size and stops shapes from being stretched, and `theme_void()` removes the axes and the grid. Every part of the scene will be added on top of it.
+
+```{r sky}
+sky <- ggplot() +
+  coord_fixed(xlim = c(-4.6, 4.6), ylim = c(-0.9, 10.6), expand = FALSE) +
+  theme_void() +
+  theme(panel.background = element_rect(fill = "#0b1a33", colour = NA),
+        plot.background = element_rect(fill = "#0b1a33", colour = NA))
+```
+
+**Step 6: the trunk.** Four corners, and `geom_polygon()` fills the shape between them.
+
+```{r trunk-layer}
+trunk <- tibble(x = c(-0.55, 0.55, 0.45, -0.45), y = c(-0.1, -0.1, 1.6, 1.6))
+trunk_layer <- geom_polygon(data = trunk, aes(x, y), fill = "#6b4226")
+```
+
+First the four corners, numbered in the order they are joined, then the filled shape.
+
+```{r one-trunk, fig.width=3.00, fig.height=1.63, dpi=533, fig.alt="Two stages of the trunk: four numbered corner points, and the filled brown shape."}
+closeup(c(-1.1, 3.5), c(-0.5, 2)) +
+  geom_point(data = trunk, aes(x, y), shape = 16, colour = "white", size = 2) +
+  geom_text(data = trunk, aes(x * 1.45, y + c(-.2, -.2, .2, .2), label = 1:4), colour = "white", size = 3) +
+  geom_polygon(data = trunk, aes(x + 2.4, y), fill = "#6b4226")
+```
+
+**Step 7: the green.** The four tiers, each with its own shade. `group = id` tells ggplot which points belong to the same shape. `I()` means "use this value as it is": here, the colour itself.
+
+```{r tiers-layer}
+tiers_layer <- geom_polygon(data = tiers, aes(x, y, group = id, fill = I(greens[id])))
+```
+
+**Step 8: put them together.** The trunk goes in first, so the branches cover its top.
+
+```{r branches, fig.alt="A plain green Christmas tree of four tiers with a brown trunk on a night-blue background."}
+tree <- sky + trunk_layer + tiers_layer
+tree
+```
+
+Already a tree. A slightly shy one.
+
+# The strings of lights
+
+A string of lights hangs, so each one is a curve that sags in the middle. To make the tree feel like one design, all four have the same slant and the same sag, only scaled to the width of the tree at that height.
+
+**Step 1: the shape of a string.** `x` runs from the left end to the right end. `y` is the height, plus a slant, minus a sag that is 0 at both ends and biggest in the middle. The last term, `0.09 * w`, lifts the whole string up a little.
+
+```{r garlands}
+# t = 0 is the left end, t = 1 the right end; mid = height, w = half width
+shape <- function(t, mid, w) {
+  tibble(x = w * (2 * t - 1),
+         y = mid + 0.11 * w * (2 * t - 1) - 0.18 * w * 4 * t * (1 - t) + 0.09 * w)
+}
+```
+
+**How one string is made,** in three stages: a few points from `shape()`, then a smooth line through many of them, then a few dots on the line for the bulbs.
+
+```{r one-string, fig.width=1.50, fig.height=1.08, dpi=1067, fig.alt="Three stages of one string of lights: points, a gold line, and the line with bulbs."}
+closeup(c(-1.15, 1.15), c(-0.3, 1.35)) +
+  geom_point(data = shape(seq(0, 1, length.out = 9), 1.0, 1), aes(x, y), shape = 16, colour = "#f4c95d") +
+  geom_path(data = shape(seq(0, 1, length.out = 50), 0.5, 1), aes(x, y), colour = "#f4c95d", linewidth = 1.25) +
+  geom_path(data = shape(seq(0, 1, length.out = 50), 0, 1), aes(x, y), colour = "#f4c95d", linewidth = 1.25) +
+  geom_point(data = shape(seq(0.1, 0.9, length.out = 4), 0, 1), aes(x, y), shape = 16, colour = "#fff3b0", size = 4)
+```
+
+**Step 2: where the four strings go.** One row per string: its height, and half its width.
+
+```{r string-table}
+strings <- tibble(mid = c(2.08, 4.55, 6.30, 7.95),
+                  w   = c(2.80, 2.05, 1.45, 0.85))
+```
+
+**Step 3: what is on the tree?** `mgcv::in.out()` says whether a point falls inside a polygon. We ask it for each tier, and `|` means "inside this one *or* that one".
+
+```{r inside}
+# is each point on the tree?
+inside <- function(d) {
+  Reduce(`|`, lapply(split(tiers, tiers$id), function(tr) {
+    mgcv::in.out(cbind(tr$x, tr$y), cbind(d$x, d$y))
+  }))
+}
+```
+
+**Step 4: cut off what sticks out.** Starting in the middle, we walk to each side until the first point that is off the tree.
+
+```{r trim}
+# keep a string from the middle out to the first edge on each side
+trim <- function(d) {
+  off <- which(!inside(d))
+  middle <- which.min(abs(d$x))
+  d[(max(c(0, off[off < middle])) + 1):(min(c(nrow(d) + 1, off[off > middle])) - 1), ]
+}
+```
+
+**Step 5: make the three upper strings.** We draw each one too long (`t` from -0.4 to 1.4) and trim it, so it looks as if it goes round the back. `map_dfr()` runs the same steps for strings 2, 3 and 4 and stacks the three tables into one.
+
+```{r three-strings}
+# the three upper strings (the bottom one is special, see below)
+garlands <- map_dfr(2:4, function(i) {
+  trim(shape(seq(-0.4, 1.4, length.out = 600), strings$mid[i], strings$w[i])) %>% mutate(id = i)
+})
+```
+
+**Step 6: hang them.** `geom_path()` joins points in the order they come, which is exactly what a wire does.
+
+```{r strings-layer}
+gold <- "#f4c95d"
+strings_layer <- geom_path(data = garlands, aes(x, y, group = id), colour = gold, linewidth = 1.25, lineend = "round")
+```
+
+Now the three strings go on the tree.
+
+```{r strings-on-tree, fig.alt="The tree with three gold strings."}
+tree <- tree + strings_layer
+tree
+```
+
+# A string that writes "ggplot"
+
+The bottom string does something extra: it writes the name of our favourite package in joined handwriting.
+
+**Step 1: the letters.** Each letter is a chain of smooth curves (*Bézier curves*). A curve needs two "handles" that pull it into shape, and an end point. The next one starts where the last one stopped. So each group of six numbers is one curve. We write the g once and use it twice.
+
+```{r word}
+# one row per curve: handle 1, handle 2, end point (x, y each)
+k <- function(...) matrix(c(...), ncol = 6, byrow = TRUE)
+g  <- k(.08,.28, .14,.36, .18,.50,   .20,1.08, .86,1.14, 1.02,.82,
+        .98,.02, .26,-.14, .18,.50,   .20,1.08, .86,1.14, 1.02,.82,
+        1.04,.45, 1.03,.00, .96,-.55,   .84,-1.08, .34,-1.08, .36,-.70,   .40,-.30, 1.02,-.12, 1.45,.25)
+p  <- k(.15,.42, .28,.72, .38,1.02,   .34,.50, .27,-.40, .22,-1.00,   .24,-.30, .28,.40, .40,.66,
+        .62,1.10, 1.16,1.04, 1.15,.55,   1.14,.02, .62,-.10, .33,.14,   .66,-.04, 1.10,.02, 1.40,.25)
+l  <- k(.45,.55, .82,1.40, .62,1.90,   .45,2.25, .20,1.75, .22,.90,   .23,.20, .33,0, .55,.02,
+        .70,.04, .80,.12, .90,.25)
+o  <- k(.15,.62, .36,.95, .66,.95,   .22,.95, .08,.02, .55,.02,   1.04,.02, 1.12,.95, .66,.95,
+        .66,.68, .95,.62, 1.20,.68)
+tt <- k(.20,.75, .42,1.20, .48,1.75,   .42,1.15, .30,.55, .34,.22,   .40,-.10, .72,-.06, .98,.30)
+```
+
+**Step 2: from numbers to points.** `bez()` uses the standard Bézier formula, which you can copy. It takes each row and computes 30 points along its curve. We call the two directions `u` (along the string) and `v` (above it), because the word is still lying flat.
+
+```{r bez}
+# turn the rows into points (u = along the string, v = height above it)
+bez <- function(from, m, n = 30) {
+  from <- rbind(from, m[-nrow(m), 5:6, drop = FALSE])   # where each curve starts
+  map_dfr(seq_len(nrow(m)), function(i) {
+    pts <- rbind(from[i, ], matrix(m[i, ], ncol = 2, byrow = TRUE))
+    t <- seq(0, 1, length.out = n)
+    q <- cbind((1 - t)^3, 3 * (1 - t)^2 * t, 3 * (1 - t) * t^2, t^3) %*% pts
+    tibble(u = q[, 1], v = q[, 2])
+  })
+}
+```
+
+**What one curve looks like.** First, the top of the g: the line starts at one end (a gold dot), is pulled towards the two handles (the white dots), and stops at the other end (the second gold dot). Next to it, all the curves of the g in a row.
+
+```{r one-letter, fig.width=2.61, fig.height=1.76, dpi=613, fig.alt="One curve with its two handles, and next to it the whole letter g."}
+closeup(c(-0.2, 3.8), c(-1.3, 1.4)) +
+  geom_path(data = tibble(u = c(.18, .20, .86, 1.02), v = c(.50, 1.08, 1.14, .82)), aes(u, v),
+            colour = "grey60", linewidth = 0.3, linetype = "dashed") +
+  geom_path(data = bez(c(.18, .50), k(.20, 1.08, .86, 1.14, 1.02, .82)), aes(u, v), colour = "#f4c95d", linewidth = 1) +
+  geom_point(data = tibble(u = c(.20, .86), v = c(1.08, 1.14)), aes(u, v), shape = 16, colour = "white", size = 1.2) +
+  geom_point(data = tibble(u = c(.18, 1.02), v = c(.50, .82)), aes(u, v), shape = 16, colour = "#f4c95d", size = 1.6) +
+  geom_path(data = bez(c(0, .25), g) %>% mutate(u = u + 2), aes(u, v), colour = "#f4c95d", linewidth = 1)
+```
+
+**Step 3: line the letters up.** `advance` is how much room each letter takes, and `cumsum()` adds those up to find where each one starts.
+
+```{r spacing}
+glyphs  <- list(g, g, p, l, o, tt)
+starts  <- list(c(0, .25), c(0, .25), c(0, .25), c(0, .25), c(0, .25), c(0, .68))
+advance <- c(1.45, 1.45, 1.40, 0.90, 1.20, 0.98)     # how much room each letter takes
+left    <- cumsum(c(0, head(advance, -1)))
+```
+
+**Step 4: size and slant.** Handwriting leans to the right, so the higher a point is, the further right we push it. Then we shrink everything and centre it.
+
+```{r slant}
+size <- 0.52
+slant <- function(d) {
+  d %>% mutate(u = (u + 0.10 * v - sum(advance) / 2) * size, v = v * size)
+}
+```
+
+**Step 5: write the word.** The t gets its crossbar as one extra curve.
+
+```{r write}
+letters_uv <- map_dfr(1:6, function(i) bez(starts[[i]], glyphs[[i]]) %>% mutate(u = u + left[i])) %>% slant()
+crossbar   <- bez(c(left[6] + .28, 1.18),
+                  k(left[6] + .5, 1.20, left[6] + .7, 1.22, left[6] + .95, 1.24)) %>% slant()
+```
+
+Here is the word so far, still flat.
+
+```{r flat-word, fig.height=2.2, fig.alt="The word ggplot written flat in joined handwriting with a gold line."}
+ggplot(letters_uv, aes(u, v)) +
+  geom_path(colour = "#f4c95d", linewidth = 1.25) +
+  geom_path(data = crossbar, colour = "#f4c95d", linewidth = 1.25) +
+  coord_fixed() +
+  theme_void() +
+  theme(panel.background = element_rect(fill = "#0b1a33", colour = NA),
+        plot.background = element_rect(fill = "#0b1a33", colour = NA))
+```
+
+**Step 6: tie it to the string.** A lead in and a lead out join the word to the two edges of the tree, so it grows out of the string instead of floating on it.
+
+```{r leads}
+w1 <- strings$w[1]
+join <- function(from, to, h1, h2) bez(from, matrix(c(h1, h2, to), nrow = 1))
+first <- head(letters_uv, 1)
+last  <- tail(letters_uv, 1)
+word_uv <- bind_rows(
+  tibble(u = seq(-w1 - 1.2, -w1, length.out = 80), v = 0),
+  join(c(-w1, 0), c(first$u, first$v), c(-w1 + .25, -.02), c(first$u - .2, first$v - .1)),
+  letters_uv,
+  join(c(last$u, last$v), c(w1, 0), c(last$u + .2, last$v + .15), c(w1 - .25, -.02)),
+  tibble(u = seq(w1, w1 + 1.2, length.out = 80), v = 0)
+)
+```
+
+**Step 7: bend it.** Every point slides onto the curve of the bottom string. `angle` is the slope of the string at that spot, so the letters tilt with it.
+
+```{r bend}
+# bend the flat handwriting onto the bottom string
+bend <- function(d) {
+  t <- (d$u / w1 + 1) / 2
+  on <- shape(t, strings$mid[1], w1)
+  angle <- atan(0.11 - 0.36 * (1 - 2 * t))           # the slope of the string there
+  tibble(x = on$x - d$v * sin(angle), y = on$y + d$v * cos(angle))
+}
+```
+
+**Step 8: trim it,** just like the other strings.
+
+```{r wire}
+wire  <- bend(word_uv)
+ends  <- range(which(inside(wire)))
+wire  <- wire[ends[1]:ends[2], ]
+cross <- bend(crossbar)
+```
+
+**Step 9: hang the word.** The bent handwriting is one long wire, plus the little crossbar of the t.
+
+```{r word-layer}
+word_layer <- list(
+  geom_path(data = wire, aes(x, y), colour = gold, linewidth = 1.25, lineend = "round", linejoin = "round"),
+  geom_path(data = cross, aes(x, y), colour = gold, linewidth = 1.25, lineend = "round"))
+```
+
+```{r hang, fig.alt="The tree with four gold strings; the bottom one writes ggplot in handwriting."}
+tree <- tree + word_layer
+tree
+```
+
+# The baubles
+
+<div class="guess" role="group" aria-label="Guess first" hidden>
+<p class="guess-q"><strong>Guess first</strong> A bauble is one big red dot, and it looks flat. What is the smallest thing that makes it look round?</p>
+<div class="guess-options"><button type="button" aria-pressed="false">A 3D plotting package</button><button type="button" data-ok aria-pressed="false">One more dot</button><button type="button" aria-pressed="false">A second ring around it</button></div>
+<p class="guess-a" role="status" hidden>One more dot: a small white one, near the top. Your eye reads it as light bouncing off a ball.</p>
+</div>
+
+Baubles are just big points. A second, tiny white point near the top of each one is the reflection, and it is what makes them look round. They sit in rows between the strings, and three colours take turns.
+
+**Step 1: say where they go.** One pair of numbers per bauble. `rep()` hands out red, gold, blue, red, gold, blue until everyone has a colour.
+
+```{r bauble-table}
+baubles <- tribble(
+  ~x,    ~y,
+   0.00, 8.71,
+  -0.55, 7.25,   0.55, 7.37,
+  -1.00, 5.56,   0.00, 5.56,   1.00, 5.78,
+  -1.65, 3.67,  -0.55, 3.61,   0.55, 3.73,   1.65, 4.04,
+  -2.85, 1.25,   0.70, 1.15,   1.75, 1.30,   2.75, 1.70
+) %>% 
+  mutate(colour = rep(c("#e0392f", "#e9a100", "#3b82c4"), length.out = n()))
+```
+
+**How one bauble is made.** First, one big point. Then the same point with a small white one near the top, a little to the left. That spot reads as a reflection, and the flat disc becomes a ball.
+
+```{r one-bauble, fig.width=0.65, fig.height=0.33, dpi=2453, fig.alt="A flat red disc, and next to it the same disc with a white spot, looking like a shiny ball."}
+closeup(c(-0.25, 0.75), c(-0.25, 0.25)) +
+  geom_point(data = tibble(x = c(0, 0.5), y = 0), aes(x, y), shape = 16, colour = "#e0392f", size = 6.5) +
+  geom_point(data = tibble(x = 0.5 - 0.055, y = 0.075), aes(x, y), shape = 16, colour = "white", size = 1.5, alpha = 0.85)
+```
+
+**Step 2: draw them all.** We do the same for all fourteen at once. The white dot is the same point moved a bit left and up.
+
+```{r baubles-layer}
+baubles_layer <- list(
+  geom_point(data = baubles, aes(x, y, colour = I(colour)), shape = 16, size = 6.5),
+  geom_point(data = baubles, aes(x - 0.055, y + 0.075), shape = 16, colour = "white", size = 1.5, alpha = 0.85))
+```
+
+```{r baubles, fig.alt="The tree with strings and rows of red, gold and blue baubles."}
+tree <- tree + baubles_layer
+tree
+```
+
+To add your own, write one more pair of numbers in the table.
+
+# The lights
+
+A glowing light is a trick: draw the same point three times, each one smaller and less see-through than the last.
+
+**Step 1: spread the bulbs evenly.** We measure how long the wire is, mark equal steps along it, and `approx()` finds the point at each mark.
+
+```{r evenly}
+# points at equal steps along a wire, without the two very ends
+evenly <- function(d, step) {
+  s <- c(0, cumsum(sqrt(diff(d$x)^2 + diff(d$y)^2)))      # distance walked so far
+  at <- seq(0, max(s), length.out = max(2, round(max(s) / step) + 1))
+  tibble(x = approx(s, d$x, at)$y, y = approx(s, d$y, at)$y) %>% slice(-1, -n())
+}
+```
+
+**Step 2: choose where the bulbs go.** A bigger step means fewer bulbs.
+
+```{r bulbs}
+bulbs <- bind_rows(
+  map_dfr(2:4, function(i) evenly(filter(garlands, id == i), 0.5)),
+  evenly(wire, 0.85)                  # fewer on the word, so we can still read it
+)
+```
+
+**How one light is made,** in three stages: a big, very faint dot; a medium one on top; and a small solid one in the middle. Together they look like a glow.
+
+```{r one-light, fig.width=0.78, fig.height=0.26, dpi=2044, fig.alt="Three stages of one light: a faint halo, a brighter ring inside it, and a solid bulb in the centre."}
+closeup(c(-0.2, 1), c(-0.2, 0.2)) +
+  geom_point(data = tibble(x = c(0, 0.4, 0.8), y = 0), aes(x, y), shape = 16, colour = "#fff3b0", size = 5.5, alpha = 0.13) +
+  geom_point(data = tibble(x = c(0.4, 0.8), y = 0), aes(x, y), shape = 16, colour = "#fff3b0", size = 3.3, alpha = 0.3) +
+  geom_point(data = tibble(x = 0.8, y = 0), aes(x, y), shape = 16, colour = "#fff3b0", size = 1.7)
+```
+
+**Step 3: make them glow.** `glow()` returns three layers in a list: a big faint dot, a medium one, and a small solid one.
+
+```{r glow}
+glow <- function(data, colour = "#fff3b0") {
+  list(geom_point(data = data, aes(x, y), shape = 16, colour = colour, size = 5.5, alpha = 0.13),
+       geom_point(data = data, aes(x, y), shape = 16, colour = colour, size = 3.3, alpha = 0.3),
+       geom_point(data = data, aes(x, y), shape = 16, colour = colour, size = 1.7))
+}
+```
+
+**Step 4: switch them on.** `+` adds all three layers at once.
+
+```{r lights, fig.alt="The tree with glowing light bulbs along every string."}
+tree <- tree + glow(bulbs)
+tree
+```
+
+# The star
+
+A star is a polygon with ten corners, alternating far and near from the centre. We walk around a circle in ten equal turns, using a long radius, then a short one. `cos()` and `sin()` turn each angle and radius into a point. A big, faint dot behind it makes it shine.
+
+**Step 1: the ten corners.**
+
+```{r star-points}
+angle <- pi / 2 + (0:9) * pi / 5       # ten directions, the first one straight up
+radius <- rep(c(0.75, 0.32), 5)        # far, near, far, near...
+star <- tibble(x = radius * cos(angle), y = 9.75 + radius * sin(angle))
+```
+
+**How the star is made,** in three stages: the ten corners, numbered in the order they are joined; the filled shape; and the shape with a big faint dot behind it.
+
+```{r one-star, fig.width=4.18, fig.height=1.27, dpi=389, fig.alt="Three stages of the star: ten numbered corner points, the filled yellow star, and the star with a glow."}
+closeup(c(-1.05, 5.35), c(8.8, 10.75)) +
+  geom_point(data = star, aes(x, y), shape = 16, colour = "#ffd43b", size = 1) +
+  geom_text(data = star, aes((radius + 0.18) * cos(angle), 9.75 + (radius + 0.18) * sin(angle), label = 1:10), colour = "white", size = 2.2) +
+  geom_polygon(data = star, aes(x + 2.2, y), fill = "#ffd43b") +
+  geom_point(data = tibble(x = 4.4, y = 9.75), aes(x, y), shape = 16, colour = "#ffd43b", size = 24, alpha = 0.18) +
+  geom_polygon(data = star, aes(x + 4.4, y), fill = "#ffd43b")
+```
+
+**Step 2: the shine, then the star.** The order matters: the glow goes first, so the star sits on top of it.
+
+```{r star-layer}
+star_layer <- list(
+  geom_point(data = tibble(x = 0, y = 9.75), aes(x, y), shape = 16, colour = "#ffd43b", size = 24, alpha = 0.18),
+  geom_polygon(data = star, aes(x, y), fill = "#ffd43b"))
+```
+
+```{r star, fig.alt="The tree with a yellow star on top."}
+tree <- tree + star_layer
+tree
+```
+
+# The ground, a present and a greeting
+
+**Step 1: the hill of snow.** It is one more polygon: a gentle wave from `sin()` on top, then two corners at the bottom to close it.
+
+```{r hill}
+ground <- tibble(x = seq(-4.6, 4.6, length.out = 200),
+                 y = 0.15 * sin(x * 1.3) + 0.05) %>% 
+  add_row(x = c(4.6, -4.6), y = c(-0.9, -0.9))
+hill_layer <- geom_polygon(data = ground, aes(x, y), fill = "#eef4fb")
+```
+
+Here it is shrunk to fit: the wave alone, then closed and filled.
+
+```{r one-hill, fig.width=12.98, fig.height=1.24, dpi=123, fig.alt="Two stages of the hill: a wavy white line, and the same wave filled down to the bottom."}
+closeup(c(-4.9, 15), c(-1.2, 0.7)) +
+  geom_path(data = ground[1:200, ], aes(x, y), colour = "#eef4fb", linewidth = 1) +
+  geom_polygon(data = ground, aes(x + 10, y), fill = "#eef4fb")
+```
+
+```{r hill-on-tree, fig.alt="The tree standing on a snowy hill."}
+tree <- tree + hill_layer
+tree
+```
+
+**Step 2: a present.** `annotate()` is for things you add by hand, without a table. A red rectangle is the box, a thin gold one is the ribbon, and two dots make the bow.
+
+```{r present}
+present_at <- function(dx) list(
+  annotate("rect", xmin = 1.3 + dx, xmax = 2.7 + dx, ymin = 0, ymax = 0.85, fill = "#e0392f"),
+  annotate("rect", xmin = 1.88 + dx, xmax = 2.12 + dx, ymin = 0, ymax = 0.85, fill = "#f4c95d"),
+  annotate("point", x = c(1.85, 2.15) + dx, y = 0.97, colour = "#f4c95d", size = 4)
+)
+present <- present_at(0)
+```
+
+In order: the box, then the ribbon, then the bow.
+
+```{r one-present, fig.width=3.52, fig.height=0.88, dpi=472, fig.alt="Three stages of the present: a red box, the box with a gold ribbon, and with a bow on top."}
+closeup(c(1.1, 6.5), c(-0.15, 1.2)) +
+  present_at(0)[1] +
+  present_at(1.8)[1:2] +
+  present_at(3.6)
+```
+
+```{r present-on-tree, fig.alt="The tree on its hill with a present beside the trunk."}
+tree <- tree + present
+tree
+```
+
+**Step 3: say hello.** A line of text in red.
+
+```{r greeting-layer}
+greeting_layer <- annotate("text", x = 0, y = -0.47, label = "Merry Christmas!", colour = "#b00d1c",
+                           family = "serif", fontface = "bold.italic", size = 12)
+```
+
+In order: plain text, then a font with little feet (`serif`), then bold and leaning.
+
+```{r one-greeting, fig.width=3.65, fig.height=1.57, dpi=438, dev.args=list(bg="#eef4fb"), fig.alt="Three stages of the greeting: plain red text, the same in a serif font, and in bold italic."}
+closeup(c(-2.8, 2.8), c(-0.6, 1.8)) +
+  annotate("text", x = 0, y = c(1.4, 0.6), label = "Merry Christmas!", colour = "#b00d1c",
+           family = c("sans", "serif"), size = 12) +
+  annotate("text", x = 0, y = -0.2, label = "Merry Christmas!", colour = "#b00d1c",
+           family = "serif", fontface = "bold.italic", size = 12) +
+  theme(panel.background = element_rect(fill = "#eef4fb", colour = NA),
+        plot.background = element_rect(fill = "#eef4fb", colour = NA))
+```
+
+We call the finished scene `still`, because nothing in it will move.
+
+```{r ground, fig.alt="The tree with a present and the words Merry Christmas."}
+still <- tree + greeting_layer
+still
+```
+
+# The sleigh
+
+Somebody has to deliver that present. The sleigh and the reindeer are more of the same: ovals, lines and two polygons. We build them piece by piece.
+
+**Step 1: three tools.** A filled shape, an oval (a circle stretched with two radii) and a thick line.
+
+```{r tools}
+shape_of <- function(x, y, fill) annotate("polygon", x = x, y = y, fill = fill)
+oval <- function(x, y, rx, ry, fill) {
+  a <- seq(0, 2 * pi, length.out = 60)
+  shape_of(x + rx * cos(a), y + ry * sin(a), fill)
+}
+stick <- function(x, y, colour, w) {
+  annotate("path", x = x, y = y, colour = colour, linewidth = w, lineend = "round", linejoin = "round")
+}
+```
+
+One of each, in order: the filled shape, the oval and the thick line.
+
+```{r one-tool, fig.width=2.35, fig.height=0.65, dpi=681, fig.alt="A filled triangle, an oval and a thick line."}
+closeup(c(-0.6, 3), c(-0.5, 0.5)) +
+  shape_of(c(-.35, .35, 0), c(-.25, -.25, .3), "#d62828") +
+  oval(1.2, 0, .4, .25, "#c98d55") +
+  stick(c(2.0, 2.3, 2.7), c(-.2, .25, -.05), "#f4c95d", 3)
+```
+
+**Step 2: four legs.** Here `(x, y)` is the middle of the reindeer. Each leg is a line through three points: hip, knee and hoof. `step` goes from -1 (legs together) to 1 (legs stretched), and it only moves the knees and the hooves.
+
+```{r legs}
+legs <- function(x, y, step) {
+  s <- 0.09 * step
+  list(
+    stick(x + c(-.22, -.40 - s, -.45 - 2 * s), y + c(-.05, -.22, -.20), "#c98d55", 1.3),   # back
+    stick(x + c(-.12, -.22 - s, -.27 - 2 * s), y + c(-.08, -.30, -.33), "#c98d55", 1.3),
+    stick(x + c(.20, .37 + s, .42 + 2 * s),    y + c(-.06, -.20, -.14), "#c98d55", 1.3),   # front
+    stick(x + c(.12, .23 + s, .30 + 2 * s),    y + c(-.08, -.30, -.28), "#c98d55", 1.3))
+}
+```
+
+One leg, up close. First, the three points: 1 the hip, 2 the knee and 3 the hoof. Then the line through them, with `step = 0`. Last, the same leg with `step = 1`, and the thin white line shows where it was before.
+
+```{r one-leg, fig.width=1.43, fig.height=0.33, dpi=1115, fig.alt="Three stages of one reindeer leg: three points, a line through them, and the leg stretched out."}
+closeup(c(-0.75, 1.45), c(-0.4, 0.1)) +
+  annotate("point", shape = 16, x = c(-.22, -.40, -.45), y = c(-.05, -.22, -.20), colour = "white", size = 0.3) +
+  stick(c(-.22, -.40, -.45) + .6, c(-.05, -.22, -.20), "#c98d55", 1.3) +
+  stick(c(-.22, -.49, -.63) + 1.4, c(-.05, -.22, -.20), "#c98d55", 1.3) +
+  stick(c(-.22, -.40, -.45) + 1.4, c(-.05, -.22, -.20), "white", .3) +
+  annotate("text", x = c(-.22, -.38, -.53), y = c(.02, -.30, -.16), label = 1:3, colour = "white", size = 1.6)
+```
+
+**Step 3: the antlers.** Three short cream lines.
+
+```{r antlers}
+antlers <- function(x, y) list(
+  stick(x + c(.40, .32, .22), y + c(.34, .52, .56), "#f4e3c1", .9),
+  stick(x + c(.34, .38), y + c(.48, .60), "#f4e3c1", .9),
+  stick(x + c(.46, .48, .58), y + c(.35, .52, .60), "#f4e3c1", .9))
+```
+
+One line at a time.
+
+```{r one-antler, fig.width=1.40, fig.height=0.29, dpi=1227, fig.alt="Three stages of an antler: one bent line, then a second branch, then a third."}
+closeup(c(0, 2.15), c(0.25, 0.7)) +
+  antlers(0, 0)[1] +
+  antlers(0.7, 0)[1:2] +
+  antlers(1.4, 0)
+```
+
+**Step 4: the body.** An oval, a thick line for the neck and another oval for the head.
+
+```{r torso}
+torso <- function(x, y) list(
+  oval(x, y, .34, .15, "#c98d55"),
+  stick(x + c(.24, .40), y + c(.04, .24), "#c98d55", 4),
+  oval(x + .46, y + .27, .15, .10, "#c98d55"))
+```
+
+**Step 5: one whole reindeer.** Legs first, then the body, the antlers and the nose. The leader gets a red one.
+
+```{r deer}
+deer <- function(x, y, step = 1, nose = "#3b2414") {
+  c(legs(x, y, step), torso(x, y), antlers(x, y),
+    list(oval(x + .60, y + .26, .045, .045, nose)))
+}
+```
+
+In order: four legs, then the body on top of them, then the antlers and the nose.
+
+```{r one-deer, fig.width=2.97, fig.height=0.78, dpi=539, fig.alt="Three stages of a reindeer: only the legs, then legs and body, then the whole reindeer with antlers and a red nose."}
+closeup(c(-0.75, 3.8), c(-0.45, 0.75)) +
+  legs(0, 0, 1) +
+  legs(1.5, 0, 1) + torso(1.5, 0) +
+  deer(3, 0, nose = "#ff4d4d")
+```
+
+**Step 6: the passenger.** The sack of presents and Santa: ovals for the sack, the coat, the face and the beard, and a triangle with a white pompom for the hat.
+
+```{r santa}
+passenger <- function(x, y) list(
+  oval(x - .22, y + .30, .24, .27, "#2a9d5f"),                        # the sack
+  oval(x + .14, y + .30, .17, .24, "#d62828"),                        # coat
+  oval(x + .18, y + .55, .11, .11, "#f6c7a5"),                        # face
+  oval(x + .21, y + .47, .11, .09, "white"),                          # beard
+  shape_of(x + c(.06, .29, -.06), y + c(.62, .63, .84), "#d62828"),   # hat
+  oval(x - .06, y + .84, .05, .05, "white"))
+```
+
+Santa, one piece at a time: sack, coat, face, beard, hat and pompom.
+
+```{r one-santa, fig.width=3.95, fig.height=0.65, dpi=406, fig.alt="Six stages of the passenger: the green sack, then the red coat, the face, the white beard, the hat and the pompom."}
+closeup(c(-0.55, 5.5), c(-0.05, 0.95)) +
+  passenger(0, 0)[1] +
+  passenger(1, 0)[1:2] +
+  passenger(2, 0)[1:3] +
+  passenger(3, 0)[1:4] +
+  passenger(4, 0)[1:5] +
+  passenger(5, 0)
+```
+
+**Step 7: the sleigh.** One red polygon with a gold rim, a curled runner underneath, and two short struts that hold it up.
+
+```{r sleigh-body}
+sleigh <- function(x, y) {
+  rim_x <- x + c(-.55, -.62, -.48, -.30, .28, .46, .62, .56)
+  rim_y <- y + c(.40, .12, -.10, -.14, -.12, .02, .30, .34)
+  list(
+    shape_of(c(rim_x, x + c(.42, -.36)), c(rim_y, y + c(.14, .14)), "#d62828"),
+    stick(rim_x, rim_y, "#f4c95d", 1),
+    stick(x + c(-.62, -.45, .45, .66, .74, .66), y + c(-.30, -.34, -.32, -.20, -.05, .02), "#f4c95d", 1.4),
+    stick(x + c(-.30, -.32), y + c(-.14, -.33), "#f4c95d", 1),
+    stick(x + c(.26, .28), y + c(-.12, -.32), "#f4c95d", 1))
+}
+```
+
+In order: the red body with its gold rim, then the runner and struts, then the sack and Santa. In the real scene the passenger is drawn first, so the sleigh hides their lower half.
+
+```{r one-sleigh, fig.width=3.33, fig.height=0.98, dpi=481, fig.alt="Three stages of the sleigh: the red body, the body on its runner, and the sleigh with Santa and the sack."}
+closeup(c(-0.75, 4.35), c(-0.45, 1.05)) +
+  sleigh(0, 0)[1:2] +
+  sleigh(1.7, 0) +
+  passenger(3.4, 0) + sleigh(3.4, 0)
+```
+
+**Step 8: the team.** Reins, sleigh and two reindeer. `dx` moves them all sideways, and `bob()` makes them bounce as they run. The second reindeer gets `-step`, so the two do not move like twins.
+
+```{r team}
+team <- function(dx = 0, step = 1) {
+  bob <- function(k) 0.05 * step * k
+  c(list(stick(c(-3.35, -2.6, -1.55) + dx, c(9.32, 9.55, 9.93), "#f4c95d", .6)),   # reins
+    passenger(-3.75 + dx, 9.05 + bob(.5)),
+    sleigh(-3.75 + dx, 9.05 + bob(.5)),
+    deer(-2.55 + dx, 9.45 + bob(1), step),
+    deer(-1.55 + dx, 9.80 - bob(1), -step, nose = "#ff4d4d"))
+}
+```
+
+**Step 9: fly behind the star.** ggplot draws layers in order, so whatever comes first ends up at the back. `behind()` puts the team at the front of the list. Each layer in the list needs its own name, hence `setNames()`.
+
+```{r behind}
+behind <- function(plot, layers) {
+  back <- ggplot() + layers
+  all <- c(back$layers, plot$layers)
+  plot$layers <- setNames(all, paste0("layer", seq_along(all)))
+  plot
+}
+```
+
+```{r sleigh, fig.alt="The scene with Santa's sleigh and two reindeer in the top left of the sky."}
+behind(still, team())
+```
+
+# The snow
+
+Snow is 250 white dots dropped at random. `runif()` picks a random place, size and see-through level for each flake, and `set.seed()` makes them land the same way every time.
+
+**Step 1: invent the flakes.** Our own function `flakes()` turns a table of flakes (place, size and see-through level) into a layer of white dots. Then we make a table of 250 flakes.
+
+```{r snow}
+flakes <- function(data) {
+  geom_point(data = data, aes(x, y, size = I(size), alpha = I(alpha)), shape = 16, colour = "white")
+}
+set.seed(25)
+snow <- tibble(x = runif(250, -4.6, 4.6), y = runif(250, -0.2, 10.6),
+               size = runif(250, 0.3, 2), alpha = runif(250, 0.25, 0.9))
+```
+
+A flake is just a white dot. Small and see-through ones look far away, big and solid ones look close.
+
+```{r one-flake, fig.width=0.52, fig.height=0.16, dpi=3067, fig.alt="Three snowflakes: small and faint, medium, and large and bright."}
+closeup(c(-0.15, 0.65), c(-0.12, 0.12)) +
+  flakes(tibble(x = c(0, 0.2, 0.45), y = 0, size = c(0.5, 1.2, 2), alpha = c(0.3, 0.6, 0.9)))
+```
+
+**Step 2: let it snow.** We add the whole table with `flakes()`. We will need it again when the snow moves.
+
+```{r star-and-snow, fig.alt="A Christmas tree drawn with ggplot2 on a night-blue sky: four green tiers, strings of gold lights with the bottom one writing ggplot in handwriting, coloured baubles, a star, Santa's sleigh with two reindeer in the sky, a present, falling snow and Merry Christmas."}
+behind(still, team()) + flakes(snow)
+```
+
+# Make it move
+
+An animation is just many pictures shown quickly, like a flipbook. We draw the tree 90 times, each time a little different.
+
+Each picture has a number, `i`, from 0 to 89. We first write down what changes with `i`, one thing at a time.
+
+**Step 1: the snow falls.** Each flake moves down by `10.8 * i / n`. The `%%` (the remainder of a division) sends a flake that leaves the bottom back to the top.
+
+```{r falling-snow}
+falling_snow <- function(i, n) {
+  snow %>% mutate(y = (y + 0.2 - 10.8 * i / n) %% 10.8 - 0.2)
+}
+```
+
+**Step 2: the lights blink.** `i %/% 5` goes up by one every 5 pictures, and that moves every bulb to the next of three colours.
+
+```{r blinking-lights}
+blinking_lights <- function(i) {
+  colours <- c("#fff3b0", "#ff6b6b", "#74c7ff")
+  blink <- bulbs %>% 
+    mutate(colour = colours[(row_number() + i %/% 5) %% 3 + 1])
+  list(geom_point(data = blink, aes(x, y, colour = I(colour)), shape = 16, size = 5.5, alpha = 0.3),
+       geom_point(data = blink, aes(x, y, colour = I(colour)), shape = 16, size = 2))
+}
+```
+
+**Step 3: the star breathes.** `sin()` goes up and down like a wave, so the glow grows and shrinks once every 30 pictures.
+
+```{r star-glow}
+star_glow <- function(i) {
+  annotate("point", shape = 16, x = 0, y = 9.75, colour = "#ffd43b",
+           size = 30 + 8 * sin(2 * pi * i / 30), alpha = 0.15)
+}
+```
+
+**Step 4: draw one picture.** We stack the three changes on `still`, and send the team behind it. `dx` grows from -3.8 (just off the left side) to 9.2 (just off the right side), so the sleigh enters, crosses the whole sky and leaves. The legs follow another wave, one gallop every 10 pictures.
+
+```{r frame}
+frame <- function(i, n = 90) {
+  picture <- still + blinking_lights(i) + star_glow(i) + flakes(falling_snow(i, n))
+  behind(picture, team(dx = -3.8 + 13 * i / (n - 1), step = sin(2 * pi * i / 10)))
+}
+```
+
+**Step 5: save all the pictures.** `ggsave()` writes each one to a temporary PNG file.
+
+```{r save-frames}
+files <- map_chr(0:89, function(i) {
+  file <- tempfile(fileext = ".png")
+  ggsave(file, frame(i), width = 6, height = 7.5, dpi = 100, device = ragg::agg_png)
+  file
+})
+```
+
+**Step 6: glue them together.** The `magick` package reads the 90 files and plays them at 10 per second, so one loop lasts 9 seconds.
+
+```{r glue, eval=FALSE}
+magick::image_read(files) %>% 
+  magick::image_animate(fps = 10, optimize = TRUE) %>% 
+  magick::image_write("tree.gif")
+```
+
+Here it is moving. If your phone or computer asks for less motion, you see the still picture instead.
+
+```{r glue-page, echo=FALSE}
+# the same, but saved with the other figures of this page
+folder <- knitr::opts_chunk$get("fig.path")
+gif <- paste0(folder, "tree.gif")
+magick::image_read(files) %>% 
+  magick::image_animate(fps = 10, optimize = TRUE) %>% 
+  magick::image_write(gif)
+```
+
+```{r show-gif, echo=FALSE, results="asis"}
+# people who ask their device for less motion get the still picture
+cat('<p style="text-align:center"><picture>',
+    paste0('<source media="(prefers-reduced-motion: reduce)" srcset="', folder, 'star-and-snow-1.png">'),
+    paste0('<img src="', gif, '" width="85%" alt="The finished Christmas tree, animated: Santa\'s sleigh and two reindeer run across the sky, snow falls, the lights change colour and the star glows.">'),
+    '</picture></p>', sep = "\n")
+```
+
+That is the whole tree: polygons, paths and points. Change the numbers, write your own word, and happy holidays.

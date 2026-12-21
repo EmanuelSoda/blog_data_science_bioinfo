@@ -297,6 +297,9 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
   :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="single-cells"] circle { animation-name: beat; transform-box: fill-box; transform-origin: center; }
   /* King Markov: the crown hops between islands */
   :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="island-kingdom"] path[fill="#f5b700"] { animation-name: island-hop; animation-duration: 3s; }
+  /* Christmas tree: the sleigh runs across the sky, snow drifts down */
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="christmas-tree"] .sleigh { animation-name: sleigh-run; animation-duration: 4s; animation-timing-function: linear; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="christmas-tree"] .flakes circle { animation-name: flake-fall; animation-duration: 2.4s; animation-timing-function: linear; }
   /* goats: they jump */
   :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover*="goat"] g { animation-name: jump; }
   :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover*="goat"] g:nth-of-type(even) { animation-delay: .35s; }
@@ -370,6 +373,8 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
   .nav-logo:is(:hover, :focus-visible, .playing) .pen.m { animation-delay: .35s; }
   .nav-logo:is(:hover, :focus-visible, .playing) .logo { animation: tilt .9s ease-in-out; }
 }
+@keyframes sleigh-run { 55% { translate: 200px -12px; opacity: 1; } 56% { translate: 200px -12px; opacity: 0; } 57% { translate: -290px 8px; opacity: 0; } 58% { translate: -290px 8px; opacity: 1; } }
+@keyframes flake-fall { from { translate: 0 -14px; opacity: 0; } 30% { opacity: .9; } to { translate: -6px 30px; opacity: 0; } }
 @keyframes write { from { stroke-dashoffset: 1; opacity: 0; } 8% { opacity: 1; } to { stroke-dashoffset: 0; } }
 @keyframes tilt { 35% { rotate: -8deg; scale: 1.12; } 70% { rotate: 5deg; scale: 1.08; } }
 /* touch screens (static/js/site.js adds .playing on scroll): a few turns, then rest */

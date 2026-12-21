@@ -3,6 +3,7 @@
 (function () {
   // entries ending in MIL only apply to posts that talk about multiple instance learning
   var MIL = /multiple instance learning|\bMIL\b|pineapple police|polizia dell.ananas|inspector attention|ispettor[e] attenzione/i;
+  var XMAS = /christmas tree|albero di natale/i;
   var SOCKS = /\bsocks?\b|calzin/i;
   var G = [
     // before plain 'regression', so the two words are explained together
@@ -75,7 +76,13 @@
     ['coupling', 'A table saying how much mass goes from each source to each target.', 'accoppiamento', 'Una tabella che dice quanta massa va da ogni origine a ogni destinazione.'],
     ['distribution', 'How often, or how much, each possible value occurs.', 'distribuzione', 'Quanto spesso, o quanto, compare ogni valore possibile.'],
     ['single[- ]cell', 'Measured one cell at a time, not averaged over a tissue.', 'singol[ae] cellul[ae]', 'Misurato una cellula alla volta, senza fare la media su un tessuto.'],
-    ['transcriptome', 'All the RNA a cell is making at a given moment.', 'trascrittoma', 'Tutto l\'RNA presente in una cellula in un dato momento.']
+    ['transcriptome', 'All the RNA a cell is making at a given moment.', 'trascrittoma', 'Tutto l\'RNA presente in una cellula in un dato momento.'],
+    ['vibe coding', 'Saying in plain words what you want, and letting an AI write the code.', 'vibe coding', 'Dire a parole cosa vuoi e lasciare che un\'IA scriva il codice.', XMAS],
+    ['layers?', 'One sheet of drawing in a ggplot. Each new one is painted on top of the others.', 'livell[oi]', 'Un foglio di disegno in ggplot. Ogni nuovo foglio si dipinge sopra gli altri.', XMAS],
+    ['polygons?', 'A flat shape made by joining points with straight lines and closing the outline.', 'poligon[oi]', 'Una figura piatta: si uniscono dei punti con segmenti e si chiude il contorno.', XMAS],
+    ['Bézier curves?', 'A smooth curve shaped by two end points and two handles that pull it.', 'curve? di Bézier', 'Una curva liscia definita da due estremi e due maniglie che la tirano.', XMAS],
+    ['dpi', 'Dots per inch: how many pixels go into each inch of a picture.', 'dpi', 'Punti per pollice: quanti pixel stanno in ogni pollice di un\'immagine.', XMAS],
+    ['GIF', 'An image file that holds several pictures and plays them in a loop.', 'GIF', 'Un file immagine che contiene più disegni e li mostra a ciclo continuo.', XMAS],
   ];
   var it = document.documentElement.lang.indexOf('it') === 0;
   var text = document.querySelector('.article-content');
