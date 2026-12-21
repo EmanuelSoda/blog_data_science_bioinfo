@@ -4,7 +4,11 @@ author: Emanuel Soda
 date: '2025-12-22'
 slug: king-markov-and-his-island-kingdom
 categories: []
-tags: []
+tags:
+- MCMC
+- Metropolis
+- sampling
+- simulation
 ---
 
 ## Quarto

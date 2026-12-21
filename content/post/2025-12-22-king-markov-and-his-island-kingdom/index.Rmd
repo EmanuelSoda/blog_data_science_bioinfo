@@ -8,7 +8,11 @@ authors:
 description: "The Metropolis algorithm, explained and simulated through a king touring ten islands."
 image: "vis-3.png"
 categories: []
-tags: []
+tags:
+- MCMC
+- Metropolis
+- sampling
+- simulation
 short:
 - "How can you sample from a distribution you only know in part?"
 - "Follow a king who tours ten islands with a coin, some shells and some stones."

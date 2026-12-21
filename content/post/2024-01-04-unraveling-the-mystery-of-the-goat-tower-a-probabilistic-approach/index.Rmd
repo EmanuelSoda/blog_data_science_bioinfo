@@ -8,7 +8,10 @@ authors:
 description: "Ten goats, ten floors: what are the odds that every goat finds a place?"
 image: "visualization-1.png"
 categories: []
-tags: []
+tags:
+- probability
+- simulation
+- puzzle
 short:
 - "Ten goats, ten floors: what are the odds that every goat finds a place?"
 - "Replay the climb many times in R, then compare with the exact formula."
