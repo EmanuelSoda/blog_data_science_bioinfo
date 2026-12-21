@@ -13,7 +13,7 @@ width <- 4.2  # inches: at this width 11 pt of text is about 11 px on a phone
 heights <- list(
   "2022-07-15-hello-world" = c(),
   "2022-08-03-vehicle-speed-on-different-grounds" = c(),
-  "2022-08-06-netflix-description-analysis" = c(),
+  "2022-08-06-netflix-description-analysis" = c("unnamed-chunk-9" = 13),
   "2023-05-28-the-curse-of-dimensionality" = c(),
   "2024-01-04-unraveling-the-mystery-of-the-goat-tower-a-probabilistic-approach" = c(),
   "2024-01-07-can-you-fold-all-your-socks" = c(),
@@ -24,7 +24,12 @@ heights <- list(
 # something else than the text, so phones keep the wide picture.
 unstable <- list(
   "2026-12-13-map-of-films" = c("unnamed-chunk-9-1.png", "unnamed-chunk-10-1.png", "unnamed-chunk-13-1.png"),
-  "2023-05-28-the-curse-of-dimensionality" = c("unnamed-chunk-5-1.png", "unnamed-chunk-5-4.png")
+  "2023-05-28-the-curse-of-dimensionality" = c(
+    "unnamed-chunk-4-1.png", "unnamed-chunk-5-1.png", "unnamed-chunk-5-4.png",  # random sample, UMAP
+    "unnamed-chunk-6-1.png", "unnamed-chunk-9-1.png"),                          # text cut off when narrow
+  "2022-08-06-netflix-description-analysis" = c(
+    "unnamed-chunk-17-1.png", "unnamed-chunk-18-1.png", "unnamed-chunk-20-1.png", "unnamed-chunk-21-1.png",  # model scores
+    "unnamed-chunk-8-1.png")                                                    # text cut off when narrow
 )
 
 # post -> text swaps in the code that make a figure fit a narrow screen
