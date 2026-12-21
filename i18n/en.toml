@@ -75,7 +75,7 @@ other = "Part {{ .n }}"
 [seriesPart]
 other = "Part {{ .n }} of {{ .total }}"
 [latestPosts]
-other = "Latest posts"
+other = "Latest from each of us"
 [morePosts]
 other = "More posts"
 [allPosts]

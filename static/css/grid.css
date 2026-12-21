@@ -829,3 +829,6 @@ dialog.zoom img { border-radius: var(--r); box-shadow: 0 0 0 8px #ffffff24, 0 0 
   .article-content .ins td:first-child { grid-column: 1 / -1; font-weight: 600; }
   .article-content .ins td[data-label]::before { content: attr(data-label); display: block; font-size: .75rem; color: var(--muted); }
 }
+
+/* the wrapper that swaps in phone plots must not change the layout */
+.article-content picture { display: contents; }

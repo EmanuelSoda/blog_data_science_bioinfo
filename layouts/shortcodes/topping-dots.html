@@ -8,7 +8,7 @@
   var img = hint.previousElementSibling.querySelector('img');
   var names = {{ if $it }}{ tomato: 'Pomodoro', basil: 'Basilico', cheese: 'Formaggio', ham: 'Prosciutto', pineapple: 'Ananas' }{{ else }}{ tomato: 'Tomato', basil: 'Basil', cheese: 'Cheese', ham: 'Ham', pineapple: 'Pineapple' }{{ end }};
   var words = {{ if $it }}['giallezza', 'quadratura']{{ else }}['yellowness', 'squareness']{{ end }};
-  var box = img.parentNode;
+  var box = img.closest('picture') ? img.closest('picture').parentNode : img.parentNode;
   box.style.position = 'relative';
   var ring = document.createElement('span'), card = document.createElement('div');
   ring.className = 'dot-ring';
@@ -16,8 +16,10 @@
   card.setAttribute('role', 'status');
   ring.hidden = card.hidden = true;
   box.append(ring, card);
-  var dots = [];
+  var dots = [], narrow = [];
   fetch('{{ "images/pineapple/ep1-dots.json" | relURL }}').then(function (r) { return r.json(); }).then(function (d) { dots = d; });
+  // the phone picture is laid out differently, so it has its own dot positions
+  fetch('{{ "images/phone/2026-12-14-pineapple-police/ep1-dots.json" | relURL }}').then(function (r) { return r.json(); }).then(function (d) { narrow = d; });
 
   function hide() { ring.hidden = card.hidden = true; delete img.dataset.onDot; }
   function show(e) {
@@ -28,7 +30,7 @@
     var w = r.width - 2 * left, h = r.height - 2 * top;
     var x = e.clientX - r.left - left, y = e.clientY - r.top - top;
     var best, near = 22;   // how close, in pixels, counts as "on" a dot
-    dots.forEach(function (d) {
+    (img.currentSrc.indexOf('/images/phone/') > -1 ? narrow : dots).forEach(function (d) {
       var gap = Math.hypot(d[0] * w - x, d[1] * h - y);
       if (gap < near) { near = gap; best = d; }
     });
