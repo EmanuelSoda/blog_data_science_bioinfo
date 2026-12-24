@@ -59,6 +59,24 @@ RANDOMISATION = {"plot": [("fig, ax = plt.subplots()", f"fig, ax = plt.subplots(
                           ("fontsize=11.5, va=", "fontsize=9.5, va="), ("fontsize=12, labelcolor", "fontsize=9.5, labelcolor"), ("end + 0.028", "end + 0.036")]}
 
 
+# the Italian copies are saved by the same chunks, so they come out narrow too
+DATES = {
+    "curve": [("figsize=(7.5, 4.8)", f"figsize=({W}, 4.4)"), ("range(0, 20, 2)", "range(0, 20, 3)"),
+              ("ax.text(12.4, 0.51, names[0], fontsize=12", "ax.text(9.6, 0.62, names[0], fontsize=11"), ("ms=5", "ms=4"), ("ax.text(7, 0.29,", "ax.text(7, 0.25,"),
+              ('italian.savefig("../../../static/images/dates/curve-it.png", dpi=150)', 'keep("curve-it.png", italian)')],
+    "plans": [("figsize=(9, 5)", f"figsize=({W}, 4.8)"),
+              ("ax.text(-0.025, y - 0.12, name, transform=at, ha=\"right\", va=\"center\", fontsize=12.5", "ax.text(0.03, y - 0.42, name, transform=at, ha=\"left\", va=\"center\", fontsize=11.5"),
+              ("ax.text(-0.025, y + 0.16, hint, transform=at, ha=\"right\", va=\"center\", fontsize=11", "ax.text(0.03, y - 0.25, hint, transform=at, ha=\"left\", va=\"center\", fontsize=10"),
+              ("np.linspace(-0.13, 0.13, 10)", "np.linspace(0, 0.2, 10)"), ("[y, y], color", "[y + 0.1] * 2, color"),
+              ("ax.scatter(v.mean(), y,", "ax.scatter(v.mean(), y + 0.1,"), ("ax.text(v.max() + 0.025, y,", "ax.text(v.max() + 0.035, y + 0.1,"),
+              ("ax.set_ylim(3.5, -0.5)", "ax.set_ylim(3.45, -0.65)"),
+              ('italian.savefig("../../../static/images/dates/plans-it.png", dpi=150)', 'keep("plans-it.png", italian)')],
+    "blur-plot": [("noise in a four-minute date (1", "noise (1"), ("figsize=(7.5, 4.8)", f"figsize=({W}, 4.4)"), ("ax.text(1.62, 0.70, names[0], fontsize=12", "ax.text(1.05, 0.87, names[0], fontsize=9.5"),
+                  ("ax.text(1.2, 0.12, names[2], fontsize=12", "ax.text(1.35, 0.09, names[2], fontsize=10.5"), ("names[1], fontsize=12", "names[1], fontsize=10.5"),
+                  ('italian.savefig("../../../static/images/dates/blur-it.png", dpi=150)', 'keep("blur-it.png", italian)')],
+}
+
+
 def fit(fig, text, size):
     """Shrink a title until it ends inside the picture."""
     text.set_fontsize(size)
@@ -221,6 +239,7 @@ if __name__ == "__main__":
             ("2026-12-12-mendelian-randomisation-hdl", RANDOMISATION, None),
             ("2026-12-14-pineapple-police", PART1, None),
             ("2026-12-16-pay-attention-to-the-pineapple", PART2, None),
-            ("2026-12-18-clever-ham", PART3, ham)]:
+            ("2026-12-18-clever-ham", PART3, ham),
+            ("2027-02-07-how-many-dates", DATES, None)]:
         if len(sys.argv) == 1 or any(word in post for word in sys.argv[1:]):
             run(post, swaps, after)

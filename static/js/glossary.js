@@ -7,6 +7,7 @@
   var DINO = /datasaur/i;
   var PAL = /colou?r[- ]blind|daltonic|daltonism/i;
   var SOCKS = /\bsocks?\b|calzin/i;
+  var DATES = /speed dat/i;
   var G = [
     // before plain 'regression', so the two words are explained together
     ['logistic regression', 'A formula that turns measurements into a number from 0 to 1: how likely something is to belong to one group.', 'regressione logistica', 'Una formula che trasforma delle misure in un numero da 0 a 1: quanto è probabile che qualcosa appartenga a un gruppo.'],
@@ -90,6 +91,11 @@
     ['polygons?', 'A flat shape made by joining points with straight lines and closing the outline.', 'poligon[oi]', 'Una figura piatta: si uniscono dei punti con segmenti e si chiude il contorno.', XMAS],
     ['Bézier curves?', 'A smooth curve shaped by two end points and two handles that pull it.', 'curve? di Bézier', 'Una curva liscia definita da due estremi e due maniglie che la tirano.', XMAS],
     ['dpi', 'Dots per inch: how many pixels go into each inch of a picture.', 'dpi', 'Punti per pollice: quanti pixel stanno in ogni pollice di un\'immagine.', XMAS],
+    ['optimal stopping', 'Choosing the best moment to stop looking and take what is in front of you.', 'arresto ottimo', 'Scegliere il momento migliore per smettere di cercare e prendere ciò che hai davanti.', DATES],
+    ['secretary problem', 'A classic puzzle: candidates come one at a time, and you must say yes or no on the spot.', 'problema della segretaria', 'Un rompicapo classico: i candidati arrivano uno alla volta e bisogna dire sì o no subito.', DATES],
+    ['noise', 'Whatever moves a measurement without telling you about the thing you want to measure.', 'rumore', 'Tutto ciò che sposta una misura senza dire nulla di quello che vuoi misurare.', DATES],
+    ['confidence interval', 'A range that shows how far an average could move if the experiment were repeated.', 'intervallo di confidenza', 'Un intervallo che mostra di quanto potrebbe spostarsi una media ripetendo l\'esperimento.', DATES],
+    ['shortlist', 'The few candidates kept after a first, quick selection.', 'rosa', 'I pochi candidati rimasti dopo una prima selezione veloce.', DATES],
     ['GIF', 'An image file that holds several pictures and plays them in a loop.', 'GIF', 'Un file immagine che contiene più disegni e li mostra a ciclo continuo.', XMAS],
   ];
   var it = document.documentElement.lang.indexOf('it') === 0;

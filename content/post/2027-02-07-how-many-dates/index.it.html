@@ -1,0 +1,414 @@
+---
+title: "Quanti appuntamenti prima di quello giusto?"
+author: "Maria Nucera"
+date: "2027-02-07T00:00:00+01:00"
+slug: "how-many-dates"
+authors:
+- Maria Nucera
+description: "Se ti accontenti troppo presto, te lo perdi. Se aspetti troppo, non c'è più. La matematica ha una regola per smettere di cercare, e lo speed dating la infrange."
+categories: []
+tags:
+- arresto ottimo
+- decisioni
+- simulazione
+short:
+- "Con quante persone conviene uscire prima di scegliere, e lo speed dating cambia la risposta?"
+- "Simuliamo in Python 20.000 vite sentimentali, con 20 uomini ciascuna, e proviamo ogni possibile regola per fermarsi."
+- "Su 20, esci con 7 solo per imparare, poi prendi il primo che li batte tutti: trovi il migliore il 38% delle volte. Uno speed date seguito da cinque cene vere lo trova l'80% delle volte, nel nostro mondo giocattolo."
+editor_options:
+  chunk_output_type: console
+---
+
+
+
+<blockquote>
+<p><strong>Nessun cuore è stato spezzato per scrivere questo articolo.</strong> Bea e i suoi uomini sono inventati, e i loro numeri vengono da una simulazione eseguita da questa pagina. La matematica invece è vera, e lo sono anche gli studi sullo speed dating verso la fine.</p>
+</blockquote>
+<div id="venti-venerdì" class="section level1">
+<h1>Venti venerdì</h1>
+<p>Bea è stanca di essere single, ed è una donna di metodo. Si è data <strong>20 venerdì</strong>. Una cena ogni venerdì, un uomo per ogni cena, e alla fine vuole stare con il migliore dei venti.</p>
+<p>C’è un problema, e se sei mai uscito con qualcuno lo conosci. Alla fine di ogni serata Bea deve decidere. Se dice sì, la ricerca è finita. Se dice no, lui è perso: quando lei cambierà idea, sarà già in spiaggia con un’altra.</p>
+<div class="float">
+<img src="/images/dates/fridays-it.svg" alt="Bea ha venti cene davanti a sé. Incontra gli uomini uno alla volta e non può tornare da chi ha rifiutato." />
+<div class="figcaption">Bea ha venti cene davanti a sé. Incontra gli uomini uno alla volta e non può tornare da chi ha rifiutato.</div>
+</div>
+<p>Se dice sì al primo uomo affascinante, non saprà mai chi sarebbe arrivato alla dodicesima settimana. Se aspetta la perfezione, rischia di ritrovarsi con chiunque si presenti il ventesimo venerdì.</p>
+<p>Hai due domande a cui rispondere:</p>
+<ol style="list-style-type: decimal">
+<li>Con quanti uomini deve uscire Bea prima di essere pronta a scegliere?</li>
+<li>E se al posto di venti cene facesse una sola serata di speed dating?</li>
+</ol>
+</div>
+<div id="prima-prova-tu" class="section level1">
+<h1>Prima prova tu</h1>
+<p>Prima della matematica, fai un tentativo. Venti uomini, in ordine casuale. A ogni cena scopri solo come se la cava rispetto a quelli che hai già incontrato.</p>
+<p>{{< date-game >}}</p>
+<p>Se hai giocato qualche volta, probabilmente hai inventato una strategia senza accorgertene. Le prime cene sembrano una ricerca di mercato: non puoi sapere se un uomo è speciale finché non ne hai conosciuti altri. A un certo punto smetti di studiare e cominci a scegliere.</p>
+<p>Bea deve sapere quando arriva quel punto.</p>
+</div>
+<div id="guardare-poi-saltare" class="section level1">
+<h1>Guardare, poi saltare</h1>
+<p>Ecco allora il suo piano. Per le prime cene dice no a tutti, anche ai più adorabili. Sta solo imparando che cosa offre il mondo. Si ricorda il migliore di quel gruppo, e lui diventa <strong>l’asticella</strong>. Da lì in poi dice sì al primo uomo che la supera.</p>
+<div class="defbox" role="note">
+<p class="defbox-title">
+Definizione: arresto ottimo
+</p>
+<p>
+Le occasioni arrivano una alla volta e non si può tornare indietro. L’<strong>arresto ottimo</strong> (<em>optimal stopping</em>) è l’arte di scegliere il momento in cui smettere di cercare. Questa versione è nota come <strong>problema della segretaria</strong>, perché all’inizio si raccontava parlando di assunzioni, non di appuntamenti.
+</p>
+</div>
+<div class="float">
+<img src="/images/dates/look-leap-it.svg" alt="All’inizio Bea guarda soltanto. Poi dice sì al primo uomo che batte tutti quelli che ha incontrato." />
+<div class="figcaption">All’inizio Bea guarda soltanto. Poi dice sì al primo uomo che batte tutti quelli che ha incontrato.</div>
+</div>
+<p>Tutto dipende da quanto dura la fase in cui guarda e basta. Non possiamo dare a Bea ventimila vite per scoprirlo, ma possiamo darle a un computer.</p>
+<pre class="python"><code>import numpy as np
+rng = np.random.default_rng(42)          # fixed seed: the same love lives every time
+
+n_men = 20                               # one dinner each Friday
+n_lives = 20_000                         # how many times Bea starts all over again
+
+# How right each man is for Bea: one row per life, one column per Friday
+match = rng.normal(0, 1, size=(n_lives, n_men))
+
+# His place among the twenty: 1 is the best man, 20 the worst
+place = (-match).argsort(axis=1).argsort(axis=1) + 1
+
+def look_then_leap(match, look):
+    &quot;&quot;&quot;Turn down the first `look` men, then take the first who beats them all.&quot;&quot;&quot;
+    n_lives, n_men = match.shape
+    if look == 0:
+        return np.zeros(n_lives, dtype=int)            # yes to the very first man
+    bar = match[:, :look].max(axis=1)                  # the best man seen while looking
+    better = match[:, look:] &gt; bar[:, None]            # who clears the bar afterwards?
+    # The first who does. If nobody does, she ends up with the last man.
+    return np.where(better.any(axis=1), look + better.argmax(axis=1), n_men - 1)
+
+lives = np.arange(n_lives)
+results = []
+for look in range(n_men):                              # try every possible plan
+    chosen = place[lives, look_then_leap(match, look)] # the place of the man she ends up with
+    results.append([(chosen == 1).mean(), (chosen &lt;= 3).mean(), chosen.mean()])
+results = np.array(results)
+
+for look in [0, 3, 7, 12, 19]:
+    best, top3, average = results[look]
+    print(f&quot;look at {look:2d}, then leap: best man {best:.0%}, one of the top three {top3:.0%}&quot;)</code></pre>
+<pre><code>## look at  0, then leap: best man 5%, one of the top three 15%
+## look at  3, then leap: best man 31%, one of the top three 61%
+## look at  7, then leap: best man 38%, one of the top three 63%
+## look at 12, then leap: best man 32%, one of the top three 46%
+## look at 19, then leap: best man 5%, one of the top three 15%</code></pre>
+<div class="guess" role="group" aria-label="Prima indovina" hidden="">
+<p class="guess-q">
+<strong>Prima indovina</strong> Bea vuole proprio il migliore dei 20. Quanti uomini deve rifiutare prima di cominciare a scegliere?
+</p>
+<div class="guess-options">
+<button type="button" aria-pressed="false">
+3
+</button>
+<button type="button" data-ok aria-pressed="false">
+7
+</button>
+<button type="button" aria-pressed="false">
+12
+</button>
+</div>
+<p class="guess-a" role="status" hidden>
+Sette. È circa un terzo degli uomini: abbastanza per farsi un’idea, con la maggior parte ancora da incontrare.
+</p>
+</div>
+<p>Sposare il primo che si presenta funziona il 5% delle volte, una su venti: pura fortuna. Aspettare l’ultimo non è meglio. In mezzo c’è una collina.</p>
+<p>
+<img src="/images/dates/curve-it.png" alt="Grafico a linee. In orizzontale: quanti uomini Bea rifiuta mentre guarda soltanto, da 0 a 19. In verticale: quante volte il piano funziona. La probabilità di finire con il migliore sale dal 5% fino al 38% con 7 uomini e torna al 5%. Quella di finire con uno dei primi tre è più alta, con il massimo del 65% a 5 uomini." />
+</p>
+<p>La collina viola ha la cima a <strong>7</strong>. Bea esce con sette uomini solo per imparare, poi dice sì al primo che li batte tutti. Finisce con il migliore dei venti il 38% delle volte. È più di sette volte meglio della fortuna, e in media le servono 15 cene.</p>
+</div>
+<div id="la-regola-del-37" class="section level1">
+<h1>La regola del 37%</h1>
+<p>Sette su venti fa 35%. Non è un caso. Se cambi il numero di uomini, la parte da dedicare a guardare resta quasi la stessa.</p>
+<pre class="python"><code>def chance(n, look):
+    &quot;&quot;&quot;Exact chance of ending up with the best of n men (no simulation needed).&quot;&quot;&quot;
+    if look == 0:
+        return 1 / n
+    return look / n * sum(1 / (k - 1) for k in range(look + 1, n + 1))
+
+sizes = {}
+for n in [5, 11, 20, 50, 100, 1000]:
+    look = max(range(n), key=lambda k: chance(n, k))   # the best plan for this many men
+    sizes[n] = (look, look / n, chance(n, look))
+    print(f&quot;{n:5d} men: look at {look:3d} ({look / n:.0%}), best man {chance(n, look):.1%} of the time&quot;)</code></pre>
+<pre><code>##     5 men: look at   2 (40%), best man 43.3% of the time
+##    11 men: look at   4 (36%), best man 39.8% of the time
+##    20 men: look at   7 (35%), best man 38.4% of the time
+##    50 men: look at  18 (36%), best man 37.4% of the time
+##   100 men: look at  37 (37%), best man 37.1% of the time
+##  1000 men: look at 368 (37%), best man 36.8% of the time</code></pre>
+<p>Più uomini ci sono, più i due numeri si avvicinano al <strong>37%</strong>. Guarda il primo 37%, poi salta, e trovi il migliore in assoluto circa il 37% delle volte. Che nella città di Bea ci siano 100 uomini single o 1.000 conta poco: la probabilità di trovare il numero uno è la stessa.</p>
+<details class="curious">
+<summary>
+Per i curiosi: da dove viene il 37%
+</summary>
+<p>Supponiamo che il migliore arrivi alla cena numero <span class="math inline">\(k\)</span>, dopo la fase in cui Bea guarda i primi <span class="math inline">\(r\)</span> uomini. Bea lo trova solo se nessuno l’ha fermata prima, cioè se il migliore dei primi <span class="math inline">\(k-1\)</span> era uno degli <span class="math inline">\(r\)</span> che ha soltanto guardato. Questo ha probabilità <span class="math inline">\(r/(k-1)\)</span>. Ogni posizione <span class="math inline">\(k\)</span> è ugualmente probabile, con probabilità <span class="math inline">\(1/n\)</span>, quindi</p>
+<p><span class="math display">\[
+P(\text{migliore}) = \frac{r}{n} \sum_{k=r+1}^{n} \frac{1}{k-1}.
+\]</span></p>
+<p>Per <span class="math inline">\(n\)</span> grande, chiamiamo <span class="math inline">\(x = r/n\)</span> la parte di uomini che guarda soltanto. La somma diventa <span class="math inline">\(-x \ln x\)</span>, che è massima per <span class="math inline">\(x = 1/e \approx 0{,}368\)</span>. Anche il suo valore in quel punto è <span class="math inline">\(1/e\)</span>. Thomas Ferguson racconta la storia del rompicapo in <a href="https://doi.org/10.1214/ss/1177012493">Who Solved the Secretary Problem?</a></p>
+</details>
+<div class="defbox" role="note">
+<p class="defbox-title">
+Un astronomo e undici appuntamenti
+</p>
+<p>
+Dopo la morte della prima moglie, nel 1611, Giovanni Keplero, l’uomo che capì come si muovono i pianeti, passò quasi due anni a valutare <strong>undici</strong> candidate. Sposò la <strong>quinta</strong>. Prima, però, gli amici lo avevano convinto a tornare dalla quarta, che gli disse di no.
+</p>
+<p>
+Guarda la tabella qui sopra: con undici candidate, la regola dice di guardarne quattro e di cominciare a scegliere dalla quinta. Keplero non conosceva la regola, e un solo matrimonio non dimostra niente. Ma è una gran bella storia, e <a href="https://doi.org/10.1214/ss/1177012493">Ferguson</a> la racconta meglio di noi.
+</p>
+</div>
+</div>
+<div id="la-regola-è-un-po-snob" class="section level1">
+<h1>La regola è un po’ snob</h1>
+<p>Trovare il migliore il 38% delle volte vuol dire anche finire con qualcun altro il 62% delle volte. Il piano può andare storto in due modi.</p>
+<ul>
+<li><strong>Lui è arrivato troppo presto.</strong> Il 35% delle volte il migliore è tra i primi sette. Bea lo rifiuta per motivi di ricerca, nessuno riesce più a batterlo, e lei si ritrova con chi capita il ventesimo venerdì.</li>
+<li><strong>Lei è saltata troppo presto.</strong> Il 27% delle volte un ottimo uomo supera l’asticella prima che arrivi il migliore.</li>
+</ul>
+<p>Il secondo caso non è certo una tragedia. Il primo sì. Alla regola del 37% interessa solo il numero uno: il secondo classificato vale zero, esattamente come il peggiore dei venti.</p>
+<p>Quasi nessuno di noi è così. Se a Bea va bene <strong>uno dei primi tre</strong>, la sua collina è quella verde. Ha la cima prima, a 5 uomini, e funziona il 65% delle volte. E se vuole semplicemente l’uomo migliore possibile <em>in media</em>, deve guardarne ancora meno, solo 4.</p>
+<div class="defbox" role="note">
+<p class="defbox-title">
+Da ricordare
+</p>
+<p>
+Su 20: guardane <strong>7</strong> se vuoi solo il migliore, <strong>5</strong> se ti va bene uno dei primi tre, e <strong>4</strong> se vuoi semplicemente finire con una persona in gamba. <strong>Meno sei esigente, prima ti conviene cominciare a scegliere.</strong>
+</p>
+</div>
+<p>I matematici hanno trovato la stessa cosa: con regole un po’ diverse, il numero di candidati da guardare per avere in media il partner migliore è vicino alla <em>radice quadrata</em> del totale (<a href="https://doi.org/10.1016/j.jmp.2005.11.003">Bearden, 2006</a>). Per 20 uomini, tra quattro e cinque.</p>
+</div>
+<div id="una-sera-venti-uomini" class="section level1">
+<h1>Una sera, venti uomini</h1>
+<p>Un’amica di Bea ha un’altra idea. «Venti venerdì? Giovedì c’è una serata di speed dating. Venti uomini, quattro minuti ciascuno. Alle undici sei a casa.»</p>
+<p>Lo speed dating toglie la regola più crudele del gioco. Nessuno va rifiutato sul momento. Bea li incontra tutti e venti, torna a casa e <em>poi</em> sceglie. Niente asticella, niente salto. Prende il suo preferito.</p>
+<p>Ma c’è un prezzo: quattro minuti non sono una cena. Quello che sembrava noioso forse era nervoso. Quello che sembrava meraviglioso forse ha una sola bella storia da raccontare, e dura quattro minuti.</p>
+<div class="float">
+<img src="/images/dates/blurry-it.svg" alt="Lo stesso uomo, dopo una cena e dopo quattro minuti." />
+<div class="figcaption">Lo stesso uomo, dopo una cena e dopo quattro minuti.</div>
+</div>
+<p>Quindi Bea non torna a casa sapendo quanto ogni uomo è giusto per lei. Ne ha una versione sfocata:</p>
+<p><span class="math display">\[
+\text{prima impressione} = \text{quanto è giusto} + \text{rumore}
+\]</span></p>
+<div class="defbox" role="note">
+<p class="defbox-title">
+Definizione: rumore
+</p>
+<p>
+Tutto ciò che sposta una misura senza dirti nulla di quello che vuoi misurare. Qui: la musica, il vino, la sua giornata storta, la tua giornata storta.
+</p>
+</div>
+<p>Quanto rumore c’è in quattro minuti? Nel caso di Bea nessuno può dirlo, quindi facciamo un’ipotesi e la dichiariamo: <strong>metà e metà</strong>. Metà delle differenze tra le sue impressioni viene dagli uomini e metà dalla serata. Più avanti la cambieremo.</p>
+<p>C’è un ultimo piano da provare. Bea potrebbe usare lo speed dating solo per formare una <strong>rosa</strong> di cinque uomini, e poi andare a cena, sul serio, con ognuno di loro.</p>
+<pre class="python"><code>def favourite(match, blur, rng):
+    &quot;&quot;&quot;Speed dating: meet all of them, then pick the best first impression.&quot;&quot;&quot;
+    impression = match + rng.normal(0, blur, size=match.shape)
+    return impression.argmax(axis=1)
+
+def shortlist(match, blur, rng, dinners=5):
+    &quot;&quot;&quot;Speed dating, then a proper dinner with the few best first impressions.&quot;&quot;&quot;
+    impression = match + rng.normal(0, blur, size=match.shape)
+    invited = (-impression).argsort(axis=1)[:, :dinners]     # the best impressions
+    truth = np.take_along_axis(match, invited, axis=1)       # a dinner shows how he really is
+    return invited[np.arange(len(match)), truth.argmax(axis=1)]
+
+# blur = 1: as much noise as there are real differences between the men
+plans = {
+    &quot;the first man who shows up&quot;: lambda m, rng: look_then_leap(m, 0),
+    &quot;20 dinners, look at 7, leap&quot;: lambda m, rng: look_then_leap(m, 7),
+    &quot;speed dating, pick a favourite&quot;: lambda m, rng: favourite(m, 1, rng),
+    &quot;speed dating, then 5 dinners&quot;: lambda m, rng: shortlist(m, 1, rng),
+}
+
+# Ten runs of 2,000 new love lives for each plan
+found = {name: [] for name in plans}
+places = {name: [] for name in plans}
+for run in range(10):
+    rng = np.random.default_rng(run)
+    m = rng.normal(0, 1, size=(2000, n_men))
+    order = (-m).argsort(axis=1).argsort(axis=1) + 1
+    for name, plan in plans.items():
+        chosen = order[np.arange(2000), plan(m, rng)]
+        found[name].append((chosen == 1).mean())
+        places[name].append(chosen.mean())
+
+for name in plans:
+    print(f&quot;{name:31s} best man {np.mean(found[name]):.0%}, average place {np.mean(places[name]):.1f}&quot;)</code></pre>
+<pre><code>## the first man who shows up      best man 5%, average place 10.5
+## 20 dinners, look at 7, leap     best man 38%, average place 5.0
+## speed dating, pick a favourite  best man 35%, average place 3.5
+## speed dating, then 5 dinners    best man 80%, average place 1.3</code></pre>
+<div class="guess" role="group" aria-label="Prima indovina" hidden="">
+<p class="guess-q">
+<strong>Prima indovina</strong> La regola del 37% trova il migliore il 38% delle volte. Quante volte lo trova Bea scegliendo il suo preferito dopo appuntamenti da quattro minuti?
+</p>
+<div class="guess-options">
+<button type="button" aria-pressed="false">
+Circa il 10%
+</button>
+<button type="button" data-ok aria-pressed="false">
+Circa il 35%
+</button>
+<button type="button" aria-pressed="false">
+Circa l’80%
+</button>
+</div>
+<p class="guess-a" role="status" hidden>
+Circa il 35%. Quattro minuti sfocati con tutti valgono quasi quanto delle cene perfette senza ritorno.
+</p>
+</div>
+<p>
+<img src="/images/dates/plans-it.png" alt="Grafico a punti di quattro piani, un punto per ognuna delle dieci prove, media e intervallo di confidenza al 95% in nero. Probabilità di finire con il migliore: il primo che passa circa 5%, venti cene con la regola circa 38%, speed date scegliendo il preferito circa 35%, speed date seguito da cinque cene circa 80%." />
+</p>
+<p>Ogni punto è una prova da 2.000 vite sentimentali. In nero, la media delle dieci prove con il suo intervallo di confidenza al 95%, qui così stretto che quasi si nasconde dietro il punto.</p>
+<div class="ins">
+<table>
+<thead>
+<tr>
+<th>
+Piano
+</th>
+<th>
+Il migliore
+</th>
+<th>
+Posto medio
+</th>
+<th>
+Serate fuori
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Il primo che passa
+</td>
+<td data-label="Il migliore">
+5%
+</td>
+<td data-label="Posto medio">
+10,5
+</td>
+<td data-label="Serate fuori">
+1
+</td>
+</tr>
+<tr>
+<td>
+Venti cene, 7 solo da guardare
+</td>
+<td data-label="Il migliore">
+38%
+</td>
+<td data-label="Posto medio">
+5,0
+</td>
+<td data-label="Serate fuori">
+circa 15
+</td>
+</tr>
+<tr>
+<td>
+Speed date, sceglie il preferito
+</td>
+<td data-label="Il migliore">
+35%
+</td>
+<td data-label="Posto medio">
+3,5
+</td>
+<td data-label="Serate fuori">
+1
+</td>
+</tr>
+<tr>
+<td>
+Speed date, poi 5 cene
+</td>
+<td data-label="Il migliore">
+80%
+</td>
+<td data-label="Posto medio">
+1,3
+</td>
+<td data-label="Serate fuori">
+6
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Guarda i due piani in mezzo. Una sola serata sfocata trova il migliore il 35% delle volte, contro il 38% di un massimo di venti venerdì di cene perfette. E quando Bea lo manca, lo manca di meno: l’uomo che sceglie è in media il numero 3,5 dei venti, contro il 5,0 della regola. <strong>Poter tornare indietro vale più o meno quanto vederci bene.</strong></p>
+<p>L’ultimo piano ha tutte e due le cose. Alla serata di speed dating resta un compito facile, tenere il migliore da qualche parte tra i primi cinque. Quello difficile lo fanno le cene. Insieme lo trovano l’80% delle volte, in sei serate.</p>
+</div>
+<div id="quanto-sfocato-è-troppo-sfocato" class="section level1">
+<h1>Quanto sfocato è troppo sfocato?</h1>
+<p>Tutto questo si regge sulla nostra ipotesi, metà e metà. Proviamo allora ad alzare e abbassare il rumore.</p>
+<pre class="python"><code>blurs = np.array([0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3])
+rng = np.random.default_rng(7)
+best_man = match.argmax(axis=1)
+blur_fav = np.array([(favourite(match, b, rng) == best_man).mean() for b in blurs])
+blur_short = np.array([(shortlist(match, b, rng) == best_man).mean() for b in blurs])
+
+for b, f, s in zip(blurs, blur_fav, blur_short):
+    print(f&quot;noise {b:4.2f}: favourite {f:.0%}, shortlist and dinners {s:.0%}&quot;)</code></pre>
+<pre><code>## noise 0.00: favourite 100%, shortlist and dinners 100%
+## noise 0.25: favourite 76%, shortlist and dinners 100%
+## noise 0.50: favourite 58%, shortlist and dinners 96%
+## noise 0.75: favourite 44%, shortlist and dinners 89%
+## noise 1.00: favourite 35%, shortlist and dinners 81%
+## noise 1.50: favourite 25%, shortlist and dinners 66%
+## noise 2.00: favourite 19%, shortlist and dinners 57%
+## noise 3.00: favourite 13%, shortlist and dinners 46%</code></pre>
+<p>
+<img src="/images/dates/blur-it.png" alt="Grafico a linee. In orizzontale: quanto rumore c'è in un'impressione da quattro minuti, da 0 a 3. In verticale: quante volte Bea trova il migliore. Scegliere il preferito scende dal 100% al 13% e va sotto il 38% della regola quando il rumore è circa 1. Lo speed date seguito da cinque cene scende più piano, dal 100% al 46%, e resta sopra la regola." />
+</p>
+<p>Se quattro minuti dicono molto a Bea (rumore 0,5), scegliere il preferito è giusto il 58% delle volte e batte facilmente la regola. Se non le dicono quasi niente (rumore 3), il suo preferito è davvero il migliore solo il 13% delle volte. I due piani si incrociano vicino alla nostra ipotesi, quindi tra una serata di speed dating e la regola del 37% vince l’uno o l’altra a seconda di quanto sei bravo a leggere le persone.</p>
+<p>La rosa ne soffre meno. Anche con rumore 3 lo trova il 46% delle volte, perché cinque cene perdonano molte prime impressioni sbagliate.</p>
+</div>
+<div id="che-cosa-succede-negli-speed-date-veri" class="section level1">
+<h1>Che cosa succede negli speed date veri</h1>
+<p>Bea è inventata, ma lo speed dating è stato studiato con persone vere.</p>
+<ul>
+<li><strong>Quattro minuti sono la norma.</strong> In un noto esperimento alla Columbia University, gli studenti incontravano da 9 a 21 persone per quattro minuti ciascuna. Nelle serate piccole, donne e uomini dicevano sì a circa metà delle persone. In quelle grandi le donne diventavano più esigenti e dicevano sì a poco più di un terzo. Gli uomini non cambiavano (<a href="https://doi.org/10.1162/qjec.2006.121.2.673">Fisman et al., 2006</a>).</li>
+<li><strong>L’appuntamento non si può saltare.</strong> Alcuni ricercatori hanno dato a un computer più di 100 risposte per persona, tutte raccolte prima dell’evento. Il computer riusciva in parte a capire chi sarebbe stato esigente e chi avrebbe avuto successo. Non riusciva a capire quali due persone si sarebbero piaciute <em>a vicenda</em> (<a href="https://doi.org/10.1177/0956797617714580">Joel et al., 2017</a>). Il questionario non sostituisce i quattro minuti.</li>
+<li><strong>Aspettative basse.</strong> In uno studio tedesco che ha seguito per un anno 382 partecipanti, la probabilità di una relazione con qualcuno conosciuto lì era del 4% (<a href="https://doi.org/10.1002/per.768">Asendorpf et al., 2011</a>).</li>
+</ul>
+</div>
+<div id="che-cosa-abbiamo-imparato" class="section level1">
+<h1>Che cosa abbiamo imparato</h1>
+<p><strong>Quanti appuntamenti?</strong> Se incontrerai 20 persone e vuoi solo la migliore, esci con 7 per capire che cosa c’è in giro, poi di’ sì alla prima che le batte tutte. Funziona il 38% delle volte, e con quelle regole non si può fare di meglio. Se ti basta una persona molto in gamba, comincia a scegliere prima, dopo 4 o 5.</p>
+<p><strong>E lo speed dating?</strong> Cambia il gioco, perché puoi incontrare tutti prima di decidere. Da solo funziona più o meno come la regola. Usato come primo filtro, seguito da qualche cena vera, ha funzionato molto meglio di tutto il resto che abbiamo provato: 80%.</p>
+<p>Che cosa questo non dimostra: che giovedì Bea troverà l’amore. Nel nostro mondo giocattolo ogni uomo dice sì, tutti aspettano con pazienza la loro cena, una cena rivela tutto e una persona sta in un solo numero. Le persone vere dicono anche no, e migliorano o peggiorano man mano che le conosci. La regola ti dice quando smettere di cercare, non chi amare.</p>
+<details class="curious">
+<summary>
+Prova tu
+</summary>
+<p>Copia il codice qui sopra in un notebook Python e cambia una cosa alla volta:</p>
+<ol style="list-style-type: decimal">
+<li>Porta <code>n_men</code> a 50. Dove finisce la cima della collina?</li>
+<li>Concedi a Bea solo due cene dopo lo speed dating, con <code>dinners=2</code>. Quanto ci perde?</li>
+<li>Nemmeno le cene sono perfette. Aggiungi un po’ di rumore a <code>match</code> prima di chiamare <code>look_then_leap</code>, e ricordati di confrontare la scelta con il vero migliore.</li>
+</ol>
+</details>
+</div>
+<div id="riferimenti" class="section level1">
+<h1>Riferimenti</h1>
+<ul>
+<li>Asendorpf JB, Penke L, Back MD (2011). From dating to mating and relating: predictors of initial and long-term outcomes of speed-dating in a community sample. <em>European Journal of Personality</em> 25, 16–30. <a href="https://doi.org/10.1002/per.768" class="uri">https://doi.org/10.1002/per.768</a></li>
+<li>Bearden JN (2006). A new secretary problem with rank-based selection and cardinal payoffs. <em>Journal of Mathematical Psychology</em> 50, 58–59. <a href="https://doi.org/10.1016/j.jmp.2005.11.003" class="uri">https://doi.org/10.1016/j.jmp.2005.11.003</a></li>
+<li>Ferguson TS (1989). Who solved the secretary problem? <em>Statistical Science</em> 4, 282–289. <a href="https://doi.org/10.1214/ss/1177012493" class="uri">https://doi.org/10.1214/ss/1177012493</a></li>
+<li>Fisman R, Iyengar SS, Kamenica E, Simonson I (2006). Gender differences in mate selection: evidence from a speed dating experiment. <em>Quarterly Journal of Economics</em> 121, 673–697. <a href="https://doi.org/10.1162/qjec.2006.121.2.673" class="uri">https://doi.org/10.1162/qjec.2006.121.2.673</a></li>
+<li>Joel S, Eastwick PW, Finkel EJ (2017). Is romantic desire predictable? Machine learning applied to initial romantic attraction. <em>Psychological Science</em> 28, 1478–1489. <a href="https://doi.org/10.1177/0956797617714580" class="uri">https://doi.org/10.1177/0956797617714580</a></li>
+</ul>
+</div>

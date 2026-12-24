@@ -480,7 +480,12 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
   :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="attraction-gwas"] .bar:nth-of-type(even) { animation-delay: .15s; }
   :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="attraction-gwas"] .top { animation-name: jump; }
   :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="swipe-right-score"] .heart { animation-name: beat; transform-box: fill-box; transform-origin: center; }
+  /* how many dates: the chosen one jumps, the heart beats, the stopwatch runs */
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="how-many-dates"] .pick { animation-name: jump; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="how-many-dates"] .heart { animation-name: beat; transform-box: fill-box; transform-origin: center; }
+  :is(.card, .series-card):is(:hover, :focus-visible, .playing) [data-cover$="how-many-dates"] .hand { animation-name: stopwatch; animation-duration: 2s; animation-timing-function: linear; transform-box: fill-box; transform-origin: center; }
 }
+@keyframes stopwatch { to { rotate: 360deg; } }
 @keyframes flash { 50% { opacity: .15; } }
 @keyframes search-around { 25% { translate: -34px -26px; } 50% { translate: -52px 6px; } 75% { translate: -18px 24px; } }
 @keyframes tap { 50% { rotate: -14deg; } }
