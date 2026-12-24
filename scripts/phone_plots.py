@@ -62,7 +62,7 @@ RANDOMISATION = {"plot": [("fig, ax = plt.subplots()", f"fig, ax = plt.subplots(
 # the Italian copies are saved by the same chunks, so they come out narrow too
 DATES = {
     "curve": [("figsize=(7.5, 4.8)", f"figsize=({W}, 4.4)"), ("range(0, 20, 2)", "range(0, 20, 3)"),
-              ("ax.text(12.4, 0.51, names[0], fontsize=12", "ax.text(9.6, 0.62, names[0], fontsize=11"), ("ms=5", "ms=4"), ("ax.text(7, 0.29,", "ax.text(7, 0.25,"),
+              ("ax.text(12.4, 0.51, names[0], fontsize=12", "ax.text(9.6, 0.62, names[0], fontsize=11"), ("ms=5", "ms=4"), ("ax.text(7, 0.29,", "ax.text(7, 0.21,"),
               ('italian.savefig("../../../static/images/dates/curve-it.png", dpi=150)', 'keep("curve-it.png", italian)')],
     "plans": [("figsize=(9, 5)", f"figsize=({W}, 4.8)"),
               ("ax.text(-0.025, y - 0.12, name, transform=at, ha=\"right\", va=\"center\", fontsize=12.5", "ax.text(0.03, y - 0.42, name, transform=at, ha=\"left\", va=\"center\", fontsize=11.5"),

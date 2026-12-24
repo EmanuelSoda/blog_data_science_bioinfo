@@ -5,7 +5,7 @@ date: "2027-02-07T00:00:00+01:00"
 slug: "how-many-dates"
 authors:
 - Maria Nucera
-description: "Settle too early and you miss him. Wait too long and he is gone. Mathematics has a rule for when to stop dating, and speed dating breaks it."
+description: "Settle too early and you miss her. Wait too long and she is gone. Mathematics has a rule for when to stop dating, and speed dating breaks it."
 categories: []
 tags:
 - optimal stopping
@@ -13,8 +13,8 @@ tags:
 - simulation
 short:
 - "How many people should you date before you choose, and does speed dating change the answer?"
-- "Simulate 20,000 love lives in Python, 20 men each, and try every possible stopping rule."
-- "Out of 20, date 7 just to learn, then take the next one who beats them all: you get the best man 38% of the time. Speed dating followed by five proper dinners gets him 80% of the time, in our toy world."
+- "Simulate 20,000 love lives in Python, 20 women each, and try every possible stopping rule."
+- "Out of 20, date 7 just to learn, then take the next one who beats them all: you get the best woman 38% of the time. Speed dating followed by five proper dinners gets her 80% of the time, in our toy world."
 editor_options:
   chunk_output_type: console
 ---
@@ -50,39 +50,39 @@ def dress(ax, title, xlabel, ylabel):
 
 # Twenty Fridays
 
-Bea is tired of being single, and she is a woman of method. She has given herself **20 Fridays**. One dinner each Friday, one man each dinner, and by the end of it she wants to be with the best of the twenty.
+Bea likes women, is tired of being single, and does things with method. She has given herself **20 Fridays**. One dinner each Friday, one woman each dinner, and by the end of it she wants to be with the best of the twenty.
 
-There is a catch, and you know it if you have ever dated. At the end of each evening she has to decide. If she says yes, the search is over. If she says no, he is gone: by the time she changes her mind, he is on a beach with somebody else.
+There is a catch, and you know it if you have ever dated. At the end of each evening she has to decide. A yes ends the search. A no is final: by the time Bea changes her mind, the other woman is on a beach with somebody else.
 
-![Bea has twenty dinners ahead of her. She meets the men one at a time, and she cannot go back to one she turned down.](/images/dates/fridays.svg)
+![Bea has twenty dinners ahead of her. She meets the women one at a time, and she cannot go back to one she turned down.](/images/dates/fridays.svg)
 
-If she says yes to the first charming man, she will never know who was coming in week twelve. If she waits for perfection, she may be left with whoever turns up on Friday number twenty.
+If she says yes to the first charming woman, she will never know who was coming in week twelve. If she waits for perfection, she may be left with whoever turns up on Friday number twenty.
 
 You have two questions to answer:
 
-1. How many men should Bea date before she is ready to choose?
+1. How many women should Bea date before she is ready to choose?
 2. What if she swaps the twenty dinners for one night of speed dating?
 
 # You Try First
 
-Before any mathematics, have a go. Twenty men, in random order. All you learn at each dinner is how he compares with those you have already met.
+Before any mathematics, have a go. Twenty women, in random order. All you learn at each dinner is how she compares with those you have already met.
 
 `r blogdown::shortcode_html("date-game")`
 
-If you played a few rounds, you probably invented a strategy without noticing. The first dinners feel like research: you cannot tell whether a man is special until you have met some others. At some point you stop researching and start choosing.
+If you played a few rounds, you probably invented a strategy without noticing. The first dinners feel like research: you cannot tell whether a woman is special until you have met some others. At some point you stop researching and start choosing.
 
 Bea needs to know when that point comes.
 
 # Look, Then Leap
 
-So here is her plan. For the first few dinners she says no to everybody, however lovely. She is only learning what is out there. She remembers the best man of that group, and he becomes **the bar**. After that, she says yes to the first man who clears it.
+So here is her plan. For the first few dinners she says no to everybody, however lovely. She is only learning what is out there. She remembers the best woman of that group, who becomes **the bar**. After that, she says yes to the first woman who clears it.
 
 <div class="defbox" role="note">
 <p class="defbox-title">Definition: optimal stopping</p>
 <p>Options arrive one at a time and you cannot go back. <strong>Optimal stopping</strong> is the art of choosing the moment to stop looking. This version is known as the <strong>secretary problem</strong>, because it was first told about hiring, not dating.</p>
 </div>
 
-![First Bea only looks. Then she says yes to the first man who beats everyone she has met.](/images/dates/look-leap.svg)
+![First Bea only looks. Then she says yes to the first woman who beats everyone she has met.](/images/dates/look-leap.svg)
 
 Everything depends on how long the looking lasts. We cannot give Bea twenty thousand lives to find out, but we can give them to a computer.
 
@@ -90,35 +90,35 @@ Everything depends on how long the looking lasts. We cannot give Bea twenty thou
 import numpy as np
 rng = np.random.default_rng(42)          # fixed seed: the same love lives every time
 
-n_men = 20                               # one dinner each Friday
+n_women = 20                             # one dinner each Friday
 n_lives = 20_000                         # how many times Bea starts all over again
 
-# How right each man is for Bea: one row per life, one column per Friday
-match = rng.normal(0, 1, size=(n_lives, n_men))
+# How right each woman is for Bea: one row per life, one column per Friday
+match = rng.normal(0, 1, size=(n_lives, n_women))
 
-# His place among the twenty: 1 is the best man, 20 the worst
+# Her place among the twenty: 1 is the best woman, 20 the worst
 place = (-match).argsort(axis=1).argsort(axis=1) + 1
 
 def look_then_leap(match, look):
-    """Turn down the first `look` men, then take the first who beats them all."""
-    n_lives, n_men = match.shape
+    """Turn down the first `look` women, then take the first who beats them all."""
+    n_lives, n_women = match.shape
     if look == 0:
-        return np.zeros(n_lives, dtype=int)            # yes to the very first man
-    bar = match[:, :look].max(axis=1)                  # the best man seen while looking
+        return np.zeros(n_lives, dtype=int)            # yes to the very first woman
+    bar = match[:, :look].max(axis=1)                  # the best woman seen while looking
     better = match[:, look:] > bar[:, None]            # who clears the bar afterwards?
-    # The first who does. If nobody does, she ends up with the last man.
-    return np.where(better.any(axis=1), look + better.argmax(axis=1), n_men - 1)
+    # The first who does. If nobody does, she ends up with the last woman.
+    return np.where(better.any(axis=1), look + better.argmax(axis=1), n_women - 1)
 
 lives = np.arange(n_lives)
 results = []
-for look in range(n_men):                              # try every possible plan
-    chosen = place[lives, look_then_leap(match, look)] # the place of the man she ends up with
+for look in range(n_women):                              # try every possible plan
+    chosen = place[lives, look_then_leap(match, look)] # the place of the woman she ends up with
     results.append([(chosen == 1).mean(), (chosen <= 3).mean(), chosen.mean()])
 results = np.array(results)
 
 for look in [0, 3, 7, 12, 19]:
     best, top3, average = results[look]
-    print(f"look at {look:2d}, then leap: best man {best:.0%}, one of the top three {top3:.0%}")
+    print(f"look at {look:2d}, then leap: best woman {best:.0%}, one of the top three {top3:.0%}")
 ```
 
 ```{python world-numbers, include=FALSE}
@@ -129,25 +129,25 @@ look_best = int(results[:, 0].argmax())
 look_top3 = int(results[:, 1].argmax())
 look_place = int(results[:, 2].argmin())
 pick7 = look_then_leap(match, 7)
-wasted = float((match.argmax(axis=1) < 7).mean())       # the best man was among the first seven
+wasted = float((match.argmax(axis=1) < 7).mean())       # the best woman was among the first seven
 fooled = float(((match.argmax(axis=1) >= 7) & (place[lives, pick7] != 1)).mean())
 dinners = float((pick7 + 1).mean())
 place_last = float(mean_place[7])
 ```
 
 <div class="guess" role="group" aria-label="Guess first" hidden>
-<p class="guess-q"><strong>Guess first</strong> Bea wants the very best of the 20. How many men should she turn down before she starts choosing?</p>
+<p class="guess-q"><strong>Guess first</strong> Bea wants the very best of the 20. How many women should she turn down before she starts choosing?</p>
 <div class="guess-options"><button type="button" aria-pressed="false">3</button><button type="button" data-ok aria-pressed="false">7</button><button type="button" aria-pressed="false">12</button></div>
-<p class="guess-a" role="status" hidden>Seven. That is about a third of the men: enough to know what is out there, with most of them still to come.</p>
+<p class="guess-a" role="status" hidden>Seven. That is about a third of the women: enough to know what is out there, with most of them still to come.</p>
 </div>
 
-Marrying the first man who shows up works `r pct(py$p_best[[1]])` of the time, one chance in twenty, which is pure luck. Waiting for the very last one is no better. In between there is a hill.
+Marrying the first woman who shows up works `r pct(py$p_best[[1]])` of the time, one chance in twenty, which is pure luck. Waiting for the very last one is no better. In between there is a hill.
 
-```{python curve, echo=FALSE, results="hide", fig.width=7.5, fig.height=4.8, fig.alt="Line chart. Across: how many men Bea turns down while she is only looking, from 0 to 19. Up: how often the plan works. The chance of ending up with the best man rises from 5% to a peak of 38% at 7 men and falls back to 5%. The chance of ending up with one of the top three is higher, and peaks at 65% at 5 men."}
+```{python curve, echo=FALSE, results="hide", fig.width=7.5, fig.height=4.8, fig.alt="Line chart. Across: how many women Bea turns down while she is only looking, from 0 to 19. Up: how often the plan works. The chance of ending up with the best woman rises from 5% to a peak of 38% at 7 women and falls back to 5%. The chance of ending up with one of the top three is higher, and peaks at 65% at 5 women."}
 def curve_figure(title, xlabel, ylabel, names):
     """How often each plan works, for every length of the looking phase."""
     fig, ax = plt.subplots(figsize=(7.5, 4.8))
-    looks = np.arange(n_men)
+    looks = np.arange(n_women)
     for column, colour, marker in [(1, TEAL, "s"), (0, VIOLET, "o")]:
         y = results[:, column]
         top = int(y.argmax())
@@ -163,42 +163,42 @@ def curve_figure(title, xlabel, ylabel, names):
     plt.tight_layout()
     return fig
 
-italian = curve_figure("Guardare, poi saltare", "uomini solo da guardare", "quante volte funziona",
-                       ["uno dei primi tre", "il migliore"])
+italian = curve_figure("Guardare, poi saltare", "donne solo da guardare", "quante volte funziona",
+                       ["una delle prime tre", "la migliore"])
 italian.savefig("../../../static/images/dates/curve-it.png", dpi=150)
 plt.close(italian)
 
-curve_figure("Look, then leap", "men she only looks at before choosing", "how often it works",
-             ["one of the top three", "the best man"])
+curve_figure("Look, then leap", "women she only looks at", "how often it works",
+             ["one of the top three", "the best woman"])
 plt.show()
 ```
 
-The violet hill peaks at **`r py$look_best`**. Bea dates seven men just to learn, then says yes to the next one who beats them all. She ends up with the best man of the twenty `r pct(py$p_best[[8]])` of the time. That is more than seven times better than luck, and on average it takes her `r round(py$dinners)` dinners.
+The violet hill peaks at **`r py$look_best`**. Bea dates seven women just to learn, then says yes to the next one who beats them all. She ends up with the best woman of the twenty `r pct(py$p_best[[8]])` of the time. That is more than seven times better than luck, and on average it takes her `r round(py$dinners)` dinners.
 
 # The 37% Rule
 
-Seven out of twenty is 35%. That is no accident. Change the number of men and the right amount of looking stays close to the same share.
+Seven out of twenty is 35%. That is no accident. Change the number of women and the right amount of looking stays close to the same share.
 
 ```{python sizes}
 def chance(n, look):
-    """Exact chance of ending up with the best of n men (no simulation needed)."""
+    """Exact chance of ending up with the best of n women (no simulation needed)."""
     if look == 0:
         return 1 / n
     return look / n * sum(1 / (k - 1) for k in range(look + 1, n + 1))
 
 sizes = {}
 for n in [5, 11, 20, 50, 100, 1000]:
-    look = max(range(n), key=lambda k: chance(n, k))   # the best plan for this many men
+    look = max(range(n), key=lambda k: chance(n, k))   # the best plan for this many women
     sizes[n] = (look, look / n, chance(n, look))
-    print(f"{n:5d} men: look at {look:3d} ({look / n:.0%}), best man {chance(n, look):.1%} of the time")
+    print(f"{n:5d} women: look at {look:3d} ({look / n:.0%}), best woman {chance(n, look):.1%} of the time")
 ```
 
-The more men there are, the closer both numbers get to **37%**. Look at the first 37%, then leap, and you get the very best one about 37% of the time. Whether Bea's town has 100 single men or 1,000 hardly matters: her chance of finding number one is the same.
+The more women there are, the closer both numbers get to **37%**. Look at the first 37%, then leap, and you get the very best one about 37% of the time. Whether Bea's town has 100 single women or 1,000 hardly matters: her chance of finding number one is the same.
 
 <details class="curious">
 <summary>For the curious: where 37% comes from</summary>
 
-Suppose the best man arrives at dinner number $k$, after the looking phase of $r$ men. Bea gets him only if nobody stopped her on the way, which means that the best of the first $k-1$ men was one of the $r$ she only looked at. That has probability $r/(k-1)$. Each position $k$ is equally likely, with probability $1/n$, so
+Suppose the best woman arrives at dinner number $k$, after the looking phase of $r$ women. Bea gets her only if nobody stopped the search on the way, which means that the best of the first $k-1$ women was one of the $r$ Bea only looked at. That has probability $r/(k-1)$. Each position $k$ is equally likely, with probability $1/n$, so
 
 $$
 P(\text{best}) = \frac{r}{n} \sum_{k=r+1}^{n} \frac{1}{k-1}.
@@ -210,50 +210,54 @@ For large $n$, call $x = r/n$ the share she only looks at. The sum becomes $-x \
 
 <div class="defbox" role="note">
 <p class="defbox-title">An astronomer goes on eleven dates</p>
-<p>After his first wife died in 1611, Johannes Kepler, the man who worked out how the planets move, spent nearly two years considering <strong>eleven</strong> candidates. He married the <strong>fifth</strong>. Before that, friends had talked him into going back to the fourth, and she turned him down.</p>
+<p>After his first wife died in 1611, Johannes Kepler, who worked out how the planets move, spent nearly two years considering <strong>eleven</strong> candidates. He married the <strong>fifth</strong>. Before that, friends had talked him into going back to the fourth, and she turned him down.</p>
 <p>Look at the table above: with eleven candidates, the rule says to look at four and start choosing from the fifth. Kepler did not know the rule, and one marriage proves nothing. But it is a very good story, and <a href="https://doi.org/10.1214/ss/1177012493">Ferguson</a> tells it better.</p>
 </div>
 
 # The Rule Is a Bit of a Snob
 
-A 38% chance of the best man also means a 62% chance of somebody else. The plan goes wrong in two ways.
+A 38% chance of the best woman also means a 62% chance of somebody else. The plan goes wrong in two ways.
 
-- **He came too early.** `r pct(py$wasted)` of the time, the best man is one of the first seven. Bea turns him down for research purposes, nobody ever beats him, and she is left with whoever comes on Friday number twenty.
-- **She leapt too soon.** `r pct(py$fooled)` of the time, a very good man clears the bar before the best one arrives.
+- **She came too early.** `r pct(py$wasted)` of the time, the best woman is one of the first seven. Bea turns her down for research purposes, nobody ever beats her, and Bea is left with whoever comes on Friday number twenty.
+- **Bea leapt too soon.** `r pct(py$fooled)` of the time, a very good woman clears the bar before the best one arrives.
 
 The second failure is hardly a tragedy. The first one is. The 37% rule only cares about number one: second best counts as nothing, exactly like the worst of the twenty.
 
-Most of us are not like that. If Bea would be happy with **one of the top three**, the teal hill is hers. It peaks earlier, at `r py$look_top3` men, and works `r pct(py$p_top3[[py$look_top3 + 1]])` of the time. And if she simply wants the best man she can get *on average*, she should look at even fewer, only `r py$look_place`.
+Most of us are not like that. If Bea would be happy with **one of the top three**, the teal hill is hers. It peaks earlier, at `r py$look_top3` women, and works `r pct(py$p_top3[[py$look_top3 + 1]])` of the time. And if she simply wants the best woman she can get *on average*, she should look at even fewer, only `r py$look_place`.
 
 <div class="defbox" role="note">
 <p class="defbox-title">Remember</p>
 <p>Out of 20: look at <strong>7</strong> if only the very best will do, at <strong>`r py$look_top3`</strong> if the top three are fine, and at <strong>`r py$look_place`</strong> if you just want to end up with somebody good. <strong>The less fussy you are, the sooner you should start choosing.</strong></p>
 </div>
 
-Mathematicians found the same: under slightly different rules, the amount of looking that gives the best partner on average is close to the *square root* of the number of candidates ([Bearden, 2006](https://doi.org/10.1016/j.jmp.2005.11.003)). For 20 men, that is between four and five.
+Mathematicians found the same: under slightly different rules, the amount of looking that gives the best partner on average is close to the *square root* of the number of candidates ([Bearden, 2006](https://doi.org/10.1016/j.jmp.2005.11.003)). For 20 women, that is between four and five.
 
-# One Night, Twenty Men
+# One Night, Twenty Women
 
-Bea's friend has another idea. "Twenty Fridays? There is a speed dating night on Thursday. Twenty men, four minutes each. You will be home by eleven."
+Bea's friend has another idea. "Twenty Fridays? There is a speed dating night on Thursday. Twenty women, four minutes each. You will be home by eleven."
 
 Speed dating removes the cruellest rule of the game. Nobody has to be turned down on the spot. Bea meets all twenty, goes home, and *then* picks. There is no bar and no leap. She just chooses her favourite.
 
-But there is a price: four minutes is not a dinner. The man who seemed dull may have been nervous. The one who seemed wonderful may have only one good story, and it lasts four minutes.
+But there is a price: four minutes is not a dinner. The woman who seemed dull may have been nervous. The one who seemed wonderful may have only one good story, and it lasts four minutes.
 
-![The same man, after a dinner and after four minutes.](/images/dates/blurry.svg)
+![The same woman, after a dinner and after four minutes.](/images/dates/blurry.svg)
 
-So what Bea takes home is not how right each man is for her. It is a blurry version of it:
+So what Bea takes home is not how right each woman is for her. It is a blurry version of it:
 
 $$
-\text{first impression} = \text{how right he is} + \text{noise}
+\text{first impression} = \text{how right she is} + \text{noise}
 $$
+
+Any date can fool you like this, not only a short one. Take a boring woman to ride a rollercoaster and you will go home thrilled. It was the rollercoaster. Take the love of your life to a three-hour film about drying paint and you will both go home yawning. It was the film.
+
+![A great date with the wrong woman, and a dull date with the right one.](/images/dates/noise.svg)
 
 <div class="defbox" role="note">
 <p class="defbox-title">Definition: noise</p>
-<p>Everything that moves a measurement without telling you about the thing you want to measure. Here: the music, the wine, his bad day, your bad day.</p>
+<p>Everything that moves a measurement without telling you about the thing you want to measure. It pushes both ways: the rollercoaster makes the wrong person look right, and the boring film makes the right person look wrong.</p>
 </div>
 
-How much noise is there in four minutes? Nobody can say for Bea, so we make an assumption and say it out loud: **half and half**. Half of the differences between her impressions come from the men, and half from the evening. Later we will change it.
+How much noise is there in four minutes? Nobody can say for Bea, so we make an assumption and say it out loud: **half and half**. Half of the differences between her impressions come from the women, and half from the evening. Later we will change it.
 
 There is one more plan to try. Bea could use the speed dating night only to draw up a **shortlist** of five, and then have a proper dinner with each of them.
 
@@ -267,12 +271,12 @@ def shortlist(match, blur, rng, dinners=5):
     """Speed dating, then a proper dinner with the few best first impressions."""
     impression = match + rng.normal(0, blur, size=match.shape)
     invited = (-impression).argsort(axis=1)[:, :dinners]     # the best impressions
-    truth = np.take_along_axis(match, invited, axis=1)       # a dinner shows how he really is
+    truth = np.take_along_axis(match, invited, axis=1)       # a dinner shows how she really is
     return invited[np.arange(len(match)), truth.argmax(axis=1)]
 
-# blur = 1: as much noise as there are real differences between the men
+# blur = 1: as much noise as there are real differences between the women
 plans = {
-    "the first man who shows up": lambda m, rng: look_then_leap(m, 0),
+    "the first woman who shows up": lambda m, rng: look_then_leap(m, 0),
     "20 dinners, look at 7, leap": lambda m, rng: look_then_leap(m, 7),
     "speed dating, pick a favourite": lambda m, rng: favourite(m, 1, rng),
     "speed dating, then 5 dinners": lambda m, rng: shortlist(m, 1, rng),
@@ -283,7 +287,7 @@ found = {name: [] for name in plans}
 places = {name: [] for name in plans}
 for run in range(10):
     rng = np.random.default_rng(run)
-    m = rng.normal(0, 1, size=(2000, n_men))
+    m = rng.normal(0, 1, size=(2000, n_women))
     order = (-m).argsort(axis=1).argsort(axis=1) + 1
     for name, plan in plans.items():
         chosen = order[np.arange(2000), plan(m, rng)]
@@ -291,7 +295,7 @@ for run in range(10):
         places[name].append(chosen.mean())
 
 for name in plans:
-    print(f"{name:31s} best man {np.mean(found[name]):.0%}, average place {np.mean(places[name]):.1f}")
+    print(f"{name:31s} best woman {np.mean(found[name]):.0%}, average place {np.mean(places[name]):.1f}")
 ```
 
 ```{python speed-numbers, include=FALSE}
@@ -300,12 +304,12 @@ a_first, a_rule, a_fav, a_short = [float(np.mean(places[k])) for k in plans]
 ```
 
 <div class="guess" role="group" aria-label="Guess first" hidden>
-<p class="guess-q"><strong>Guess first</strong> The 37% rule finds the best man 38% of the time. How often does Bea find him by picking her favourite after four-minute dates?</p>
+<p class="guess-q"><strong>Guess first</strong> The 37% rule finds the best woman 38% of the time. How often does Bea find her by picking her favourite after four-minute dates?</p>
 <div class="guess-options"><button type="button" aria-pressed="false">About 10%</button><button type="button" data-ok aria-pressed="false">About 35%</button><button type="button" aria-pressed="false">About 80%</button></div>
 <p class="guess-a" role="status" hidden>About 35%. Four blurry minutes with everybody are worth almost as much as perfect dinners with no way back.</p>
 </div>
 
-```{python plans, echo=FALSE, results="hide", fig.width=9, fig.height=5, fig.alt="Dot plot of four plans, one dot for each of ten runs, average and 95% confidence interval in black. Chance of ending up with the best man: the first man who shows up about 5%, twenty dinners with the look and leap rule about 38%, speed dating and picking a favourite about 35%, speed dating followed by five dinners about 80%."}
+```{python plans, echo=FALSE, results="hide", fig.width=9, fig.height=5, fig.alt="Dot plot of four plans, one dot for each of ten runs, average and 95% confidence interval in black. Chance of ending up with the best woman: the first woman who shows up about 5%, twenty dinners with the look and leap rule about 38%, speed dating and picking a favourite about 35%, speed dating followed by five dinners about 80%."}
 def plans_figure(title, xlabel, rows):
     """One dot per run, average and 95% interval in black."""
     fig, ax = plt.subplots(figsize=(9, 5))
@@ -331,13 +335,13 @@ def plans_figure(title, xlabel, rows):
     plt.tight_layout()
     return fig
 
-italian = plans_figure("Quattro modi di cercare il migliore", "quante volte Bea trova il migliore dei venti",
-    [("Il primo che passa", "nessuna ricerca"), ("Venti cene", "7 solo da guardare, poi il salto"),
-     ("Speed date", "sceglie il preferito"), ("Speed date e cene", "cinque cene con i migliori")])
+italian = plans_figure("Quattro modi di cercare la migliore", "quante volte Bea trova la migliore delle venti",
+    [("La prima che passa", "nessuna ricerca"), ("Venti cene", "7 solo da guardare, poi il salto"),
+     ("Speed date", "sceglie la preferita"), ("Speed date e cene", "cinque cene con le migliori")])
 italian.savefig("../../../static/images/dates/plans-it.png", dpi=150)
 plt.close(italian)
 
-plans_figure("Four ways to look for the best man", "how often Bea finds the best of the twenty",
+plans_figure("Four ways to look for the best woman", "how often Bea finds the best of the twenty",
     [("The first who shows up", "no search at all"), ("Twenty dinners", "look at 7, then leap"),
      ("Speed dating", "pick a favourite"), ("Speed dating, then dinners", "five dinners with the best")])
 plt.show()
@@ -345,11 +349,11 @@ plt.show()
 
 Each dot is one run of 2,000 love lives. Black shows the average of the ten runs with its 95% confidence interval, so narrow here that it almost hides behind the dot.
 
-<div class="ins"><table><thead><tr><th>Plan</th><th>Best man</th><th>Average place</th><th>Evenings out</th></tr></thead><tbody><tr><td>The first who shows up</td><td data-label="Best man">`r pct(py$f_first)`</td><td data-label="Average place">`r sprintf("%.1f", py$a_first)`</td><td data-label="Evenings out">1</td></tr><tr><td>Twenty dinners, look at 7</td><td data-label="Best man">`r pct(py$f_rule)`</td><td data-label="Average place">`r sprintf("%.1f", py$a_rule)`</td><td data-label="Evenings out">about `r round(py$dinners)`</td></tr><tr><td>Speed dating, pick a favourite</td><td data-label="Best man">`r pct(py$f_fav)`</td><td data-label="Average place">`r sprintf("%.1f", py$a_fav)`</td><td data-label="Evenings out">1</td></tr><tr><td>Speed dating, then 5 dinners</td><td data-label="Best man">`r pct(py$f_short)`</td><td data-label="Average place">`r sprintf("%.1f", py$a_short)`</td><td data-label="Evenings out">6</td></tr></tbody></table></div>
+<div class="ins"><table><thead><tr><th>Plan</th><th>Best woman</th><th>Average place</th><th>Evenings out</th></tr></thead><tbody><tr><td>The first who shows up</td><td data-label="Best woman">`r pct(py$f_first)`</td><td data-label="Average place">`r sprintf("%.1f", py$a_first)`</td><td data-label="Evenings out">1</td></tr><tr><td>Twenty dinners, look at 7</td><td data-label="Best woman">`r pct(py$f_rule)`</td><td data-label="Average place">`r sprintf("%.1f", py$a_rule)`</td><td data-label="Evenings out">about `r round(py$dinners)`</td></tr><tr><td>Speed dating, pick a favourite</td><td data-label="Best woman">`r pct(py$f_fav)`</td><td data-label="Average place">`r sprintf("%.1f", py$a_fav)`</td><td data-label="Evenings out">1</td></tr><tr><td>Speed dating, then 5 dinners</td><td data-label="Best woman">`r pct(py$f_short)`</td><td data-label="Average place">`r sprintf("%.1f", py$a_short)`</td><td data-label="Evenings out">6</td></tr></tbody></table></div>
 
-Look at the two plans in the middle. One blurry evening finds the best man `r pct(py$f_fav)` of the time, against `r pct(py$f_rule)` for up to twenty Fridays of perfect dinners. And when Bea misses him, she misses by less: the man she picks is on average number `r sprintf("%.1f", py$a_fav)` of the twenty, against `r sprintf("%.1f", py$a_rule)` for the rule. **Being able to go back is worth about as much as seeing clearly.**
+Look at the two plans in the middle. One blurry evening finds the best woman `r pct(py$f_fav)` of the time, against `r pct(py$f_rule)` for up to twenty Fridays of perfect dinners. And when Bea misses, she misses by less: the woman she picks is on average number `r sprintf("%.1f", py$a_fav)` of the twenty, against `r sprintf("%.1f", py$a_rule)` for the rule. **Being able to go back is worth about as much as seeing clearly.**
 
-The last plan has both. The speed dating night only has to do an easy job, keeping the best man somewhere in the top five. The dinners do the hard one. Together they find him `r pct(py$f_short)` of the time, in six evenings.
+The last plan has both. The speed dating night only has to do an easy job, keeping the best woman somewhere in the top five. The dinners do the hard one. Together they find the best woman `r pct(py$f_short)` of the time, in six evenings.
 
 # How Blurry Is Too Blurry?
 
@@ -358,9 +362,9 @@ All of this rests on our half-and-half guess. So let's turn the noise up and dow
 ```{python blur}
 blurs = np.array([0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3])
 rng = np.random.default_rng(7)
-best_man = match.argmax(axis=1)
-blur_fav = np.array([(favourite(match, b, rng) == best_man).mean() for b in blurs])
-blur_short = np.array([(shortlist(match, b, rng) == best_man).mean() for b in blurs])
+best_woman = match.argmax(axis=1)
+blur_fav = np.array([(favourite(match, b, rng) == best_woman).mean() for b in blurs])
+blur_short = np.array([(shortlist(match, b, rng) == best_woman).mean() for b in blurs])
 
 for b, f, s in zip(blurs, blur_fav, blur_short):
     print(f"noise {b:4.2f}: favourite {f:.0%}, shortlist and dinners {s:.0%}")
@@ -370,7 +374,7 @@ for b, f, s in zip(blurs, blur_fav, blur_short):
 fav_3, short_3, fav_half = float(blur_fav[-1]), float(blur_short[-1]), float(blur_fav[2])
 ```
 
-```{python blur-plot, echo=FALSE, results="hide", fig.width=7.5, fig.height=4.8, fig.alt="Line chart. Across: how noisy a four-minute impression is, from 0 to 3. Up: how often Bea finds the best man. Picking a favourite falls from 100% to 13% and drops below the 38% of the look and leap rule at a noise of about 1. Speed dating followed by five dinners falls more slowly, from 100% to 46%, and stays above the rule."}
+```{python blur-plot, echo=FALSE, results="hide", fig.width=7.5, fig.height=4.8, fig.alt="Line chart. Across: how noisy a four-minute impression is, from 0 to 3. Up: how often Bea finds the best woman. Picking a favourite falls from 100% to 13% and drops below the 38% of the look and leap rule at a noise of about 1. Speed dating followed by five dinners falls more slowly, from 100% to 46%, and stays above the rule."}
 def blur_figure(title, xlabel, ylabel, names):
     """Both speed dating plans against the look-then-leap rule, as the noise grows."""
     fig, ax = plt.subplots(figsize=(7.5, 4.8))
@@ -387,19 +391,64 @@ def blur_figure(title, xlabel, ylabel, names):
     plt.tight_layout()
     return fig
 
-italian = blur_figure("Quanto è sfocata una prima impressione?", "rumore (1 = metà e metà)", "trova il migliore",
+italian = blur_figure("Quanto è sfocata una prima impressione?", "rumore (1 = metà e metà)", "trova la migliore",
                       ["speed date, poi 5 cene", "venti cene: 38%", "speed date e basta"])
 italian.savefig("../../../static/images/dates/blur-it.png", dpi=150)
 plt.close(italian)
 
-blur_figure("How blurry is a first impression?", "noise in a four-minute date (1 = half and half)", "finds the best man",
+blur_figure("How blurry is a first impression?", "noise in a four-minute date (1 = half and half)", "finds the best woman",
             ["speed dating, then 5 dinners", "twenty dinners: 38%", "speed dating only"])
 plt.show()
 ```
 
-If four minutes tell Bea a lot (noise 0.5), picking a favourite is right `r pct(py$fav_half)` of the time and beats the rule easily. If they tell her almost nothing (noise 3), her favourite is the best man only `r pct(py$fav_3)` of the time. The two plans cross near our half-and-half guess, so between a night of speed dating and the 37% rule the winner depends on how well you read people.
+If four minutes tell Bea a lot (noise 0.5), picking a favourite is right `r pct(py$fav_half)` of the time and beats the rule easily. If they tell her almost nothing (noise 3), her favourite is the best woman only `r pct(py$fav_3)` of the time. The two plans cross near our half-and-half guess, so between a night of speed dating and the 37% rule the winner depends on how well you read people.
 
-The shortlist does not care as much. Even with noise 3 it finds him `r pct(py$short_3)` of the time, because five dinners forgive a lot of bad first impressions.
+The shortlist does not care as much. Even with noise 3 it finds the best woman `r pct(py$short_3)` of the time, because five dinners forgive a lot of bad first impressions.
+
+# Mind the Rollercoaster
+
+So far we have been kind to dinners: one evening, and Bea knows exactly how right somebody is. But we said that a full date can fool her too. So let's put some rollercoasters and some dull films into the dinners as well.
+
+A whole evening tells you more than four minutes, so we give it less noise: 0.5. That means that a fifth of the differences between Bea's evenings come from the plan, not from the person. And we add one last idea: seeing each of the five **three times**, on three different kinds of date.
+
+```{python rollercoaster}
+def after_dates(match, dates, rng, blur=0.5):
+    """How right each woman seems after a few different dates: the average of the evenings."""
+    evenings = match[:, :, None] + rng.normal(0, blur, size=(*match.shape, dates))
+    return evenings.mean(axis=2)
+
+rng = np.random.default_rng(11)
+
+# Twenty dinners: look at 7, then leap, but every dinner can mislead
+picked = look_then_leap(after_dates(match, 1, rng), 7)
+fooled_rule = (picked == best_woman).mean()
+
+# Speed dating, then one or three real dates with each of the best five
+impression = match + rng.normal(0, 1, size=match.shape)
+invited = (-impression).argsort(axis=1)[:, :5]
+fooled_short = {}
+for dates in [1, 3]:
+    seems = np.take_along_axis(after_dates(match, dates, rng), invited, axis=1)
+    picked = invited[lives, seems.argmax(axis=1)]
+    fooled_short[dates] = (picked == best_woman).mean()
+
+print(f"20 dinners, look at 7, leap:       best woman {fooled_rule:.0%}")
+print(f"speed dating, 1 date with each:    best woman {fooled_short[1]:.0%}")
+print(f"speed dating, 3 dates with each:   best woman {fooled_short[3]:.0%}")
+```
+
+```{python rollercoaster-numbers, include=FALSE}
+n_rule, n_one, n_three = float(fooled_rule), float(fooled_short[1]), float(fooled_short[3])
+```
+
+Every plan suffers. The 37% rule drops from `r pct(py$f_rule)` to `r pct(py$n_rule)`, because now a rollercoaster can carry the wrong woman over the bar. Speed dating followed by one date each drops from `r pct(py$f_short)` to `r pct(py$n_one)`.
+
+But three dates with each bring it back up to `r pct(py$n_three)`, part of the way. Nobody gets lucky with the plan three times in a row as easily as once, so the good evenings and the bad ones start to cancel out, and what is left is the person. That is all that **averaging** does, and it is why scientists repeat their experiments. It is not even slower: one night plus fifteen dates is 16 evenings, and the rule takes about `r round(py$dinners)`.
+
+<div class="defbox" role="note">
+<p class="defbox-title">Remember</p>
+<p>After a wonderful date, ask whether it was <strong>her</strong> or the <strong>rollercoaster</strong>. After a dull one, ask whether it was her or the <strong>film</strong>. One date cannot tell you. A second one, somewhere completely different, starts to.</p>
+</div>
 
 # What Real Speed Daters Do
 
@@ -409,22 +458,26 @@ Bea is invented, but speed dating has been studied with real people.
 - **You cannot skip the date.** Researchers gave a computer more than 100 answers per person, all collected before the event. It could partly tell who would be picky and who would be popular. It could not tell which two people would like *each other* ([Joel et al., 2017](https://doi.org/10.1177/0956797617714580)). The questionnaire is no replacement for the four minutes.
 - **Keep expectations low.** In a German study that followed 382 speed daters for a year, the chance of a relationship with somebody they met there was 4% ([Asendorpf et al., 2011](https://doi.org/10.1002/per.768)).
 
+One warning for Bea: in the first two studies women only met men, and men only met women. Whether the same holds on a night when women meet women, those two studies cannot say.
+
 # What We Learned
 
 **How many dates?** If you will meet 20 people and only the best will do, date 7 to learn what is out there, then say yes to the next one who beats them all. It works 38% of the time, and nothing you can do under those rules works better. If you would be happy with somebody very good, start choosing sooner, after `r py$look_place` or `r py$look_top3`.
 
-**And speed dating?** It changes the game, because you can meet everybody before you decide. On its own it does about as well as the rule. Used as a first filter, with a few proper dinners afterwards, it did much better than anything else we tried: `r pct(py$f_short)`.
+**And speed dating?** It changes the game, because you can meet everybody before you decide. On its own it does about as well as the rule. Used as a first filter, with a few proper dinners afterwards, it did much better than the rule: `r pct(py$f_short)` if a dinner tells you everything, and still `r pct(py$n_one)` if dinners can mislead you too.
 
-What this does not prove: that Bea will find love on Thursday. In our toy world every man says yes, everybody waits patiently for their dinner, one dinner reveals everything, and a person fits into a single number. Real people also say no, and they get better or worse as you get to know them. The rule tells you when to stop looking, not whom to love.
+**And the rollercoaster?** One date measures the person *and* the plan. See somebody a few times, in different places, before you decide who gets the credit.
+
+What this does not prove: that Bea will find love on Thursday. In our toy world every woman says yes, everybody waits patiently for their dinner, and a person fits into a single number. Real people also say no, and they get better or worse as you get to know them. The rule tells you when to stop looking, not whom to love.
 
 <details class="curious">
 <summary>Try it yourself</summary>
 
 Copy the code above into a Python notebook and change one thing at a time:
 
-1. Set `n_men` to 50. Where does the hill peak now?
+1. Set `n_women` to 50. Where does the hill peak now?
 2. Give Bea only two dinners after the speed dating night, with `dinners=2`. How much does she lose?
-3. Dinners are not perfect either. Add a little noise to `match` before calling `look_then_leap`, and remember to compare the choice with the real best man.
+3. Turn every dinner into a rollercoaster: raise `blur` in `after_dates` from 0.5 to 1. How many dates with each woman does Bea need now to get back to `r pct(py$n_three)`?
 
 </details>
 

@@ -1,15 +1,15 @@
 {{ $it := eq .Page.Lang "it" }}
 <figure class="dg">
   <p class="dg-title">{{ if $it }}Venti venerdì{{ else }}Twenty Fridays{{ end }}</p>
-  <p class="dg-sub">{{ if $it }}Trova il migliore dei venti. Non si torna indietro.{{ else }}Find the best of the twenty. No going back.{{ end }}</p>
+  <p class="dg-sub">{{ if $it }}Trova la migliore delle venti. Non si torna indietro.{{ else }}Find the best of the twenty. No going back.{{ end }}</p>
   <div class="dg-now" role="status"><p class="dg-when"></p><p class="dg-what"></p><p class="dg-more"></p></div>
   <div class="dg-buttons">
-    <button type="button" class="dg-yes main">{{ if $it }}Scelgo lui{{ else }}He is the one{{ end }}</button>
-    <button type="button" class="dg-no">{{ if $it }}Avanti il prossimo{{ else }}Next, please{{ end }}</button>
+    <button type="button" class="dg-yes main">{{ if $it }}Scelgo lei{{ else }}She is the one{{ end }}</button>
+    <button type="button" class="dg-no">{{ if $it }}Avanti la prossima{{ else }}Next, please{{ end }}</button>
     <button type="button" class="dg-again main" hidden>{{ if $it }}Gioca ancora{{ else }}Play again{{ end }}</button>
   </div>
-  <ol class="dg-men" aria-hidden="true"></ol>
-  <p class="dg-key">{{ if $it }}Ogni casella è un venerdì. Il numero è il suo posto tra quelli incontrati finora: 1 è il migliore.{{ else }}Each box is a Friday. The number is his place among the men you have met so far: 1 is the best.{{ end }}</p>
+  <ol class="dg-met" aria-hidden="true"></ol>
+  <p class="dg-key">{{ if $it }}Ogni casella è un venerdì. Il numero è il suo posto tra quelle incontrate finora: 1 è la migliore.{{ else }}Each box is a Friday. The number is her place among the women you have met so far: 1 is the best.{{ end }}</p>
   <p class="dg-tally"></p>
 </figure>
 <style>
@@ -24,12 +24,12 @@
 .dg-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 .dg-buttons button { min-height: 44px; padding: 0 20px; }
 .dg-buttons button[hidden] { display: none; }
-.dg ol.dg-men { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; margin: 16px 0 8px; padding: 0; }
-.dg ol.dg-men li { display: grid; place-items: center; height: 36px; margin: 0; border: 2px solid var(--line); border-radius: 10px; background: var(--bg); list-style: none; font-size: .875rem; font-weight: 600; font-variant-numeric: tabular-nums; box-sizing: border-box; }
-.dg ol.dg-men li.now { border-color: var(--accent); }
-.dg ol.dg-men li.unmet { color: var(--muted); font-weight: 400; }
-.dg ol.dg-men li.best { border-style: dashed; border-color: var(--accent); }
-.dg ol.dg-men li.mine { border-style: solid; border-color: var(--accent); background: var(--accent); color: var(--bg); }
+.dg ol.dg-met { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; margin: 16px 0 8px; padding: 0; }
+.dg ol.dg-met li { display: grid; place-items: center; height: 36px; margin: 0; border: 2px solid var(--line); border-radius: 10px; background: var(--bg); list-style: none; font-size: .875rem; font-weight: 600; font-variant-numeric: tabular-nums; box-sizing: border-box; }
+.dg ol.dg-met li.now { border-color: var(--accent); }
+.dg ol.dg-met li.unmet { color: var(--muted); font-weight: 400; }
+.dg ol.dg-met li.best { border-style: dashed; border-color: var(--accent); }
+.dg ol.dg-met li.mine { border-style: solid; border-color: var(--accent); background: var(--accent); color: var(--bg); }
 .dg p.dg-key { font-size: .8125rem; line-height: 1.5; color: var(--muted); }
 .dg p.dg-tally { min-height: 1.5em; margin-top: 8px; font-size: .9375rem; font-variant-numeric: tabular-nums; }
 </style>
@@ -38,23 +38,23 @@
   var boxes = document.querySelectorAll('.dg'), box = boxes[boxes.length - 1];
   var it = document.documentElement.lang.indexOf('it') === 0, N = 20;
   function $(c) { return box.querySelector('.dg-' + c); }
-  var men, day, over, games = 0, wins = 0, sum = 0, cells = [];
-  for (var i = 0; i < N; i++) cells.push($('men').appendChild(document.createElement('li')));
+  var women, day, over, games = 0, wins = 0, sum = 0, cells = [];
+  for (var i = 0; i < N; i++) cells.push($('met').appendChild(document.createElement('li')));
 
   function nth(k) {
-    if (it) return k + 'º';
+    if (it) return k + 'ª';
     var t = k % 100;
     return k + (t > 10 && t < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][k % 10] || 'th');
   }
-  // his place among the first `met` men: 1 is the best
+  // her place among the first `met` women: 1 is the best
   function rank(k, met) {
     var r = 1;
-    for (var j = 0; j < met; j++) if (men[j] > men[k]) r++;
+    for (var j = 0; j < met; j++) if (women[j] > women[k]) r++;
     return r;
   }
   function deal() {
-    men = [];
-    for (var i = 0; i < N; i++) men.push(Math.random());
+    women = [];
+    for (var i = 0; i < N; i++) women.push(Math.random());
     day = 0; over = false;
     $('yes').hidden = $('no').hidden = false;
     $('again').hidden = true;
@@ -71,27 +71,27 @@
     });
     $('when').textContent = (it ? 'Venerdì ' : 'Friday ') + (day + 1) + (it ? ' di ' : ' of ') + N;
     if (over) return finish(r);
-    $('what').textContent = day === 0 ? (it ? 'Il primo di tutti' : 'The very first one')
-      : r === 1 ? (it ? 'Il migliore finora' : 'The best so far')
+    $('what').textContent = day === 0 ? (it ? 'La prima di tutte' : 'The very first one')
+      : r === 1 ? (it ? 'La migliore finora' : 'The best so far')
       : it ? nth(r) + ' su ' + met + ' finora' : nth(r) + ' of ' + met + ' so far';
-    $('more').textContent = last ? (it ? 'È l’ultimo: o lui o nessuno.' : 'He is the last one: him or nobody.')
-      : day === 0 ? (it ? 'Non hai nessuno con cui confrontarlo.' : 'You have nobody to compare him with.')
+    $('more').textContent = last ? (it ? 'È l’ultima: o lei o nessuna.' : 'She is the last one: her or nobody.')
+      : day === 0 ? (it ? 'Non hai nessuna con cui confrontarla.' : 'You have nobody to compare her with.')
       : r === 1 ? (it ? 'Ma ne restano ' + (N - met) + '.' : 'But there are ' + (N - met) + ' still to come.')
-      : (it ? 'Hai già lasciato andare qualcuno di meglio.' : 'You have already let a better one go.');
+      : (it ? 'Ne hai già lasciata andare una migliore.' : 'You have already let a better one go.');
     $('no').hidden = last;
   }
   function finish(r) {
     var best = 0;
     for (var i = 0; i < N; i++) if (rank(i, N) === 1) best = i;
-    $('what').textContent = r === 1 ? (it ? 'Hai trovato il migliore!' : 'You found the best man!')
-      : it ? 'È il ' + nth(r) + ' dei venti' : 'He is ' + nth(r) + ' of the twenty';
-    $('more').textContent = r === 1 ? (it ? 'Nessuno degli altri diciannove lo batte.' : 'None of the other nineteen beats him.')
-      : best < day ? (it ? 'Il migliore era venerdì ' + (best + 1) + '. Lo hai lasciato andare.' : 'The best man was on Friday ' + (best + 1) + '. You let him go.')
-      : (it ? 'Il migliore sarebbe arrivato venerdì ' + (best + 1) + '.' : 'The best man would have come on Friday ' + (best + 1) + '.');
+    $('what').textContent = r === 1 ? (it ? 'Hai trovato la migliore!' : 'You found the best woman!')
+      : it ? 'È la ' + nth(r) + ' delle venti' : 'She is ' + nth(r) + ' of the twenty';
+    $('more').textContent = r === 1 ? (it ? 'Nessuna delle altre diciannove la batte.' : 'None of the other nineteen beats her.')
+      : best < day ? (it ? 'La migliore era venerdì ' + (best + 1) + '. L’hai lasciata andare.' : 'The best woman was on Friday ' + (best + 1) + '. You let her go.')
+      : (it ? 'La migliore sarebbe arrivata venerdì ' + (best + 1) + '.' : 'The best woman would have come on Friday ' + (best + 1) + '.');
     games++; sum += r; if (r === 1) wins++;
     var mean = (sum / games).toFixed(1);
-    $('tally').textContent = it ? 'Partite: ' + games + ' · migliore trovato: ' + wins + ' · posto medio: ' + mean.replace('.', ',')
-      : 'Games: ' + games + ' · best man found: ' + wins + ' · average place: ' + mean;
+    $('tally').textContent = it ? 'Partite: ' + games + ' · migliore trovata: ' + wins + ' · posto medio: ' + mean.replace('.', ',')
+      : 'Games: ' + games + ' · best woman found: ' + wins + ' · average place: ' + mean;
     $('yes').hidden = $('no').hidden = true;
     $('again').hidden = false;
   }
