@@ -84,7 +84,7 @@ So here is her plan. For the first few dinners she says no to everybody, however
 
 ![First Bea only looks. Then she says yes to the first woman who beats everyone she has met.](/images/dates/look-leap.svg)
 
-Everything depends on how long the looking lasts. We cannot give Bea twenty thousand lives to find out, but we can give them to a computer.
+Everything depends on how long the looking lasts. We cannot give Bea twenty thousand lives to find out, but we can give them to a computer. In our toy world, how right each woman is for Bea follows a **bell curve**: most are so-so, a few are wonderful and a few are dreadful. Later we will try a harsher world.
 
 ```{python world}
 import numpy as np
@@ -450,6 +450,124 @@ But three dates with each bring it back up to `r pct(py$n_three)`, part of the w
 <p>After a wonderful date, ask whether it was <strong>her</strong> or the <strong>rollercoaster</strong>. After a dull one, ask whether it was her or the <strong>film</strong>. One date cannot tell you. A second one, somewhere completely different, starts to.</p>
 </div>
 
+# What If Most Dates Are Bad?
+
+Anyone who has used a dating app may object to our bell curve. In it, a wonderful match is as common as a dreadful one. What if most women are simply wrong for Bea, and only a few are right?
+
+So let's build that world too. In the harsher one, most of the women are a worse match than the average, and a small number are far better than all the others. That shape is called a **skewed** distribution.
+
+```{python worlds}
+worlds = {
+    "bell curve": lambda rng, size: rng.normal(0, 1, size),            # most women are so-so
+    "mostly bad": lambda rng, size: rng.exponential(1, size) - 1,      # many poor matches, a few gems
+}
+# Both worlds have average 0 and spread 1, so four minutes stay half signal and half noise
+three_plans = list(plans)[1:]                   # leave out "the first woman who shows up"
+won = {world: {name: [] for name in three_plans} for world in worlds}
+for world, draw in worlds.items():
+    for run in range(10):
+        rng = np.random.default_rng(100 + run)
+        m = draw(rng, (2000, n_women))
+        for name in three_plans:
+            won[world][name].append((plans[name](m, rng) == m.argmax(axis=1)).mean())
+
+for name in three_plans:
+    bell, bad = [np.mean(won[world][name]) for world in worlds]
+    print(f"{name:31s} bell curve {bell:.0%}, mostly bad {bad:.0%}")
+```
+
+```{python worlds-numbers, include=FALSE}
+w_rule, w_fav, w_short = [float(np.mean(won["mostly bad"][k])) for k in three_plans]
+b_rule, b_fav, b_short = [float(np.mean(won["bell curve"][k])) for k in three_plans]
+sample = {world: draw(np.random.default_rng(3), 200_000) for world, draw in worlds.items()}
+below = float((sample["mostly bad"] < 0).mean())        # worse than the average woman
+```
+
+```{python shapes, echo=FALSE, results="hide", fig.width=9, fig.height=3.8, fig.alt="Two histograms of how right the women are for Bea. In the bell curve world most are in the middle and both sides fall away evenly. In the mostly bad world the tallest bars are at the bad end, and a long thin tail reaches out to a few very good matches."}
+def shapes_figure(titles, xlabel, ylabel):
+    """How right the women are for Bea, in the two worlds."""
+    fig, axes = plt.subplots(1, 2, figsize=(9, 3.8), sharex=True, sharey=True)
+    for ax, values, title, colour in zip(axes, sample.values(), titles, [VIOLET, AMBER]):
+        ax.hist(values, bins=np.arange(-4, 6.01, 0.25), weights=np.full(len(values), 1 / len(values)),
+                color=colour, alpha=0.75, edgecolor="white", linewidth=0.5)
+        dress(ax, title, xlabel, ylabel if ax is axes[0] else "")
+        ax.set_xlim(-4, 6)
+        ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1, decimals=0))
+    plt.tight_layout()
+    return fig
+
+italian = shapes_figure(["Curva a campana", "Quasi tutte sbagliate"], "quanto è giusta per Bea", "quota di donne")
+italian.savefig("../../../static/images/dates/shapes-it.png", dpi=150)
+plt.close(italian)
+
+shapes_figure(["Bell curve", "Mostly bad"], "how right she is for Bea", "share of women")
+plt.show()
+```
+
+In the harsher world, about `r pct(py$below)` of the women are below the average, which sits at zero. The thin tail that stretches out to 4 and beyond is where the gems are.
+
+<div class="guess" role="group" aria-label="Guess first" hidden>
+<p class="guess-q"><strong>Guess first</strong> In the world where most matches are bad, what happens to the 37% rule?</p>
+<div class="guess-options"><button type="button" aria-pressed="false">It gets worse</button><button type="button" data-ok aria-pressed="false">Nothing at all</button><button type="button" aria-pressed="false">It gets better</button></div>
+<p class="guess-a" role="status" hidden>Nothing at all. The rule only asks “is she better than everyone so far?”, and never by how much.</p>
+</div>
+
+```{python worlds-plot, echo=FALSE, results="hide", fig.width=9, fig.height=4.8, fig.alt="Dot plot of three plans in two worlds, one mark for each of ten runs, average and 95% confidence interval in black. Twenty dinners with the look and leap rule: about 38% in both worlds. Speed dating and picking a favourite: about 35% with the bell curve and 54% when most matches are bad. Speed dating followed by five dinners: about 80% and 90%."}
+def worlds_figure(title, xlabel, rows, labels):
+    """Each plan in both worlds: one mark per run, average and 95% interval in black."""
+    fig, ax = plt.subplots(figsize=(9, 4.8))
+    boot = np.random.default_rng(2027)
+    jitter = np.linspace(-0.09, 0.09, 10)
+    for world, off, colour, marker, label in [("bell curve", -0.17, VIOLET, "o", labels[0]),
+                                              ("mostly bad", 0.17, AMBER, "D", labels[1])]:
+        for y, name in enumerate(three_plans):
+            v = np.array(won[world][name])
+            ci = np.percentile(boot.choice(v, (20000, 10)).mean(axis=1), [2.5, 97.5])
+            ax.scatter(v, y + off + jitter, s=24, marker=marker, color=colour, alpha=0.7, linewidths=0, zorder=3,
+                       label=label if y == 0 else None)
+            ax.plot(ci, [y + off] * 2, color="black", lw=1.8, solid_capstyle="butt", zorder=4)
+            ax.scatter(v.mean(), y + off, s=30, color="black", linewidths=0, zorder=5)
+            ax.text(v.max() + 0.02, y + off, f"{v.mean():.0%}", va="center", fontsize=12, fontweight="bold", color=INK)
+    dress(ax, "", xlabel, "")
+    ax.set_title(title, loc="left", fontsize=14, color=INK, pad=34, fontweight="bold")
+    ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2, frameon=False, fontsize=11.5,
+              handletextpad=0.3, borderaxespad=0.2)
+    ax.set_yticks(range(3), [""] * 3)
+    ax.tick_params(axis="y", length=0)
+    at = ax.get_yaxis_transform()
+    for y, (name, hint) in enumerate(rows):
+        ax.text(-0.025, y - 0.1, name, transform=at, ha="right", va="center", fontsize=12.5, color=INK)
+        ax.text(-0.025, y + 0.13, hint, transform=at, ha="right", va="center", fontsize=11, color=MUTED)
+    ax.set_ylim(2.5, -0.5)
+    ax.set_xlim(0, 1.1)
+    ax.set_xticks(np.arange(0, 1.01, 0.2))
+    ax.xaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1, decimals=0))
+    plt.tight_layout()
+    return fig
+
+italian = worlds_figure("Gli stessi piani, due mondi", "quante volte Bea trova la migliore delle venti",
+    [("Venti cene", "7 solo da guardare, poi il salto"), ("Speed date", "sceglie la preferita"),
+     ("Speed date e cene", "cinque cene con le migliori")], ["Curva a campana", "Quasi tutte sbagliate"])
+italian.savefig("../../../static/images/dates/worlds-it.png", dpi=150)
+plt.close(italian)
+
+worlds_figure("The same plans, two worlds", "how often Bea finds the best of the twenty",
+    [("Twenty dinners", "look at 7, then leap"), ("Speed dating", "pick a favourite"),
+     ("Speed dating, then dinners", "five dinners with the best")], ["Bell curve", "Mostly bad"])
+plt.show()
+```
+
+**The rule does not notice.** It finds the best woman `r pct(py$b_rule)` of the time in one world and `r pct(py$w_rule)` in the other, and that small gap is only luck: the exact answer, from the table above, is 38.4% in both. Bea only ever compares: better or worse than the ones before? Stretch or squash the differences as you like, and the order stays the same. As long as a dinner shows her the truth, look at 7 and leap is the best plan in any world.
+
+**Speed dating gets better.** Picking a favourite goes from `r pct(py$b_fav)` to `r pct(py$w_fav)`, and with five dinners afterwards from `r pct(py$b_short)` to `r pct(py$w_short)`. That sounds upside down, but think of a room full of bad matches with one gem in it. She stands out so clearly that even four blurry minutes are enough to spot her. In the bell curve world the best woman and the second best are often so close that a little noise swaps them.
+
+There is a price for getting it wrong, though. In the harsher world there are few good second choices, so when the rule leaves Bea with whoever comes last, that is usually a bad match.
+
+<div class="defbox" role="note">
+<p class="defbox-title">Remember</p>
+<p>If most of your dates are bad, <strong>the number to look at first does not change</strong>. What changes is that somebody really good is easier to recognise. Meeting many people quickly pays off more, not less.</p>
+</div>
+
 # What Real Speed Daters Do
 
 Bea is invented, but speed dating has been studied with real people.
@@ -468,6 +586,8 @@ One warning for Bea: in the first two studies women only met men, and men only m
 
 **And the rollercoaster?** One date measures the person *and* the plan. See somebody a few times, in different places, before you decide who gets the credit.
 
+**And if most dates are bad?** The rule works just as well, and speed dating works better, because the rare good match is hard to miss.
+
 What this does not prove: that Bea will find love on Thursday. In our toy world every woman says yes, everybody waits patiently for their dinner, and a person fits into a single number. Real people also say no, and they get better or worse as you get to know them. The rule tells you when to stop looking, not whom to love.
 
 <details class="curious">
@@ -478,6 +598,7 @@ Copy the code above into a Python notebook and change one thing at a time:
 1. Set `n_women` to 50. Where does the hill peak now?
 2. Give Bea only two dinners after the speed dating night, with `dinners=2`. How much does she lose?
 3. Turn every dinner into a rollercoaster: raise `blur` in `after_dates` from 0.5 to 1. How many dates with each woman does Bea need now to get back to `r pct(py$n_three)`?
+4. Build the opposite world, where most women are a good match and a few are dreadful: `1 - rng.exponential(1, size)`. Why is the best one so hard to spot now, and does it matter as much?
 
 </details>
 

@@ -61,7 +61,7 @@ Le occasioni arrivano una alla volta e non si può tornare indietro. L’<strong
 <img src="/images/dates/look-leap-it.svg" alt="All’inizio Bea guarda soltanto. Poi dice sì alla prima donna che batte tutte quelle che ha incontrato." />
 <div class="figcaption">All’inizio Bea guarda soltanto. Poi dice sì alla prima donna che batte tutte quelle che ha incontrato.</div>
 </div>
-<p>Tutto dipende da quanto dura la fase in cui guarda e basta. Non possiamo dare a Bea ventimila vite per scoprirlo, ma possiamo darle a un computer.</p>
+<p>Tutto dipende da quanto dura la fase in cui guarda e basta. Non possiamo dare a Bea ventimila vite per scoprirlo, ma possiamo darle a un computer. Nel nostro mondo giocattolo, quanto ogni donna è giusta per Bea segue una <strong>curva a campana</strong>: la maggior parte è così così, poche sono meravigliose e poche sono terribili. Più avanti proveremo un mondo più duro.</p>
 <pre class="python"><code>import numpy as np
 rng = np.random.default_rng(42)          # fixed seed: the same love lives every time
 
@@ -422,6 +422,68 @@ Dopo una serata meravigliosa, chiediti se era <strong>lei</strong> o erano le <s
 </p>
 </div>
 </div>
+<div id="e-se-quasi-tutti-gli-appuntamenti-fossero-sbagliati" class="section level1">
+<h1>E se quasi tutti gli appuntamenti fossero sbagliati?</h1>
+<p>Chi ha usato un’app di incontri potrebbe protestare contro la nostra curva a campana. Lì una donna meravigliosa è comune quanto una terribile. E se quasi tutte fossero semplicemente sbagliate per Bea, e solo poche quelle giuste?</p>
+<p>Costruiamo allora anche quel mondo. In quello più duro, la maggior parte delle donne è meno adatta della media, e poche sono molto meglio di tutte le altre. Una forma così si chiama distribuzione <strong>asimmetrica</strong>.</p>
+<pre class="python"><code>worlds = {
+    &quot;bell curve&quot;: lambda rng, size: rng.normal(0, 1, size),            # most women are so-so
+    &quot;mostly bad&quot;: lambda rng, size: rng.exponential(1, size) - 1,      # many poor matches, a few gems
+}
+# Both worlds have average 0 and spread 1, so four minutes stay half signal and half noise
+three_plans = list(plans)[1:]                   # leave out &quot;the first woman who shows up&quot;
+won = {world: {name: [] for name in three_plans} for world in worlds}
+for world, draw in worlds.items():
+    for run in range(10):
+        rng = np.random.default_rng(100 + run)
+        m = draw(rng, (2000, n_women))
+        for name in three_plans:
+            won[world][name].append((plans[name](m, rng) == m.argmax(axis=1)).mean())
+
+for name in three_plans:
+    bell, bad = [np.mean(won[world][name]) for world in worlds]
+    print(f&quot;{name:31s} bell curve {bell:.0%}, mostly bad {bad:.0%}&quot;)</code></pre>
+<pre><code>## 20 dinners, look at 7, leap     bell curve 38%, mostly bad 39%
+## speed dating, pick a favourite  bell curve 35%, mostly bad 54%
+## speed dating, then 5 dinners    bell curve 80%, mostly bad 90%</code></pre>
+<p>
+<img src="/images/dates/shapes-it.png" alt="Due istogrammi di quanto le donne sono giuste per Bea. Nel mondo a campana la maggior parte sta in mezzo e i due lati scendono allo stesso modo. Nel mondo in cui quasi tutte sono sbagliate le barre più alte sono dalla parte peggiore, e una coda lunga e sottile arriva a poche donne molto adatte." />
+</p>
+<p>Nel mondo più duro circa il 63% delle donne sta sotto la media, che è a zero. La coda sottile che arriva a 4 e oltre è dove stanno le perle.</p>
+<div class="guess" role="group" aria-label="Prima indovina" hidden="">
+<p class="guess-q">
+<strong>Prima indovina</strong> Nel mondo in cui quasi tutte sono sbagliate, che cosa succede alla regola del 37%?
+</p>
+<div class="guess-options">
+<button type="button" aria-pressed="false">
+Peggiora
+</button>
+<button type="button" data-ok aria-pressed="false">
+Niente
+</button>
+<button type="button" aria-pressed="false">
+Migliora
+</button>
+</div>
+<p class="guess-a" role="status" hidden>
+Niente. La regola chiede solo «è meglio di tutte quelle viste finora?», e mai di quanto.
+</p>
+</div>
+<p>
+<img src="/images/dates/worlds-it.png" alt="Grafico a punti di tre piani in due mondi, un segno per ognuna delle dieci prove, media e intervallo di confidenza al 95% in nero. Venti cene con la regola: circa 38% in tutti e due i mondi. Speed date scegliendo la preferita: circa 35% con la curva a campana e 54% quando quasi tutte sono sbagliate. Speed date seguito da cinque cene: circa 80% e 90%." />
+</p>
+<p><strong>La regola non se ne accorge.</strong> Trova la migliore il 38% delle volte in un mondo e il 39% nell’altro, e quella piccola differenza è solo fortuna: il valore esatto, nella tabella più sopra, è 38,4% in tutti e due. Bea fa solo confronti: meglio o peggio di quelle di prima? Puoi allungare o accorciare le differenze quanto vuoi, l’ordine resta lo stesso. Finché una cena le mostra la verità, guardarne 7 e poi saltare è il piano migliore in qualsiasi mondo.</p>
+<p><strong>Lo speed dating migliora.</strong> Scegliere la preferita passa dal 35% al 54%, e con cinque cene dopo si passa dall’80% al 90%. Sembra un controsenso, ma pensa a una sala piena di persone sbagliate con una sola perla. Spicca così tanto che bastano quattro minuti sfocati per notarla. Nel mondo a campana, invece, la migliore e la seconda sono spesso così vicine che basta un po’ di rumore per scambiarle.</p>
+<p>Sbagliare però costa di più. Nel mondo più duro ci sono poche buone seconde scelte, quindi quando la regola lascia Bea con l’ultima arrivata, di solito è una persona sbagliata.</p>
+<div class="defbox" role="note">
+<p class="defbox-title">
+Da ricordare
+</p>
+<p>
+Se quasi tutti i tuoi appuntamenti vanno male, <strong>il numero di persone da guardare all’inizio non cambia</strong>. Cambia che una persona davvero giusta si riconosce più facilmente. Conoscere tante persone in fretta conviene di più, non di meno.
+</p>
+</div>
+</div>
 <div id="che-cosa-succede-negli-speed-date-veri" class="section level1">
 <h1>Che cosa succede negli speed date veri</h1>
 <p>Bea è inventata, ma lo speed dating è stato studiato con persone vere.</p>
@@ -437,6 +499,7 @@ Dopo una serata meravigliosa, chiediti se era <strong>lei</strong> o erano le <s
 <p><strong>Quanti appuntamenti?</strong> Se incontrerai 20 persone e vuoi solo la migliore, esci con 7 per capire che cosa c’è in giro, poi di’ sì alla prima che le batte tutte. Funziona il 38% delle volte, e con quelle regole non si può fare di meglio. Se ti basta una persona molto in gamba, comincia a scegliere prima, dopo 4 o 5.</p>
 <p><strong>E lo speed dating?</strong> Cambia il gioco, perché puoi incontrare tutti prima di decidere. Da solo funziona più o meno come la regola. Usato come primo filtro, seguito da qualche cena vera, ha funzionato molto meglio della regola: 80% se una cena rivela tutto, e ancora 56% se anche le cene possono ingannare.</p>
 <p><strong>E le montagne russe?</strong> Un appuntamento misura la persona <em>e</em> il programma. Prima di decidere di chi è il merito, vedetevi qualche volta, in posti diversi.</p>
+<p><strong>E se quasi tutti gli appuntamenti sono sbagliati?</strong> La regola funziona altrettanto bene, e lo speed dating funziona meglio, perché la rara persona giusta è difficile da non notare.</p>
 <p>Che cosa questo non dimostra: che giovedì Bea troverà l’amore. Nel nostro mondo giocattolo ogni donna dice sì, tutte aspettano con pazienza la loro cena e una persona sta in un solo numero. Le persone vere dicono anche no, e migliorano o peggiorano man mano che le conosci. La regola ti dice quando smettere di cercare, non chi amare.</p>
 <details class="curious">
 <summary>
@@ -444,9 +507,10 @@ Prova tu
 </summary>
 <p>Copia il codice qui sopra in un notebook Python e cambia una cosa alla volta:</p>
 <ol style="list-style-type: decimal">
-<li>Porta <code>n_men</code> a 50. Dove finisce la cima della collina?</li>
+<li>Porta <code>n_women</code> a 50. Dove finisce la cima della collina?</li>
 <li>Concedi a Bea solo due cene dopo lo speed dating, con <code>dinners=2</code>. Quanto ci perde?</li>
 <li>Trasforma ogni cena in un giro sulle montagne russe: porta <code>blur</code> in <code>after_dates</code> da 0,5 a 1. Quanti appuntamenti con ogni donna servono ora a Bea per tornare al 66%?</li>
+<li>Costruisci il mondo opposto, in cui quasi tutte sono adatte e poche sono terribili: <code>1 - rng.exponential(1, size)</code>. Perché adesso la migliore è così difficile da riconoscere, e conta altrettanto?</li>
 </ol>
 </details>
 </div>

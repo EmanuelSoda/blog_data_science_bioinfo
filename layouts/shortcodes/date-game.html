@@ -96,7 +96,8 @@
     $('again').hidden = false;
   }
   $('yes').addEventListener('click', function () { over = true; draw(); $('again').focus({ preventScroll: true }); });
-  $('no').addEventListener('click', function () { day++; draw(); if (day === N - 1) $('yes').focus({ preventScroll: true }); });
+  var tapped = -1000;   // an accidental double tap should not send two women away
+  $('no').addEventListener('click', function (e) { if (e.timeStamp - tapped < 250) return; tapped = e.timeStamp; day++; draw(); if (day === N - 1) $('yes').focus({ preventScroll: true }); });
   $('again').addEventListener('click', function () { deal(); $('no').focus({ preventScroll: true }); });
   deal();
 })();

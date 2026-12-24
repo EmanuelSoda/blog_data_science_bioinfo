@@ -74,6 +74,15 @@ DATES = {
     "blur-plot": [("noise in a four-minute date (1", "noise (1"), ("figsize=(7.5, 4.8)", f"figsize=({W}, 4.4)"), ("ax.text(1.62, 0.70, names[0], fontsize=12", "ax.text(1.05, 0.87, names[0], fontsize=9.5"),
                   ("ax.text(1.2, 0.12, names[2], fontsize=12", "ax.text(1.35, 0.09, names[2], fontsize=10.5"), ("names[1], fontsize=12", "names[1], fontsize=10.5"),
                   ('italian.savefig("../../../static/images/dates/blur-it.png", dpi=150)', 'keep("blur-it.png", italian)')],
+    "shapes": [("plt.subplots(1, 2, figsize=(9, 3.8), sharex=True, sharey=True)", f"plt.subplots(2, 1, figsize=({W}, 6), sharex=True, sharey=True)"),
+               ('ylabel if ax is axes[0] else ""', "ylabel"),
+               ('italian.savefig("../../../static/images/dates/shapes-it.png", dpi=150)', 'keep("shapes-it.png", italian)')],
+    "worlds-plot": [("figsize=(9, 4.8)", f"figsize=({W}, 5.2)"), ("np.linspace(-0.09, 0.09, 10)", "np.linspace(-0.06, 0.06, 10)"),
+                    ('"bell curve", -0.17', '"bell curve", -0.03'), ('"mostly bad", 0.17', '"mostly bad", 0.23'),
+                    ('ax.text(-0.025, y - 0.1, name, transform=at, ha="right", va="center", fontsize=12.5', 'ax.text(0.03, y - 0.4, name, transform=at, ha="left", va="center", fontsize=11.5'),
+                    ('ax.text(-0.025, y + 0.13, hint, transform=at, ha="right", va="center", fontsize=11', 'ax.text(0.03, y - 0.26, hint, transform=at, ha="left", va="center", fontsize=10'),
+                    ("ax.set_ylim(2.5, -0.5)", "ax.set_ylim(2.45, -0.6)"), ("ax.set_xlim(0, 1.1)", "ax.set_xlim(0, 1.17)"), ("fontsize=11.5,\n", "fontsize=10, columnspacing=0.8,\n"),
+                    ('italian.savefig("../../../static/images/dates/worlds-it.png", dpi=150)', 'keep("worlds-it.png", italian)')],
 }
 
 

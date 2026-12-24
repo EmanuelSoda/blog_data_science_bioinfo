@@ -61,7 +61,7 @@ Options arrive one at a time and you cannot go back. <strong>Optimal stopping</s
 <img src="/images/dates/look-leap.svg" alt="First Bea only looks. Then she says yes to the first woman who beats everyone she has met." />
 <div class="figcaption">First Bea only looks. Then she says yes to the first woman who beats everyone she has met.</div>
 </div>
-<p>Everything depends on how long the looking lasts. We cannot give Bea twenty thousand lives to find out, but we can give them to a computer.</p>
+<p>Everything depends on how long the looking lasts. We cannot give Bea twenty thousand lives to find out, but we can give them to a computer. In our toy world, how right each woman is for Bea follows a <strong>bell curve</strong>: most are so-so, a few are wonderful and a few are dreadful. Later we will try a harsher world.</p>
 <pre class="python"><code>import numpy as np
 rng = np.random.default_rng(42)          # fixed seed: the same love lives every time
 
@@ -416,6 +416,64 @@ After a wonderful date, ask whether it was <strong>her</strong> or the <strong>r
 </p>
 </div>
 </div>
+<div id="what-if-most-dates-are-bad" class="section level1">
+<h1>What If Most Dates Are Bad?</h1>
+<p>Anyone who has used a dating app may object to our bell curve. In it, a wonderful match is as common as a dreadful one. What if most women are simply wrong for Bea, and only a few are right?</p>
+<p>So let’s build that world too. In the harsher one, most of the women are a worse match than the average, and a small number are far better than all the others. That shape is called a <strong>skewed</strong> distribution.</p>
+<pre class="python"><code>worlds = {
+    &quot;bell curve&quot;: lambda rng, size: rng.normal(0, 1, size),            # most women are so-so
+    &quot;mostly bad&quot;: lambda rng, size: rng.exponential(1, size) - 1,      # many poor matches, a few gems
+}
+# Both worlds have average 0 and spread 1, so four minutes stay half signal and half noise
+three_plans = list(plans)[1:]                   # leave out &quot;the first woman who shows up&quot;
+won = {world: {name: [] for name in three_plans} for world in worlds}
+for world, draw in worlds.items():
+    for run in range(10):
+        rng = np.random.default_rng(100 + run)
+        m = draw(rng, (2000, n_women))
+        for name in three_plans:
+            won[world][name].append((plans[name](m, rng) == m.argmax(axis=1)).mean())
+
+for name in three_plans:
+    bell, bad = [np.mean(won[world][name]) for world in worlds]
+    print(f&quot;{name:31s} bell curve {bell:.0%}, mostly bad {bad:.0%}&quot;)</code></pre>
+<pre><code>## 20 dinners, look at 7, leap     bell curve 38%, mostly bad 39%
+## speed dating, pick a favourite  bell curve 35%, mostly bad 54%
+## speed dating, then 5 dinners    bell curve 80%, mostly bad 90%</code></pre>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/shapes-7.png" alt="Two histograms of how right the women are for Bea. In the bell curve world most are in the middle and both sides fall away evenly. In the mostly bad world the tallest bars are at the bad end, and a long thin tail reaches out to a few very good matches." width="864" /></p>
+<p>In the harsher world, about 63% of the women are below the average, which sits at zero. The thin tail that stretches out to 4 and beyond is where the gems are.</p>
+<div class="guess" role="group" aria-label="Guess first" hidden="">
+<p class="guess-q">
+<strong>Guess first</strong> In the world where most matches are bad, what happens to the 37% rule?
+</p>
+<div class="guess-options">
+<button type="button" aria-pressed="false">
+It gets worse
+</button>
+<button type="button" data-ok aria-pressed="false">
+Nothing at all
+</button>
+<button type="button" aria-pressed="false">
+It gets better
+</button>
+</div>
+<p class="guess-a" role="status" hidden>
+Nothing at all. The rule only asks “is she better than everyone so far?”, and never by how much.
+</p>
+</div>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/worlds-plot-9.png" alt="Dot plot of three plans in two worlds, one mark for each of ten runs, average and 95% confidence interval in black. Twenty dinners with the look and leap rule: about 38% in both worlds. Speed dating and picking a favourite: about 35% with the bell curve and 54% when most matches are bad. Speed dating followed by five dinners: about 80% and 90%." width="864" /></p>
+<p><strong>The rule does not notice.</strong> It finds the best woman 38% of the time in one world and 39% in the other, and that small gap is only luck: the exact answer, from the table above, is 38.4% in both. Bea only ever compares: better or worse than the ones before? Stretch or squash the differences as you like, and the order stays the same. As long as a dinner shows her the truth, look at 7 and leap is the best plan in any world.</p>
+<p><strong>Speed dating gets better.</strong> Picking a favourite goes from 35% to 54%, and with five dinners afterwards from 80% to 90%. That sounds upside down, but think of a room full of bad matches with one gem in it. She stands out so clearly that even four blurry minutes are enough to spot her. In the bell curve world the best woman and the second best are often so close that a little noise swaps them.</p>
+<p>There is a price for getting it wrong, though. In the harsher world there are few good second choices, so when the rule leaves Bea with whoever comes last, that is usually a bad match.</p>
+<div class="defbox" role="note">
+<p class="defbox-title">
+Remember
+</p>
+<p>
+If most of your dates are bad, <strong>the number to look at first does not change</strong>. What changes is that somebody really good is easier to recognise. Meeting many people quickly pays off more, not less.
+</p>
+</div>
+</div>
 <div id="what-real-speed-daters-do" class="section level1">
 <h1>What Real Speed Daters Do</h1>
 <p>Bea is invented, but speed dating has been studied with real people.</p>
@@ -431,6 +489,7 @@ After a wonderful date, ask whether it was <strong>her</strong> or the <strong>r
 <p><strong>How many dates?</strong> If you will meet 20 people and only the best will do, date 7 to learn what is out there, then say yes to the next one who beats them all. It works 38% of the time, and nothing you can do under those rules works better. If you would be happy with somebody very good, start choosing sooner, after 4 or 5.</p>
 <p><strong>And speed dating?</strong> It changes the game, because you can meet everybody before you decide. On its own it does about as well as the rule. Used as a first filter, with a few proper dinners afterwards, it did much better than the rule: 80% if a dinner tells you everything, and still 56% if dinners can mislead you too.</p>
 <p><strong>And the rollercoaster?</strong> One date measures the person <em>and</em> the plan. See somebody a few times, in different places, before you decide who gets the credit.</p>
+<p><strong>And if most dates are bad?</strong> The rule works just as well, and speed dating works better, because the rare good match is hard to miss.</p>
 <p>What this does not prove: that Bea will find love on Thursday. In our toy world every woman says yes, everybody waits patiently for their dinner, and a person fits into a single number. Real people also say no, and they get better or worse as you get to know them. The rule tells you when to stop looking, not whom to love.</p>
 <details class="curious">
 <summary>
@@ -441,6 +500,7 @@ Try it yourself
 <li>Set <code>n_women</code> to 50. Where does the hill peak now?</li>
 <li>Give Bea only two dinners after the speed dating night, with <code>dinners=2</code>. How much does she lose?</li>
 <li>Turn every dinner into a rollercoaster: raise <code>blur</code> in <code>after_dates</code> from 0.5 to 1. How many dates with each woman does Bea need now to get back to 66%?</li>
+<li>Build the opposite world, where most women are a good match and a few are dreadful: <code>1 - rng.exponential(1, size)</code>. Why is the best one so hard to spot now, and does it matter as much?</li>
 </ol>
 </details>
 </div>
