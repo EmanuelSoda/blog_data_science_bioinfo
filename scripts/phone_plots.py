@@ -249,6 +249,6 @@ if __name__ == "__main__":
             ("2026-12-14-pineapple-police", PART1, None),
             ("2026-12-16-pay-attention-to-the-pineapple", PART2, None),
             ("2026-12-18-clever-ham", PART3, ham),
-            ("2027-02-07-how-many-dates", DATES, None)]:
+            ("2026-12-24-how-many-dates", DATES, None)]:
         if len(sys.argv) == 1 or any(word in post for word in sys.argv[1:]):
             run(post, swaps, after)
