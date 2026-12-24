@@ -22,20 +22,20 @@ editor_options:
 
 
 <blockquote>
-<p><strong>No hearts were broken in the making of this post.</strong> Bea and her dates are invented, and their numbers come from a simulation run by this page. The mathematics is real, and so are the speed dating studies near the end.</p>
+<p><strong>No hearts were broken in the making of this post.</strong> Maria’s 20 Fridays are invented, and the women she meets on them are numbers from a simulation run by this page. The mathematics is real, and so are the speed dating studies near the end.</p>
 </blockquote>
 <div id="twenty-fridays" class="section level1">
 <h1>Twenty Fridays</h1>
-<p>Bea likes women, is tired of being single, and does things with method. She has given herself <strong>20 Fridays</strong>. One dinner each Friday, one woman each dinner, and by the end of it she wants to be with the best of the twenty.</p>
-<p>There is a catch, and you know it if you have ever dated. At the end of each evening she has to decide. A yes ends the search. A no is final: by the time Bea changes her mind, the other woman is on a beach with somebody else.</p>
+<p>Maria likes women, is tired of being single, and does things with method. She has given herself <strong>20 Fridays</strong>. One dinner each Friday, one woman each dinner, and by the end of it she wants to be with the best of the twenty.</p>
+<p>There is a catch, and you know it if you have ever dated. At the end of each evening she has to decide. A yes ends the search. A no is final: by the time Maria changes her mind, the other woman is on a beach with somebody else.</p>
 <div class="float">
-<img src="/images/dates/fridays.svg" alt="Bea has twenty dinners ahead of her. She meets the women one at a time, and she cannot go back to one she turned down." />
-<div class="figcaption">Bea has twenty dinners ahead of her. She meets the women one at a time, and she cannot go back to one she turned down.</div>
+<img src="/images/dates/fridays.svg" alt="Maria has twenty dinners ahead of her. She meets the women one at a time, and she cannot go back to one she turned down." />
+<div class="figcaption">Maria has twenty dinners ahead of her. She meets the women one at a time, and she cannot go back to one she turned down.</div>
 </div>
 <p>If she says yes to the first charming woman, she will never know who was coming in week twelve. If she waits for perfection, she may be left with whoever turns up on Friday number twenty.</p>
 <p>You have two questions to answer:</p>
 <ol style="list-style-type: decimal">
-<li>How many women should Bea date before she is ready to choose?</li>
+<li>How many women should Maria date before she is ready to choose?</li>
 <li>What if she swaps the twenty dinners for one night of speed dating?</li>
 </ol>
 </div>
@@ -44,7 +44,7 @@ editor_options:
 <p>Before any mathematics, have a go. Twenty women, in random order. All you learn at each dinner is how she compares with those you have already met.</p>
 <p>{{< date-game >}}</p>
 <p>If you played a few rounds, you probably invented a strategy without noticing. The first dinners feel like research: you cannot tell whether a woman is special until you have met some others. At some point you stop researching and start choosing.</p>
-<p>Bea needs to know when that point comes.</p>
+<p>Maria needs to know when that point comes.</p>
 </div>
 <div id="look-then-leap" class="section level1">
 <h1>Look, Then Leap</h1>
@@ -58,17 +58,17 @@ Options arrive one at a time and you cannot go back. <strong>Optimal stopping</s
 </p>
 </div>
 <div class="float">
-<img src="/images/dates/look-leap.svg" alt="First Bea only looks. Then she says yes to the first woman who beats everyone she has met." />
-<div class="figcaption">First Bea only looks. Then she says yes to the first woman who beats everyone she has met.</div>
+<img src="/images/dates/look-leap.svg" alt="First Maria only looks. Then she says yes to the first woman who beats everyone she has met." />
+<div class="figcaption">First Maria only looks. Then she says yes to the first woman who beats everyone she has met.</div>
 </div>
-<p>Everything depends on how long the looking lasts. We cannot give Bea twenty thousand lives to find out, but we can give them to a computer. In our toy world, how right each woman is for Bea follows a <strong>bell curve</strong>: most are so-so, a few are wonderful and a few are dreadful. Later we will try a harsher world.</p>
+<p>Everything depends on how long the looking lasts. We cannot give Maria twenty thousand lives to find out, but we can give them to a computer. In our toy world, how right each woman is for Maria follows a <strong>bell curve</strong>: most are so-so, a few are wonderful and a few are dreadful. Later we will try a harsher world.</p>
 <pre class="python"><code>import numpy as np
 rng = np.random.default_rng(42)          # fixed seed: the same love lives every time
 
 n_women = 20                             # one dinner each Friday
-n_lives = 20_000                         # how many times Bea starts all over again
+n_lives = 20_000                         # how many times Maria starts all over again
 
-# How right each woman is for Bea: one row per life, one column per Friday
+# How right each woman is for Maria: one row per life, one column per Friday
 match = rng.normal(0, 1, size=(n_lives, n_women))
 
 # Her place among the twenty: 1 is the best woman, 20 the worst
@@ -101,7 +101,7 @@ for look in [0, 3, 7, 12, 19]:
 ## look at 19, then leap: best woman 5%, one of the top three 15%</code></pre>
 <div class="guess" role="group" aria-label="Guess first" hidden="">
 <p class="guess-q">
-<strong>Guess first</strong> Bea wants the very best of the 20. How many women should she turn down before she starts choosing?
+<strong>Guess first</strong> Maria wants the very best of the 20. How many women should she turn down before she starts choosing?
 </p>
 <div class="guess-options">
 <button type="button" aria-pressed="false">
@@ -119,8 +119,8 @@ Seven. That is about a third of the women: enough to know what is out there, wit
 </p>
 </div>
 <p>Marrying the first woman who shows up works 5% of the time, one chance in twenty, which is pure luck. Waiting for the very last one is no better. In between there is a hill.</p>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/curve-1.png" alt="Line chart. Across: how many women Bea turns down while she is only looking, from 0 to 19. Up: how often the plan works. The chance of ending up with the best woman rises from 5% to a peak of 38% at 7 women and falls back to 5%. The chance of ending up with one of the top three is higher, and peaks at 65% at 5 women." width="720" /></p>
-<p>The violet hill peaks at <strong>7</strong>. Bea dates seven women just to learn, then says yes to the next one who beats them all. She ends up with the best woman of the twenty 38% of the time. That is more than seven times better than luck, and on average it takes her 15 dinners.</p>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/curve-1.png" alt="Line chart. Across: how many women Maria turns down while she is only looking, from 0 to 19. Up: how often the plan works. The chance of ending up with the best woman rises from 5% to a peak of 38% at 7 women and falls back to 5%. The chance of ending up with one of the top three is higher, and peaks at 65% at 5 women." width="720" /></p>
+<p>The violet hill peaks at <strong>7</strong>. Maria dates seven women just to learn, then says yes to the next one who beats them all. She ends up with the best woman of the twenty 38% of the time. That is more than seven times better than luck, and on average it takes her 15 dinners.</p>
 </div>
 <div id="the-37-rule" class="section level1">
 <h1>The 37% Rule</h1>
@@ -142,12 +142,12 @@ for n in [5, 11, 20, 50, 100, 1000]:
 ##    50 women: look at  18 (36%), best woman 37.4% of the time
 ##   100 women: look at  37 (37%), best woman 37.1% of the time
 ##  1000 women: look at 368 (37%), best woman 36.8% of the time</code></pre>
-<p>The more women there are, the closer both numbers get to <strong>37%</strong>. Look at the first 37%, then leap, and you get the very best one about 37% of the time. Whether Bea’s town has 100 single women or 1,000 hardly matters: her chance of finding number one is the same.</p>
+<p>The more women there are, the closer both numbers get to <strong>37%</strong>. Look at the first 37%, then leap, and you get the very best one about 37% of the time. Whether Maria’s town has 100 single women or 1,000 hardly matters: her chance of finding number one is the same.</p>
 <details class="curious">
 <summary>
 For the curious: where 37% comes from
 </summary>
-<p>Suppose the best woman arrives at dinner number <span class="math inline">\(k\)</span>, after the looking phase of <span class="math inline">\(r\)</span> women. Bea gets her only if nobody stopped the search on the way, which means that the best of the first <span class="math inline">\(k-1\)</span> women was one of the <span class="math inline">\(r\)</span> Bea only looked at. That has probability <span class="math inline">\(r/(k-1)\)</span>. Each position <span class="math inline">\(k\)</span> is equally likely, with probability <span class="math inline">\(1/n\)</span>, so</p>
+<p>Suppose the best woman arrives at dinner number <span class="math inline">\(k\)</span>, after the looking phase of <span class="math inline">\(r\)</span> women. Maria gets her only if nobody stopped the search on the way, which means that the best of the first <span class="math inline">\(k-1\)</span> women was one of the <span class="math inline">\(r\)</span> Maria only looked at. That has probability <span class="math inline">\(r/(k-1)\)</span>. Each position <span class="math inline">\(k\)</span> is equally likely, with probability <span class="math inline">\(1/n\)</span>, so</p>
 <p><span class="math display">\[
 P(\text{best}) = \frac{r}{n} \sum_{k=r+1}^{n} \frac{1}{k-1}.
 \]</span></p>
@@ -169,11 +169,11 @@ Look at the table above: with eleven candidates, the rule says to look at four a
 <h1>The Rule Is a Bit of a Snob</h1>
 <p>A 38% chance of the best woman also means a 62% chance of somebody else. The plan goes wrong in two ways.</p>
 <ul>
-<li><strong>She came too early.</strong> 35% of the time, the best woman is one of the first seven. Bea turns her down for research purposes, nobody ever beats her, and Bea is left with whoever comes on Friday number twenty.</li>
-<li><strong>Bea leapt too soon.</strong> 27% of the time, a very good woman clears the bar before the best one arrives.</li>
+<li><strong>She came too early.</strong> 35% of the time, the best woman is one of the first seven. Maria turns her down for research purposes, nobody ever beats her, and Maria is left with whoever comes on Friday number twenty.</li>
+<li><strong>Maria leapt too soon.</strong> 27% of the time, a very good woman clears the bar before the best one arrives.</li>
 </ul>
 <p>The second failure is hardly a tragedy. The first one is. The 37% rule only cares about number one: second best counts as nothing, exactly like the worst of the twenty.</p>
-<p>Most of us are not like that. If Bea would be happy with <strong>one of the top three</strong>, the teal hill is hers. It peaks earlier, at 5 women, and works 65% of the time. And if she simply wants the best woman she can get <em>on average</em>, she should look at even fewer, only 4.</p>
+<p>Most of us are not like that. If Maria would be happy with <strong>one of the top three</strong>, the teal hill is hers. It peaks earlier, at 5 women, and works 65% of the time. And if she simply wants the best woman she can get <em>on average</em>, she should look at even fewer, only 4.</p>
 <div class="defbox" role="note">
 <p class="defbox-title">
 Remember
@@ -186,14 +186,14 @@ Out of 20: look at <strong>7</strong> if only the very best will do, at <strong>
 </div>
 <div id="one-night-twenty-women" class="section level1">
 <h1>One Night, Twenty Women</h1>
-<p>Bea’s friend has another idea. “Twenty Fridays? There is a speed dating night on Thursday. Twenty women, four minutes each. You will be home by eleven.”</p>
-<p>Speed dating removes the cruellest rule of the game. Nobody has to be turned down on the spot. Bea meets all twenty, goes home, and <em>then</em> picks. There is no bar and no leap. She just chooses her favourite.</p>
+<p>Maria’s friend has another idea. “Twenty Fridays? There is a speed dating night on Thursday. Twenty women, four minutes each. You will be home by eleven.”</p>
+<p>Speed dating removes the cruellest rule of the game. Nobody has to be turned down on the spot. Maria meets all twenty, goes home, and <em>then</em> picks. There is no bar and no leap. She just chooses her favourite.</p>
 <p>But there is a price: four minutes is not a dinner. The woman who seemed dull may have been nervous. The one who seemed wonderful may have only one good story, and it lasts four minutes.</p>
 <div class="float">
 <img src="/images/dates/blurry.svg" alt="The same woman, after a dinner and after four minutes." />
 <div class="figcaption">The same woman, after a dinner and after four minutes.</div>
 </div>
-<p>So what Bea takes home is not how right each woman is for her. It is a blurry version of it:</p>
+<p>So what Maria takes home is not how right each woman is for her. It is a blurry version of it:</p>
 <p><span class="math display">\[
 \text{first impression} = \text{how right she is} + \text{noise}
 \]</span></p>
@@ -210,8 +210,8 @@ Definition: noise
 Everything that moves a measurement without telling you about the thing you want to measure. It pushes both ways: the rollercoaster makes the wrong person look right, and the boring film makes the right person look wrong.
 </p>
 </div>
-<p>How much noise is there in four minutes? Nobody can say for Bea, so we make an assumption and say it out loud: <strong>half and half</strong>. Half of the differences between her impressions come from the women, and half from the evening. Later we will change it.</p>
-<p>There is one more plan to try. Bea could use the speed dating night only to draw up a <strong>shortlist</strong> of five, and then have a proper dinner with each of them.</p>
+<p>How much noise is there in four minutes? Nobody can say for Maria, so we make an assumption and say it out loud: <strong>half and half</strong>. Half of the differences between her impressions come from the women, and half from the evening. Later we will change it.</p>
+<p>There is one more plan to try. Maria could use the speed dating night only to draw up a <strong>shortlist</strong> of five, and then have a proper dinner with each of them.</p>
 <pre class="python"><code>def favourite(match, blur, rng):
     &quot;&quot;&quot;Speed dating: meet all of them, then pick the best first impression.&quot;&quot;&quot;
     impression = match + rng.normal(0, blur, size=match.shape)
@@ -252,7 +252,7 @@ for name in plans:
 ## speed dating, then 5 dinners    best woman 80%, average place 1.3</code></pre>
 <div class="guess" role="group" aria-label="Guess first" hidden="">
 <p class="guess-q">
-<strong>Guess first</strong> The 37% rule finds the best woman 38% of the time. How often does Bea find her by picking her favourite after four-minute dates?
+<strong>Guess first</strong> The 37% rule finds the best woman 38% of the time. How often does Maria find her by picking her favourite after four-minute dates?
 </p>
 <div class="guess-options">
 <button type="button" aria-pressed="false">
@@ -349,7 +349,7 @@ Speed dating, then 5 dinners
 </tbody>
 </table>
 </div>
-<p>Look at the two plans in the middle. One blurry evening finds the best woman 35% of the time, against 38% for up to twenty Fridays of perfect dinners. And when Bea misses, she misses by less: the woman she picks is on average number 3.5 of the twenty, against 5.0 for the rule. <strong>Being able to go back is worth about as much as seeing clearly.</strong></p>
+<p>Look at the two plans in the middle. One blurry evening finds the best woman 35% of the time, against 38% for up to twenty Fridays of perfect dinners. And when Maria misses, she misses by less: the woman she picks is on average number 3.5 of the twenty, against 5.0 for the rule. <strong>Being able to go back is worth about as much as seeing clearly.</strong></p>
 <p>The last plan has both. The speed dating night only has to do an easy job, keeping the best woman somewhere in the top five. The dinners do the hard one. Together they find the best woman 80% of the time, in six evenings.</p>
 </div>
 <div id="how-blurry-is-too-blurry" class="section level1">
@@ -371,14 +371,14 @@ for b, f, s in zip(blurs, blur_fav, blur_short):
 ## noise 1.50: favourite 25%, shortlist and dinners 66%
 ## noise 2.00: favourite 19%, shortlist and dinners 57%
 ## noise 3.00: favourite 13%, shortlist and dinners 46%</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/blur-plot-5.png" alt="Line chart. Across: how noisy a four-minute impression is, from 0 to 3. Up: how often Bea finds the best woman. Picking a favourite falls from 100% to 13% and drops below the 38% of the look and leap rule at a noise of about 1. Speed dating followed by five dinners falls more slowly, from 100% to 46%, and stays above the rule." width="720" /></p>
-<p>If four minutes tell Bea a lot (noise 0.5), picking a favourite is right 58% of the time and beats the rule easily. If they tell her almost nothing (noise 3), her favourite is the best woman only 13% of the time. The two plans cross near our half-and-half guess, so between a night of speed dating and the 37% rule the winner depends on how well you read people.</p>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/blur-plot-5.png" alt="Line chart. Across: how noisy a four-minute impression is, from 0 to 3. Up: how often Maria finds the best woman. Picking a favourite falls from 100% to 13% and drops below the 38% of the look and leap rule at a noise of about 1. Speed dating followed by five dinners falls more slowly, from 100% to 46%, and stays above the rule." width="720" /></p>
+<p>If four minutes tell Maria a lot (noise 0.5), picking a favourite is right 58% of the time and beats the rule easily. If they tell her almost nothing (noise 3), her favourite is the best woman only 13% of the time. The two plans cross near our half-and-half guess, so between a night of speed dating and the 37% rule the winner depends on how well you read people.</p>
 <p>The shortlist does not care as much. Even with noise 3 it finds the best woman 46% of the time, because five dinners forgive a lot of bad first impressions.</p>
 </div>
 <div id="mind-the-rollercoaster" class="section level1">
 <h1>Mind the Rollercoaster</h1>
-<p>So far we have been kind to dinners: one evening, and Bea knows exactly how right somebody is. But we said that a full date can fool her too. So let’s put some rollercoasters and some dull films into the dinners as well.</p>
-<p>A whole evening tells you more than four minutes, so we give it less noise: 0.5. That means that a fifth of the differences between Bea’s evenings come from the plan, not from the person. And we add one last idea: seeing each of the five <strong>three times</strong>, on three different kinds of date.</p>
+<p>So far we have been kind to dinners: one evening, and Maria knows exactly how right somebody is. But we said that a full date can fool her too. So let’s put some rollercoasters and some dull films into the dinners as well.</p>
+<p>A whole evening tells you more than four minutes, so we give it less noise: 0.5. That means that a fifth of the differences between Maria’s evenings come from the plan, not from the person. And we add one last idea: seeing each of the five <strong>three times</strong>, on three different kinds of date.</p>
 <pre class="python"><code>def after_dates(match, dates, rng, blur=0.5):
     &quot;&quot;&quot;How right each woman seems after a few different dates: the average of the evenings.&quot;&quot;&quot;
     evenings = match[:, :, None] + rng.normal(0, blur, size=(*match.shape, dates))
@@ -418,7 +418,7 @@ After a wonderful date, ask whether it was <strong>her</strong> or the <strong>r
 </div>
 <div id="what-if-most-dates-are-bad" class="section level1">
 <h1>What If Most Dates Are Bad?</h1>
-<p>Anyone who has used a dating app may object to our bell curve. In it, a wonderful match is as common as a dreadful one. What if most women are simply wrong for Bea, and only a few are right?</p>
+<p>Anyone who has used a dating app may object to our bell curve. In it, a wonderful match is as common as a dreadful one. What if most women are simply wrong for Maria, and only a few are right?</p>
 <p>So let’s build that world too. In the harsher one, most of the women are a worse match than the average, and a small number are far better than all the others. That shape is called a <strong>skewed</strong> distribution.</p>
 <pre class="python"><code>worlds = {
     &quot;bell curve&quot;: lambda rng, size: rng.normal(0, 1, size),            # most women are so-so
@@ -440,7 +440,7 @@ for name in three_plans:
 <pre><code>## 20 dinners, look at 7, leap     bell curve 38%, mostly bad 39%
 ## speed dating, pick a favourite  bell curve 35%, mostly bad 54%
 ## speed dating, then 5 dinners    bell curve 80%, mostly bad 90%</code></pre>
-<p><img src="{{< blogdown/postref >}}index_files/figure-html/shapes-7.png" alt="Two histograms of how right the women are for Bea. In the bell curve world most are in the middle and both sides fall away evenly. In the mostly bad world the tallest bars are at the bad end, and a long thin tail reaches out to a few very good matches." width="864" /></p>
+<p><img src="{{< blogdown/postref >}}index_files/figure-html/shapes-7.png" alt="Two histograms of how right the women are for Maria. In the bell curve world most are in the middle and both sides fall away evenly. In the mostly bad world the tallest bars are at the bad end, and a long thin tail reaches out to a few very good matches." width="864" /></p>
 <p>In the harsher world, about 63% of the women are below the average, which sits at zero. The thin tail that stretches out to 4 and beyond is where the gems are.</p>
 <div class="guess" role="group" aria-label="Guess first" hidden="">
 <p class="guess-q">
@@ -462,9 +462,9 @@ Nothing at all. The rule only asks “is she better than everyone so far?”, an
 </p>
 </div>
 <p><img src="{{< blogdown/postref >}}index_files/figure-html/worlds-plot-9.png" alt="Dot plot of three plans in two worlds, one mark for each of ten runs, average and 95% confidence interval in black. Twenty dinners with the look and leap rule: about 38% in both worlds. Speed dating and picking a favourite: about 35% with the bell curve and 54% when most matches are bad. Speed dating followed by five dinners: about 80% and 90%." width="864" /></p>
-<p><strong>The rule does not notice.</strong> It finds the best woman 38% of the time in one world and 39% in the other, and that small gap is only luck: the exact answer, from the table above, is 38.4% in both. Bea only ever compares: better or worse than the ones before? Stretch or squash the differences as you like, and the order stays the same. As long as a dinner shows her the truth, look at 7 and leap is the best plan in any world.</p>
+<p><strong>The rule does not notice.</strong> It finds the best woman 38% of the time in one world and 39% in the other, and that small gap is only luck: the exact answer, from the table above, is 38.4% in both. Maria only ever compares: better or worse than the ones before? Stretch or squash the differences as you like, and the order stays the same. As long as a dinner shows her the truth, look at 7 and leap is the best plan in any world.</p>
 <p><strong>Speed dating gets better.</strong> Picking a favourite goes from 35% to 54%, and with five dinners afterwards from 80% to 90%. That sounds upside down, but think of a room full of bad matches with one gem in it. She stands out so clearly that even four blurry minutes are enough to spot her. In the bell curve world the best woman and the second best are often so close that a little noise swaps them.</p>
-<p>There is a price for getting it wrong, though. In the harsher world there are few good second choices, so when the rule leaves Bea with whoever comes last, that is usually a bad match.</p>
+<p>There is a price for getting it wrong, though. In the harsher world there are few good second choices, so when the rule leaves Maria with whoever comes last, that is usually a bad match.</p>
 <div class="defbox" role="note">
 <p class="defbox-title">
 Remember
@@ -476,13 +476,13 @@ If most of your dates are bad, <strong>the number to look at first does not chan
 </div>
 <div id="what-real-speed-daters-do" class="section level1">
 <h1>What Real Speed Daters Do</h1>
-<p>Bea is invented, but speed dating has been studied with real people.</p>
+<p>Maria’s Fridays are invented, but speed dating has been studied with real people.</p>
 <ul>
 <li><strong>Four minutes is the real thing.</strong> In a well-known experiment at Columbia University, students met between 9 and 21 partners for four minutes each. In small sessions, women and men both said yes to about half of the people they met. In large ones, women got choosier and said yes to little more than a third. Men did not change (<a href="https://doi.org/10.1162/qjec.2006.121.2.673">Fisman et al., 2006</a>).</li>
 <li><strong>You cannot skip the date.</strong> Researchers gave a computer more than 100 answers per person, all collected before the event. It could partly tell who would be picky and who would be popular. It could not tell which two people would like <em>each other</em> (<a href="https://doi.org/10.1177/0956797617714580">Joel et al., 2017</a>). The questionnaire is no replacement for the four minutes.</li>
 <li><strong>Keep expectations low.</strong> In a German study that followed 382 speed daters for a year, the chance of a relationship with somebody they met there was 4% (<a href="https://doi.org/10.1002/per.768">Asendorpf et al., 2011</a>).</li>
 </ul>
-<p>One warning for Bea: in the first two studies women only met men, and men only met women. Whether the same holds on a night when women meet women, those two studies cannot say.</p>
+<p>One warning for Maria: in the first two studies women only met men, and men only met women. Whether the same holds on a night when women meet women, those two studies cannot say.</p>
 </div>
 <div id="what-we-learned" class="section level1">
 <h1>What We Learned</h1>
@@ -490,7 +490,7 @@ If most of your dates are bad, <strong>the number to look at first does not chan
 <p><strong>And speed dating?</strong> It changes the game, because you can meet everybody before you decide. On its own it does about as well as the rule. Used as a first filter, with a few proper dinners afterwards, it did much better than the rule: 80% if a dinner tells you everything, and still 56% if dinners can mislead you too.</p>
 <p><strong>And the rollercoaster?</strong> One date measures the person <em>and</em> the plan. See somebody a few times, in different places, before you decide who gets the credit.</p>
 <p><strong>And if most dates are bad?</strong> The rule works just as well, and speed dating works better, because the rare good match is hard to miss.</p>
-<p>What this does not prove: that Bea will find love on Thursday. In our toy world every woman says yes, everybody waits patiently for their dinner, and a person fits into a single number. Real people also say no, and they get better or worse as you get to know them. The rule tells you when to stop looking, not whom to love.</p>
+<p>What this does not prove: that Maria will find love on Thursday. In our toy world every woman says yes, everybody waits patiently for their dinner, and a person fits into a single number. Real people also say no, and they get better or worse as you get to know them. The rule tells you when to stop looking, not whom to love.</p>
 <details class="curious">
 <summary>
 Try it yourself
@@ -498,23 +498,23 @@ Try it yourself
 <p>Copy the code above into a Python notebook and change one thing at a time:</p>
 <ol style="list-style-type: decimal">
 <li>Set <code>n_women</code> to 50. Where does the hill peak now?</li>
-<li>Give Bea only two dinners after the speed dating night, with <code>dinners=2</code>. How much does she lose?</li>
-<li>Turn every dinner into a rollercoaster: raise <code>blur</code> in <code>after_dates</code> from 0.5 to 1. How many dates with each woman does Bea need now to get back to 66%?</li>
+<li>Give Maria only two dinners after the speed dating night, with <code>dinners=2</code>. How much does she lose?</li>
+<li>Turn every dinner into a rollercoaster: raise <code>blur</code> in <code>after_dates</code> from 0.5 to 1. How many dates with each woman does Maria need now to get back to 66%?</li>
 <li>Build the opposite world, where most women are a good match and a few are dreadful: <code>1 - rng.exponential(1, size)</code>. Why is the best one so hard to spot now, and does it matter as much?</li>
 </ol>
 </details>
 </div>
-<div id="one-last-question-jess" class="section level1">
-<h1>One Last Question: Jess</h1>
-<p>There is something Bea did not mention at the start. Before the 20 Fridays, she had already dated <strong>fifteen</strong> women in her life. Fourteen were fine. And then there was Jess, with her red bun and her glasses, and Bea has never liked anybody more.</p>
+<div id="one-last-question-that-person-that-you-are-still-thinking-about" class="section level1">
+<h1>One Last Question: That Person That You Are Still Thinking About…</h1>
+<p>There is something Maria did not mention at the start. Before the 20 Fridays, she had already dated <strong>fifteen</strong> women in her life. Fourteen were fine. And then there was Jess, and Maria has never liked anybody more.</p>
 <div class="float">
-<img src="/images/dates/jess.svg" alt="Fifteen women so far, and nobody Bea liked more than Jess." />
-<div class="figcaption">Fifteen women so far, and nobody Bea liked more than Jess.</div>
+<img src="/images/dates/jess.svg" alt="Fifteen women so far, and nobody Maria liked more than Jess." />
+<div class="figcaption">Fifteen women so far, and nobody Maria liked more than Jess.</div>
 </div>
 <p>So here is the question she has been avoiding. How many more women does she have to date to find somebody better? Or has the best one already passed?</p>
 <div class="guess" role="group" aria-label="Guess first" hidden="">
 <p class="guess-q">
-<strong>Guess first</strong> Jess is the best of 15. How many more dates does Bea need for a 50% chance of meeting somebody better?
+<strong>Guess first</strong> Jess is the best of 15. How many more dates does Maria need for a 50% chance of meeting somebody better?
 </p>
 <div class="guess-options">
 <button type="button" aria-pressed="false">
@@ -550,9 +550,9 @@ for more in [1, 6, 15, 20, 45]:
 ## 15 more dates: better than Jess 50%, better than number two 76%
 ## 20 more dates: better than Jess 57%, better than number two 82%
 ## 45 more dates: better than Jess 75%, better than number two 94%</code></pre>
-<p><strong>How many more?</strong> Another 15 give Bea a 50% chance. To get to 75% she needs 45. The reason is simple: if women come along in random order, the best of 30 is as likely to be in the first half as in the second. It does not matter whether most dates are good or bad, because once again only the order counts.</p>
-<p><strong>Has the best one already passed?</strong> Maybe. If Bea goes on her 20 Fridays, Jess is still the best of all 35 in 43% of lives. In the other 57%, somebody better is one of those Fridays. So it is close to a coin toss, leaning a little towards the future.</p>
-<p><strong>Should she go for second best?</strong> Look at what happens if the bar is number two instead of Jess. Now 50% of lives get there in only <strong>6</strong> more dates, not 15. And the woman who clears that bar is, at worst, Bea’s second favourite out of everybody she has ever dated. Half of the time, she beats Jess anyway. That is not much of a compromise.</p>
+<p><strong>How many more?</strong> Another 15 give Maria a 50% chance. To get to 75% she needs 45. The reason is simple: if women come along in random order, the best of 30 is as likely to be in the first half as in the second. It does not matter whether most dates are good or bad, because once again only the order counts.</p>
+<p><strong>Has the best one already passed?</strong> Maybe. If Maria goes on her 20 Fridays, Jess is still the best of all 35 in 43% of lives. In the other 57%, somebody better is one of those Fridays. So it is close to a coin toss, leaning a little towards the future.</p>
+<p><strong>Should she go for second best?</strong> Look at what happens if the bar is number two instead of Jess. Now 50% of lives get there in only <strong>6</strong> more dates, not 15. And the woman who clears that bar is, at worst, Maria’s second favourite out of everybody she has ever dated. Half of the time, she beats Jess anyway. That is not much of a compromise.</p>
 <details class="curious">
 <summary>
 For the curious: a wait with no average
@@ -561,19 +561,19 @@ For the curious: a wait with no average
 <p><span class="math display">\[
 P(\text{better than Jess}) = \frac{m}{15+m}.
 \]</span></p>
-<p>For number two, Bea fails only if the best <em>two</em> of the whole line are both in the past:</p>
+<p>For number two, Maria fails only if the best <em>two</em> of the whole line are both in the past:</p>
 <p><span class="math display">\[
 P(\text{better than number two}) = 1 - \frac{15}{15+m} \cdot \frac{14}{14+m}.
 \]</span></p>
 <p>With <span class="math inline">\(m = 6\)</span> that is exactly one half. And why do half of those women beat Jess too? The one who clears the bar can only be first or second so far, and the two are equally likely.</p>
-<p>Here is the strange part. The chance that Bea is <em>still</em> waiting after <span class="math inline">\(m\)</span> dates is <span class="math inline">\(15/(15+m)\)</span>, which shrinks so slowly that the average wait is <strong>infinite</strong>. A few unlucky lives wait so long that they drag the average up for ever. That is why we said “half of lives” and never “on average”.</p>
+<p>Here is the strange part. The chance that Maria is <em>still</em> waiting after <span class="math inline">\(m\)</span> dates is <span class="math inline">\(15/(15+m)\)</span>, which shrinks so slowly that the average wait is <strong>infinite</strong>. A few unlucky lives wait so long that they drag the average up for ever. That is why we said “half of lives” and never “on average”.</p>
 </details>
 <div class="defbox" role="note">
 <p class="defbox-title">
 Remember
 </p>
 <p>
-The best of 15 is hard to beat, and that is a compliment to her, not a sentence for Bea. <strong>Being the best so far does not make her the best there will ever be.</strong>
+The best of 15 is hard to beat, and that is a compliment to her, not a sentence for Maria. <strong>Being the best so far does not make her the best there will ever be.</strong>
 </p>
 </div>
 <p>One caution. Jess has two advantages that no new woman has: she is a memory, and she is the best one out of fifteen. Some of that may be the rollercoaster. Or maybe she really was that good. The numbers can say how rare it is to meet somebody like her. They cannot say how long it is all right to miss her.</p>

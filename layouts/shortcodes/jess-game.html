@@ -7,7 +7,7 @@
     <button type="button" data-bar="2" aria-pressed="false">{{ if $it }}Battere la numero due{{ else }}Beat number two{{ end }}</button>
   </div>
   <div class="jg-plot" aria-hidden="true"><div class="jg-past"></div><div class="jg-line"></div><img class="jg-face" src="/images/dates/jess-face.svg" alt=""></div>
-  <p class="jg-key">{{ if $it }}Ogni punto è una donna: più è in alto, più è giusta per Bea. La zona grigia è il passato, la linea tratteggiata è l’asticella.{{ else }}Each dot is a woman: the higher, the better for Bea. The shaded part is the past, the dashed line is the bar.{{ end }}</p>
+  <p class="jg-key">{{ if $it }}Ogni punto è una donna: più è in alto, più è giusta per Maria. La zona grigia è il passato, la linea tratteggiata è l’asticella.{{ else }}Each dot is a woman: the higher, the better for Maria. The shaded part is the past, the dashed line is the bar.{{ end }}</p>
   <div class="jg-now" role="status"><p class="jg-what"></p><p class="jg-more"></p></div>
   <div class="jg-buttons">
     <button type="button" class="jg-one main">{{ if $it }}Un altro appuntamento{{ else }}One more date{{ end }}</button>
@@ -45,7 +45,7 @@
   function $(c) { return box.querySelector('.jg-' + c); }
   var plot = $('plot'), bar = 1, tries = { 1: [], 2: [] }, line, jess, more, over;
 
-  // how right a woman is for Bea: a bell curve, like in the post
+  // how right a woman is for Maria: a bell curve, like in the post
   function woman() { return Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random()); }
   function top(v) { return Math.min(96, Math.max(4, (3.6 - v) / 6.4 * 100)) + '%'; }
   function dot(slot, v, name) {

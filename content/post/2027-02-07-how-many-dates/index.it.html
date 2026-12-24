@@ -22,20 +22,20 @@ editor_options:
 
 
 <blockquote>
-<p><strong>Nessun cuore è stato spezzato per scrivere questo articolo.</strong> Bea e le donne con cui esce sono inventate, e i loro numeri vengono da una simulazione eseguita da questa pagina. La matematica invece è vera, e lo sono anche gli studi sullo speed dating verso la fine.</p>
+<p><strong>Nessun cuore è stato spezzato per scrivere questo articolo.</strong> I 20 venerdì di Maria sono inventati, e le donne che incontra sono numeri di una simulazione eseguita da questa pagina. La matematica invece è vera, e lo sono anche gli studi sullo speed dating verso la fine.</p>
 </blockquote>
 <div id="venti-venerdì" class="section level1">
 <h1>Venti venerdì</h1>
-<p>A Bea piacciono le donne, è stanca di essere single e fa le cose con metodo. Si è data <strong>20 venerdì</strong>. Una cena ogni venerdì, una donna per ogni cena, e alla fine vuole stare con la migliore delle venti.</p>
-<p>C’è un problema, e se hai avuto qualche appuntamento lo conosci. Alla fine di ogni serata Bea deve decidere. Un sì chiude la ricerca. Un no è per sempre: quando Bea cambierà idea, l’altra sarà già in spiaggia con qualcun’altra.</p>
+<p>A Maria piacciono le donne, è stanca di essere single e fa le cose con metodo. Si è data <strong>20 venerdì</strong>. Una cena ogni venerdì, una donna per ogni cena, e alla fine vuole stare con la migliore delle venti.</p>
+<p>C’è un problema, e se hai avuto qualche appuntamento lo conosci. Alla fine di ogni serata Maria deve decidere. Un sì chiude la ricerca. Un no è per sempre: quando Maria cambierà idea, l’altra sarà già in spiaggia con qualcun’altra.</p>
 <div class="float">
-<img src="/images/dates/fridays-it.svg" alt="Bea ha venti cene davanti a sé. Incontra le donne una alla volta e non può tornare da chi ha rifiutato." />
-<div class="figcaption">Bea ha venti cene davanti a sé. Incontra le donne una alla volta e non può tornare da chi ha rifiutato.</div>
+<img src="/images/dates/fridays-it.svg" alt="Maria ha venti cene davanti a sé. Incontra le donne una alla volta e non può tornare da chi ha rifiutato." />
+<div class="figcaption">Maria ha venti cene davanti a sé. Incontra le donne una alla volta e non può tornare da chi ha rifiutato.</div>
 </div>
 <p>Se dice sì alla prima donna affascinante, non saprà mai chi sarebbe arrivato alla dodicesima settimana. Se aspetta la perfezione, rischia di ritrovarsi con chiunque si presenti il ventesimo venerdì.</p>
 <p>Hai due domande a cui rispondere:</p>
 <ol style="list-style-type: decimal">
-<li>Con quante donne deve uscire Bea prima di essere pronta a scegliere?</li>
+<li>Con quante donne deve uscire Maria prima di essere pronta a scegliere?</li>
 <li>E se al posto di venti cene facesse una sola serata di speed dating?</li>
 </ol>
 </div>
@@ -44,7 +44,7 @@ editor_options:
 <p>Prima della matematica, fai un tentativo. Venti donne, in ordine casuale. A ogni cena scopri solo come se la cava rispetto a quelle che hai già incontrato.</p>
 <p>{{< date-game >}}</p>
 <p>Se hai giocato qualche volta, probabilmente hai inventato una strategia senza accorgertene. Le prime cene sembrano una ricerca di mercato: non puoi sapere se una donna è speciale finché non ne hai conosciute altre. A un certo punto smetti di studiare e cominci a scegliere.</p>
-<p>Bea deve sapere quando arriva quel punto.</p>
+<p>Maria deve sapere quando arriva quel punto.</p>
 </div>
 <div id="guardare-poi-saltare" class="section level1">
 <h1>Guardare, poi saltare</h1>
@@ -58,17 +58,17 @@ Le occasioni arrivano una alla volta e non si può tornare indietro. L’<strong
 </p>
 </div>
 <div class="float">
-<img src="/images/dates/look-leap-it.svg" alt="All’inizio Bea guarda soltanto. Poi dice sì alla prima donna che batte tutte quelle che ha incontrato." />
-<div class="figcaption">All’inizio Bea guarda soltanto. Poi dice sì alla prima donna che batte tutte quelle che ha incontrato.</div>
+<img src="/images/dates/look-leap-it.svg" alt="All’inizio Maria guarda soltanto. Poi dice sì alla prima donna che batte tutte quelle che ha incontrato." />
+<div class="figcaption">All’inizio Maria guarda soltanto. Poi dice sì alla prima donna che batte tutte quelle che ha incontrato.</div>
 </div>
-<p>Tutto dipende da quanto dura la fase in cui guarda e basta. Non possiamo dare a Bea ventimila vite per scoprirlo, ma possiamo darle a un computer. Nel nostro mondo giocattolo, quanto ogni donna è giusta per Bea segue una <strong>curva a campana</strong>: la maggior parte è così così, poche sono meravigliose e poche sono terribili. Più avanti proveremo un mondo più duro.</p>
+<p>Tutto dipende da quanto dura la fase in cui guarda e basta. Non possiamo dare a Maria ventimila vite per scoprirlo, ma possiamo darle a un computer. Nel nostro mondo giocattolo, quanto ogni donna è giusta per Maria segue una <strong>curva a campana</strong>: la maggior parte è così così, poche sono meravigliose e poche sono terribili. Più avanti proveremo un mondo più duro.</p>
 <pre class="python"><code>import numpy as np
 rng = np.random.default_rng(42)          # fixed seed: the same love lives every time
 
 n_women = 20                             # one dinner each Friday
-n_lives = 20_000                         # how many times Bea starts all over again
+n_lives = 20_000                         # how many times Maria starts all over again
 
-# How right each woman is for Bea: one row per life, one column per Friday
+# How right each woman is for Maria: one row per life, one column per Friday
 match = rng.normal(0, 1, size=(n_lives, n_women))
 
 # Her place among the twenty: 1 is the best woman, 20 the worst
@@ -101,7 +101,7 @@ for look in [0, 3, 7, 12, 19]:
 ## look at 19, then leap: best woman 5%, one of the top three 15%</code></pre>
 <div class="guess" role="group" aria-label="Prima indovina" hidden="">
 <p class="guess-q">
-<strong>Prima indovina</strong> Bea vuole proprio la migliore delle 20. Quante donne deve rifiutare prima di cominciare a scegliere?
+<strong>Prima indovina</strong> Maria vuole proprio la migliore delle 20. Quante donne deve rifiutare prima di cominciare a scegliere?
 </p>
 <div class="guess-options">
 <button type="button" aria-pressed="false">
@@ -120,9 +120,9 @@ Sette. È circa un terzo delle donne: abbastanza per farsi un’idea, con la mag
 </div>
 <p>Sposare la prima che si presenta funziona il 5% delle volte, una su venti: pura fortuna. Aspettare l’ultima non è meglio. In mezzo c’è una collina.</p>
 <p>
-<img src="/images/dates/curve-it.png" alt="Grafico a linee. In orizzontale: quante donne Bea rifiuta mentre guarda soltanto, da 0 a 19. In verticale: quante volte il piano funziona. La probabilità di finire con la migliore sale dal 5% fino al 38% con 7 donne e torna al 5%. Quella di finire con una delle prime tre è più alta, con il massimo del 65% a 5 donne." />
+<img src="/images/dates/curve-it.png" alt="Grafico a linee. In orizzontale: quante donne Maria rifiuta mentre guarda soltanto, da 0 a 19. In verticale: quante volte il piano funziona. La probabilità di finire con la migliore sale dal 5% fino al 38% con 7 donne e torna al 5%. Quella di finire con una delle prime tre è più alta, con il massimo del 65% a 5 donne." />
 </p>
-<p>La collina viola ha la cima a <strong>7</strong>. Bea esce con sette donne solo per imparare, poi dice sì alla prima che le batte tutte. Finisce con la migliore delle venti il 38% delle volte. È più di sette volte meglio della fortuna, e in media le servono 15 cene.</p>
+<p>La collina viola ha la cima a <strong>7</strong>. Maria esce con sette donne solo per imparare, poi dice sì alla prima che le batte tutte. Finisce con la migliore delle venti il 38% delle volte. È più di sette volte meglio della fortuna, e in media le servono 15 cene.</p>
 </div>
 <div id="la-regola-del-37" class="section level1">
 <h1>La regola del 37%</h1>
@@ -144,12 +144,12 @@ for n in [5, 11, 20, 50, 100, 1000]:
 ##    50 women: look at  18 (36%), best woman 37.4% of the time
 ##   100 women: look at  37 (37%), best woman 37.1% of the time
 ##  1000 women: look at 368 (37%), best woman 36.8% of the time</code></pre>
-<p>Più donne ci sono, più i due numeri si avvicinano al <strong>37%</strong>. Guarda il primo 37%, poi salta, e trovi la migliore in assoluto circa il 37% delle volte. Che nella città di Bea ci siano 100 donne single o 1.000 conta poco: la probabilità di trovare il numero uno è la stessa.</p>
+<p>Più donne ci sono, più i due numeri si avvicinano al <strong>37%</strong>. Guarda il primo 37%, poi salta, e trovi la migliore in assoluto circa il 37% delle volte. Che nella città di Maria ci siano 100 donne single o 1.000 conta poco: la probabilità di trovare il numero uno è la stessa.</p>
 <details class="curious">
 <summary>
 Per i curiosi: da dove viene il 37%
 </summary>
-<p>Supponiamo che la migliore arrivi alla cena numero <span class="math inline">\(k\)</span>, dopo la fase in cui Bea guarda le prime <span class="math inline">\(r\)</span> donne. Bea la trova solo se nessuna l’ha fermata prima, cioè se la migliore delle prime <span class="math inline">\(k-1\)</span> era una delle <span class="math inline">\(r\)</span> che ha soltanto guardato. Questo ha probabilità <span class="math inline">\(r/(k-1)\)</span>. Ogni posizione <span class="math inline">\(k\)</span> è ugualmente probabile, con probabilità <span class="math inline">\(1/n\)</span>, quindi</p>
+<p>Supponiamo che la migliore arrivi alla cena numero <span class="math inline">\(k\)</span>, dopo la fase in cui Maria guarda le prime <span class="math inline">\(r\)</span> donne. Maria la trova solo se nessuna l’ha fermata prima, cioè se la migliore delle prime <span class="math inline">\(k-1\)</span> era una delle <span class="math inline">\(r\)</span> che ha soltanto guardato. Questo ha probabilità <span class="math inline">\(r/(k-1)\)</span>. Ogni posizione <span class="math inline">\(k\)</span> è ugualmente probabile, con probabilità <span class="math inline">\(1/n\)</span>, quindi</p>
 <p><span class="math display">\[
 P(\text{migliore}) = \frac{r}{n} \sum_{k=r+1}^{n} \frac{1}{k-1}.
 \]</span></p>
@@ -171,11 +171,11 @@ Guarda la tabella qui sopra: con undici candidate, la regola dice di guardarne q
 <h1>La regola è un po’ snob</h1>
 <p>Trovare la migliore il 38% delle volte vuol dire anche finire con qualcun’altra il 62% delle volte. Il piano può andare storto in due modi.</p>
 <ul>
-<li><strong>Lei è arrivata troppo presto.</strong> Il 35% delle volte la migliore è tra le prime sette. Bea la rifiuta per motivi di ricerca, nessuna riesce più a batterla, e Bea si ritrova con chi capita il ventesimo venerdì.</li>
-<li><strong>Bea è saltata troppo presto.</strong> Il 27% delle volte un’ottima donna supera l’asticella prima che arrivi la migliore.</li>
+<li><strong>Lei è arrivata troppo presto.</strong> Il 35% delle volte la migliore è tra le prime sette. Maria la rifiuta per motivi di ricerca, nessuna riesce più a batterla, e Maria si ritrova con chi capita il ventesimo venerdì.</li>
+<li><strong>Maria è saltata troppo presto.</strong> Il 27% delle volte un’ottima donna supera l’asticella prima che arrivi la migliore.</li>
 </ul>
 <p>Il secondo caso non è certo una tragedia. Il primo sì. Alla regola del 37% interessa solo il numero uno: la seconda classificata vale zero, esattamente come la peggiore delle venti.</p>
-<p>Quasi nessuno di noi è così. Se a Bea va bene <strong>una delle prime tre</strong>, la sua collina è quella verde. Ha la cima prima, a 5 donne, e funziona il 65% delle volte. E se vuole semplicemente la donna migliore possibile <em>in media</em>, deve guardarne ancora meno, solo 4.</p>
+<p>Quasi nessuno di noi è così. Se a Maria va bene <strong>una delle prime tre</strong>, la sua collina è quella verde. Ha la cima prima, a 5 donne, e funziona il 65% delle volte. E se vuole semplicemente la donna migliore possibile <em>in media</em>, deve guardarne ancora meno, solo 4.</p>
 <div class="defbox" role="note">
 <p class="defbox-title">
 Da ricordare
@@ -188,14 +188,14 @@ Su 20: guardane <strong>7</strong> se vuoi solo la migliore, <strong>5</strong> 
 </div>
 <div id="una-sera-venti-donne" class="section level1">
 <h1>Una sera, venti donne</h1>
-<p>Un’amica di Bea ha un’altra idea. «Venti venerdì? Giovedì c’è una serata di speed dating. Venti donne, quattro minuti ciascuna. Alle undici sei a casa.»</p>
-<p>Lo speed dating toglie la regola più crudele del gioco. Nessuna va rifiutata sul momento. Bea le incontra tutte e venti, torna a casa e <em>poi</em> sceglie. Niente asticella, niente salto. Prende la sua preferita.</p>
+<p>Un’amica di Maria ha un’altra idea. «Venti venerdì? Giovedì c’è una serata di speed dating. Venti donne, quattro minuti ciascuna. Alle undici sei a casa.»</p>
+<p>Lo speed dating toglie la regola più crudele del gioco. Nessuna va rifiutata sul momento. Maria le incontra tutte e venti, torna a casa e <em>poi</em> sceglie. Niente asticella, niente salto. Prende la sua preferita.</p>
 <p>Ma c’è un prezzo: quattro minuti non sono una cena. Quella che sembrava noiosa forse era nervosa. Quella che sembrava meravigliosa forse ha una sola bella storia da raccontare, e dura quattro minuti.</p>
 <div class="float">
 <img src="/images/dates/blurry-it.svg" alt="La stessa donna, dopo una cena e dopo quattro minuti." />
 <div class="figcaption">La stessa donna, dopo una cena e dopo quattro minuti.</div>
 </div>
-<p>Quindi Bea non torna a casa sapendo quanto ogni donna è giusta per lei. Ne ha una versione sfocata:</p>
+<p>Quindi Maria non torna a casa sapendo quanto ogni donna è giusta per lei. Ne ha una versione sfocata:</p>
 <p><span class="math display">\[
 \text{prima impressione} = \text{quanto è giusta} + \text{rumore}
 \]</span></p>
@@ -212,8 +212,8 @@ Definizione: rumore
 Tutto ciò che sposta una misura senza dirti nulla di quello che vuoi misurare. Spinge in tutte e due le direzioni: le montagne russe fanno sembrare giusta la persona sbagliata, e il film noioso fa sembrare sbagliata la persona giusta.
 </p>
 </div>
-<p>Quanto rumore c’è in quattro minuti? Nel caso di Bea nessuno può dirlo, quindi facciamo un’ipotesi e la dichiariamo: <strong>metà e metà</strong>. Metà delle differenze tra le sue impressioni viene dalle donne e metà dalla serata. Più avanti la cambieremo.</p>
-<p>C’è un ultimo piano da provare. Bea potrebbe usare lo speed dating solo per formare una <strong>rosa</strong> di cinque donne, e poi andare a cena, sul serio, con ognuna di loro.</p>
+<p>Quanto rumore c’è in quattro minuti? Nel caso di Maria nessuno può dirlo, quindi facciamo un’ipotesi e la dichiariamo: <strong>metà e metà</strong>. Metà delle differenze tra le sue impressioni viene dalle donne e metà dalla serata. Più avanti la cambieremo.</p>
+<p>C’è un ultimo piano da provare. Maria potrebbe usare lo speed dating solo per formare una <strong>rosa</strong> di cinque donne, e poi andare a cena, sul serio, con ognuna di loro.</p>
 <pre class="python"><code>def favourite(match, blur, rng):
     &quot;&quot;&quot;Speed dating: meet all of them, then pick the best first impression.&quot;&quot;&quot;
     impression = match + rng.normal(0, blur, size=match.shape)
@@ -254,7 +254,7 @@ for name in plans:
 ## speed dating, then 5 dinners    best woman 80%, average place 1.3</code></pre>
 <div class="guess" role="group" aria-label="Prima indovina" hidden="">
 <p class="guess-q">
-<strong>Prima indovina</strong> La regola del 37% trova la migliore il 38% delle volte. Quante volte la trova Bea scegliendo la sua preferita dopo appuntamenti da quattro minuti?
+<strong>Prima indovina</strong> La regola del 37% trova la migliore il 38% delle volte. Quante volte la trova Maria scegliendo la sua preferita dopo appuntamenti da quattro minuti?
 </p>
 <div class="guess-options">
 <button type="button" aria-pressed="false">
@@ -353,7 +353,7 @@ Speed date, poi 5 cene
 </tbody>
 </table>
 </div>
-<p>Guarda i due piani in mezzo. Una sola serata sfocata trova la migliore il 35% delle volte, contro il 38% di un massimo di venti venerdì di cene perfette. E quando Bea la manca, la manca di meno: la donna che sceglie è in media la numero 3,5 delle venti, contro la 5,0 della regola. <strong>Poter tornare indietro vale più o meno quanto vederci bene.</strong></p>
+<p>Guarda i due piani in mezzo. Una sola serata sfocata trova la migliore il 35% delle volte, contro il 38% di un massimo di venti venerdì di cene perfette. E quando Maria la manca, la manca di meno: la donna che sceglie è in media la numero 3,5 delle venti, contro la 5,0 della regola. <strong>Poter tornare indietro vale più o meno quanto vederci bene.</strong></p>
 <p>L’ultimo piano ha tutte e due le cose. Alla serata di speed dating resta un compito facile, tenere la migliore da qualche parte tra le prime cinque. Quello difficile lo fanno le cene. Insieme la trovano l’80% delle volte, in sei serate.</p>
 </div>
 <div id="quanto-sfocato-è-troppo-sfocato" class="section level1">
@@ -376,15 +376,15 @@ for b, f, s in zip(blurs, blur_fav, blur_short):
 ## noise 2.00: favourite 19%, shortlist and dinners 57%
 ## noise 3.00: favourite 13%, shortlist and dinners 46%</code></pre>
 <p>
-<img src="/images/dates/blur-it.png" alt="Grafico a linee. In orizzontale: quanto rumore c'è in un'impressione da quattro minuti, da 0 a 3. In verticale: quante volte Bea trova la migliore. Scegliere la preferita scende dal 100% al 13% e va sotto il 38% della regola quando il rumore è circa 1. Lo speed date seguito da cinque cene scende più piano, dal 100% al 46%, e resta sopra la regola." />
+<img src="/images/dates/blur-it.png" alt="Grafico a linee. In orizzontale: quanto rumore c'è in un'impressione da quattro minuti, da 0 a 3. In verticale: quante volte Maria trova la migliore. Scegliere la preferita scende dal 100% al 13% e va sotto il 38% della regola quando il rumore è circa 1. Lo speed date seguito da cinque cene scende più piano, dal 100% al 46%, e resta sopra la regola." />
 </p>
-<p>Se quattro minuti dicono molto a Bea (rumore 0,5), scegliere la preferita è giusto il 58% delle volte e batte facilmente la regola. Se non le dicono quasi niente (rumore 3), la sua preferita è davvero la migliore solo il 13% delle volte. I due piani si incrociano vicino alla nostra ipotesi, quindi tra una serata di speed dating e la regola del 37% vince l’uno o l’altra a seconda di quanto sei bravo a leggere le persone.</p>
+<p>Se quattro minuti dicono molto a Maria (rumore 0,5), scegliere la preferita è giusto il 58% delle volte e batte facilmente la regola. Se non le dicono quasi niente (rumore 3), la sua preferita è davvero la migliore solo il 13% delle volte. I due piani si incrociano vicino alla nostra ipotesi, quindi tra una serata di speed dating e la regola del 37% vince l’uno o l’altra a seconda di quanto sei bravo a leggere le persone.</p>
 <p>La rosa ne soffre meno. Anche con rumore 3 la trova il 46% delle volte, perché cinque cene perdonano molte prime impressioni sbagliate.</p>
 </div>
 <div id="attenzione-alle-montagne-russe" class="section level1">
 <h1>Attenzione alle montagne russe</h1>
-<p>Finora siamo stati gentili con le cene: una serata, e Bea sa esattamente quanto una persona è giusta per lei. Ma abbiamo detto che anche un appuntamento intero può ingannarla. Mettiamo allora un po’ di montagne russe e di film noiosi anche nelle cene.</p>
-<p>Una serata intera dice più di quattro minuti, quindi le diamo meno rumore: 0,5. Vuol dire che un quinto delle differenze tra le serate di Bea viene dal programma e non dalla persona. E aggiungiamo un’ultima idea: vedere ognuna delle cinque <strong>tre volte</strong>, in tre appuntamenti di tipo diverso.</p>
+<p>Finora siamo stati gentili con le cene: una serata, e Maria sa esattamente quanto una persona è giusta per lei. Ma abbiamo detto che anche un appuntamento intero può ingannarla. Mettiamo allora un po’ di montagne russe e di film noiosi anche nelle cene.</p>
+<p>Una serata intera dice più di quattro minuti, quindi le diamo meno rumore: 0,5. Vuol dire che un quinto delle differenze tra le serate di Maria viene dal programma e non dalla persona. E aggiungiamo un’ultima idea: vedere ognuna delle cinque <strong>tre volte</strong>, in tre appuntamenti di tipo diverso.</p>
 <pre class="python"><code>def after_dates(match, dates, rng, blur=0.5):
     &quot;&quot;&quot;How right each woman seems after a few different dates: the average of the evenings.&quot;&quot;&quot;
     evenings = match[:, :, None] + rng.normal(0, blur, size=(*match.shape, dates))
@@ -424,7 +424,7 @@ Dopo una serata meravigliosa, chiediti se era <strong>lei</strong> o erano le <s
 </div>
 <div id="e-se-quasi-tutti-gli-appuntamenti-fossero-sbagliati" class="section level1">
 <h1>E se quasi tutti gli appuntamenti fossero sbagliati?</h1>
-<p>Chi ha usato un’app di incontri potrebbe protestare contro la nostra curva a campana. Lì una donna meravigliosa è comune quanto una terribile. E se quasi tutte fossero semplicemente sbagliate per Bea, e solo poche quelle giuste?</p>
+<p>Chi ha usato un’app di incontri potrebbe protestare contro la nostra curva a campana. Lì una donna meravigliosa è comune quanto una terribile. E se quasi tutte fossero semplicemente sbagliate per Maria, e solo poche quelle giuste?</p>
 <p>Costruiamo allora anche quel mondo. In quello più duro, la maggior parte delle donne è meno adatta della media, e poche sono molto meglio di tutte le altre. Una forma così si chiama distribuzione <strong>asimmetrica</strong>.</p>
 <pre class="python"><code>worlds = {
     &quot;bell curve&quot;: lambda rng, size: rng.normal(0, 1, size),            # most women are so-so
@@ -447,7 +447,7 @@ for name in three_plans:
 ## speed dating, pick a favourite  bell curve 35%, mostly bad 54%
 ## speed dating, then 5 dinners    bell curve 80%, mostly bad 90%</code></pre>
 <p>
-<img src="/images/dates/shapes-it.png" alt="Due istogrammi di quanto le donne sono giuste per Bea. Nel mondo a campana la maggior parte sta in mezzo e i due lati scendono allo stesso modo. Nel mondo in cui quasi tutte sono sbagliate le barre più alte sono dalla parte peggiore, e una coda lunga e sottile arriva a poche donne molto adatte." />
+<img src="/images/dates/shapes-it.png" alt="Due istogrammi di quanto le donne sono giuste per Maria. Nel mondo a campana la maggior parte sta in mezzo e i due lati scendono allo stesso modo. Nel mondo in cui quasi tutte sono sbagliate le barre più alte sono dalla parte peggiore, e una coda lunga e sottile arriva a poche donne molto adatte." />
 </p>
 <p>Nel mondo più duro circa il 63% delle donne sta sotto la media, che è a zero. La coda sottile che arriva a 4 e oltre è dove stanno le perle.</p>
 <div class="guess" role="group" aria-label="Prima indovina" hidden="">
@@ -472,9 +472,9 @@ Niente. La regola chiede solo «è meglio di tutte quelle viste finora?», e mai
 <p>
 <img src="/images/dates/worlds-it.png" alt="Grafico a punti di tre piani in due mondi, un segno per ognuna delle dieci prove, media e intervallo di confidenza al 95% in nero. Venti cene con la regola: circa 38% in tutti e due i mondi. Speed date scegliendo la preferita: circa 35% con la curva a campana e 54% quando quasi tutte sono sbagliate. Speed date seguito da cinque cene: circa 80% e 90%." />
 </p>
-<p><strong>La regola non se ne accorge.</strong> Trova la migliore il 38% delle volte in un mondo e il 39% nell’altro, e quella piccola differenza è solo fortuna: il valore esatto, nella tabella più sopra, è 38,4% in tutti e due. Bea fa solo confronti: meglio o peggio di quelle di prima? Puoi allungare o accorciare le differenze quanto vuoi, l’ordine resta lo stesso. Finché una cena le mostra la verità, guardarne 7 e poi saltare è il piano migliore in qualsiasi mondo.</p>
+<p><strong>La regola non se ne accorge.</strong> Trova la migliore il 38% delle volte in un mondo e il 39% nell’altro, e quella piccola differenza è solo fortuna: il valore esatto, nella tabella più sopra, è 38,4% in tutti e due. Maria fa solo confronti: meglio o peggio di quelle di prima? Puoi allungare o accorciare le differenze quanto vuoi, l’ordine resta lo stesso. Finché una cena le mostra la verità, guardarne 7 e poi saltare è il piano migliore in qualsiasi mondo.</p>
 <p><strong>Lo speed dating migliora.</strong> Scegliere la preferita passa dal 35% al 54%, e con cinque cene dopo si passa dall’80% al 90%. Sembra un controsenso, ma pensa a una sala piena di persone sbagliate con una sola perla. Spicca così tanto che bastano quattro minuti sfocati per notarla. Nel mondo a campana, invece, la migliore e la seconda sono spesso così vicine che basta un po’ di rumore per scambiarle.</p>
-<p>Sbagliare però costa di più. Nel mondo più duro ci sono poche buone seconde scelte, quindi quando la regola lascia Bea con l’ultima arrivata, di solito è una persona sbagliata.</p>
+<p>Sbagliare però costa di più. Nel mondo più duro ci sono poche buone seconde scelte, quindi quando la regola lascia Maria con l’ultima arrivata, di solito è una persona sbagliata.</p>
 <div class="defbox" role="note">
 <p class="defbox-title">
 Da ricordare
@@ -486,13 +486,13 @@ Se quasi tutti i tuoi appuntamenti vanno male, <strong>il numero di persone da g
 </div>
 <div id="che-cosa-succede-negli-speed-date-veri" class="section level1">
 <h1>Che cosa succede negli speed date veri</h1>
-<p>Bea è inventata, ma lo speed dating è stato studiato con persone vere.</p>
+<p>I venerdì di Maria sono inventati, ma lo speed dating è stato studiato con persone vere.</p>
 <ul>
 <li><strong>Quattro minuti sono la norma.</strong> In un noto esperimento alla Columbia University, gli studenti incontravano da 9 a 21 persone per quattro minuti ciascuna. Nelle serate piccole, donne e uomini dicevano sì a circa metà delle persone. In quelle grandi le donne diventavano più esigenti e dicevano sì a poco più di un terzo. Gli uomini non cambiavano (<a href="https://doi.org/10.1162/qjec.2006.121.2.673">Fisman et al., 2006</a>).</li>
 <li><strong>L’appuntamento non si può saltare.</strong> Alcuni ricercatori hanno dato a un computer più di 100 risposte per persona, tutte raccolte prima dell’evento. Il computer riusciva in parte a capire chi sarebbe stato esigente e chi avrebbe avuto successo. Non riusciva a capire quali due persone si sarebbero piaciute <em>a vicenda</em> (<a href="https://doi.org/10.1177/0956797617714580">Joel et al., 2017</a>). Il questionario non sostituisce i quattro minuti.</li>
 <li><strong>Aspettative basse.</strong> In uno studio tedesco che ha seguito per un anno 382 partecipanti, la probabilità di una relazione con qualcuno conosciuto lì era del 4% (<a href="https://doi.org/10.1002/per.768">Asendorpf et al., 2011</a>).</li>
 </ul>
-<p>Un avvertimento per Bea: nei primi due studi le donne incontravano solo uomini, e gli uomini solo donne. Se valga lo stesso in una serata in cui le donne incontrano donne, quei due studi non possono dirlo.</p>
+<p>Un avvertimento per Maria: nei primi due studi le donne incontravano solo uomini, e gli uomini solo donne. Se valga lo stesso in una serata in cui le donne incontrano donne, quei due studi non possono dirlo.</p>
 </div>
 <div id="che-cosa-abbiamo-imparato" class="section level1">
 <h1>Che cosa abbiamo imparato</h1>
@@ -500,7 +500,7 @@ Se quasi tutti i tuoi appuntamenti vanno male, <strong>il numero di persone da g
 <p><strong>E lo speed dating?</strong> Cambia il gioco, perché puoi incontrare tutti prima di decidere. Da solo funziona più o meno come la regola. Usato come primo filtro, seguito da qualche cena vera, ha funzionato molto meglio della regola: 80% se una cena rivela tutto, e ancora 56% se anche le cene possono ingannare.</p>
 <p><strong>E le montagne russe?</strong> Un appuntamento misura la persona <em>e</em> il programma. Prima di decidere di chi è il merito, vedetevi qualche volta, in posti diversi.</p>
 <p><strong>E se quasi tutti gli appuntamenti sono sbagliati?</strong> La regola funziona altrettanto bene, e lo speed dating funziona meglio, perché la rara persona giusta è difficile da non notare.</p>
-<p>Che cosa questo non dimostra: che giovedì Bea troverà l’amore. Nel nostro mondo giocattolo ogni donna dice sì, tutte aspettano con pazienza la loro cena e una persona sta in un solo numero. Le persone vere dicono anche no, e migliorano o peggiorano man mano che le conosci. La regola ti dice quando smettere di cercare, non chi amare.</p>
+<p>Che cosa questo non dimostra: che giovedì Maria troverà l’amore. Nel nostro mondo giocattolo ogni donna dice sì, tutte aspettano con pazienza la loro cena e una persona sta in un solo numero. Le persone vere dicono anche no, e migliorano o peggiorano man mano che le conosci. La regola ti dice quando smettere di cercare, non chi amare.</p>
 <details class="curious">
 <summary>
 Prova tu
@@ -508,23 +508,23 @@ Prova tu
 <p>Copia il codice qui sopra in un notebook Python e cambia una cosa alla volta:</p>
 <ol style="list-style-type: decimal">
 <li>Porta <code>n_women</code> a 50. Dove finisce la cima della collina?</li>
-<li>Concedi a Bea solo due cene dopo lo speed dating, con <code>dinners=2</code>. Quanto ci perde?</li>
-<li>Trasforma ogni cena in un giro sulle montagne russe: porta <code>blur</code> in <code>after_dates</code> da 0,5 a 1. Quanti appuntamenti con ogni donna servono ora a Bea per tornare al 66%?</li>
+<li>Concedi a Maria solo due cene dopo lo speed dating, con <code>dinners=2</code>. Quanto ci perde?</li>
+<li>Trasforma ogni cena in un giro sulle montagne russe: porta <code>blur</code> in <code>after_dates</code> da 0,5 a 1. Quanti appuntamenti con ogni donna servono ora a Maria per tornare al 66%?</li>
 <li>Costruisci il mondo opposto, in cui quasi tutte sono adatte e poche sono terribili: <code>1 - rng.exponential(1, size)</code>. Perché adesso la migliore è così difficile da riconoscere, e conta altrettanto?</li>
 </ol>
 </details>
 </div>
-<div id="unultima-domanda-jess" class="section level1">
-<h1>Un’ultima domanda: Jess</h1>
-<p>C’è una cosa che Bea all’inizio non ha detto. Prima dei 20 venerdì era già uscita con <strong>quindici</strong> donne nella sua vita. Quattordici andavano bene. E poi c’era Jess, con lo chignon rosso e gli occhiali, e a Bea nessuna è mai piaciuta di più.</p>
+<div id="unultima-domanda-quella-persona-a-cui-pensi-ancora" class="section level1">
+<h1>Un’ultima domanda: quella persona a cui pensi ancora…</h1>
+<p>C’è una cosa che Maria all’inizio non ha detto. Prima dei 20 venerdì era già uscita con <strong>quindici</strong> donne nella sua vita. Quattordici andavano bene. E poi c’era Jess, e a Maria nessuna è mai piaciuta di più.</p>
 <div class="float">
-<img src="/images/dates/jess.svg" alt="Quindici donne finora, e nessuna che a Bea sia piaciuta più di Jess." />
-<div class="figcaption">Quindici donne finora, e nessuna che a Bea sia piaciuta più di Jess.</div>
+<img src="/images/dates/jess.svg" alt="Quindici donne finora, e nessuna che a Maria sia piaciuta più di Jess." />
+<div class="figcaption">Quindici donne finora, e nessuna che a Maria sia piaciuta più di Jess.</div>
 </div>
 <p>Ecco allora la domanda che ha sempre evitato. Con quante altre donne deve uscire per trovarne una migliore? O la migliore è già passata?</p>
 <div class="guess" role="group" aria-label="Prima indovina" hidden="">
 <p class="guess-q">
-<strong>Prima indovina</strong> Jess è la migliore di 15. Quanti altri appuntamenti servono a Bea per avere il 50% di probabilità di incontrarne una migliore?
+<strong>Prima indovina</strong> Jess è la migliore di 15. Quanti altri appuntamenti servono a Maria per avere il 50% di probabilità di incontrarne una migliore?
 </p>
 <div class="guess-options">
 <button type="button" aria-pressed="false">
@@ -560,9 +560,9 @@ for more in [1, 6, 15, 20, 45]:
 ## 15 more dates: better than Jess 50%, better than number two 76%
 ## 20 more dates: better than Jess 57%, better than number two 82%
 ## 45 more dates: better than Jess 75%, better than number two 94%</code></pre>
-<p><strong>Quante altre?</strong> Altre 15 danno a Bea una probabilità del 50%. Per arrivare al 75% gliene servono 45. Il motivo è semplice: se le donne arrivano in ordine casuale, la migliore di 30 può essere nella prima metà tanto quanto nella seconda. Non importa se gli appuntamenti sono quasi tutti buoni o quasi tutti cattivi, perché ancora una volta conta solo l’ordine.</p>
-<p><strong>La migliore è già passata?</strong> Forse. Se Bea affronta i suoi 20 venerdì, Jess resta la migliore di tutte e 35 nel 43% delle vite. Nell’altro 57%, una migliore è in uno di quei venerdì. È quasi un testa o croce, che pende un po’ verso il futuro.</p>
-<p><strong>Le conviene accontentarsi della seconda?</strong> Guarda che cosa succede se l’asticella è la numero due invece di Jess. Ora il 50% delle vite ci arriva con solo <strong>6</strong> appuntamenti in più, non 15. E la donna che supera quell’asticella è, nel peggiore dei casi, la seconda preferita di Bea tra tutte quelle con cui è mai uscita. Metà delle volte batte comunque anche Jess. Non è poi un gran sacrificio.</p>
+<p><strong>Quante altre?</strong> Altre 15 danno a Maria una probabilità del 50%. Per arrivare al 75% gliene servono 45. Il motivo è semplice: se le donne arrivano in ordine casuale, la migliore di 30 può essere nella prima metà tanto quanto nella seconda. Non importa se gli appuntamenti sono quasi tutti buoni o quasi tutti cattivi, perché ancora una volta conta solo l’ordine.</p>
+<p><strong>La migliore è già passata?</strong> Forse. Se Maria affronta i suoi 20 venerdì, Jess resta la migliore di tutte e 35 nel 43% delle vite. Nell’altro 57%, una migliore è in uno di quei venerdì. È quasi un testa o croce, che pende un po’ verso il futuro.</p>
+<p><strong>Le conviene accontentarsi della seconda?</strong> Guarda che cosa succede se l’asticella è la numero due invece di Jess. Ora il 50% delle vite ci arriva con solo <strong>6</strong> appuntamenti in più, non 15. E la donna che supera quell’asticella è, nel peggiore dei casi, la seconda preferita di Maria tra tutte quelle con cui è mai uscita. Metà delle volte batte comunque anche Jess. Non è poi un gran sacrificio.</p>
 <details class="curious">
 <summary>
 Per i curiosi: un’attesa senza media
@@ -571,19 +571,19 @@ Per i curiosi: un’attesa senza media
 <p><span class="math display">\[
 P(\text{meglio di Jess}) = \frac{m}{15+m}.
 \]</span></p>
-<p>Con la numero due, Bea fallisce solo se le migliori <em>due</em> di tutta la fila sono entrambe nel passato:</p>
+<p>Con la numero due, Maria fallisce solo se le migliori <em>due</em> di tutta la fila sono entrambe nel passato:</p>
 <p><span class="math display">\[
 P(\text{meglio della numero due}) = 1 - \frac{15}{15+m} \cdot \frac{14}{14+m}.
 \]</span></p>
 <p>Con <span class="math inline">\(m = 6\)</span> fa esattamente un mezzo. E perché metà di quelle donne batte anche Jess? Chi supera l’asticella può essere solo prima o seconda finora, e le due cose sono ugualmente probabili.</p>
-<p>Ed ecco la parte strana. La probabilità che Bea stia <em>ancora</em> aspettando dopo <span class="math inline">\(m\)</span> appuntamenti è <span class="math inline">\(15/(15+m)\)</span>, che si riduce così lentamente che l’attesa media è <strong>infinita</strong>. Poche vite sfortunate aspettano così a lungo da trascinare la media in alto senza fine. Per questo abbiamo detto «metà delle vite» e mai «in media».</p>
+<p>Ed ecco la parte strana. La probabilità che Maria stia <em>ancora</em> aspettando dopo <span class="math inline">\(m\)</span> appuntamenti è <span class="math inline">\(15/(15+m)\)</span>, che si riduce così lentamente che l’attesa media è <strong>infinita</strong>. Poche vite sfortunate aspettano così a lungo da trascinare la media in alto senza fine. Per questo abbiamo detto «metà delle vite» e mai «in media».</p>
 </details>
 <div class="defbox" role="note">
 <p class="defbox-title">
 Da ricordare
 </p>
 <p>
-La migliore di 15 è difficile da battere, ed è un complimento per lei, non una condanna per Bea. <strong>Essere la migliore finora non vuol dire essere la migliore di sempre.</strong>
+La migliore di 15 è difficile da battere, ed è un complimento per lei, non una condanna per Maria. <strong>Essere la migliore finora non vuol dire essere la migliore di sempre.</strong>
 </p>
 </div>
 <p>Un’avvertenza. Jess ha due vantaggi che nessuna donna nuova può avere: è un ricordo, ed è la migliore di quindici. Una parte del merito potrebbe essere delle montagne russe. O forse era davvero così speciale. I numeri possono dire quanto è raro incontrare una come lei. Non possono dire per quanto tempo è giusto sentirne la mancanza.</p>
