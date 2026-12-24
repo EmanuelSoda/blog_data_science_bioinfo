@@ -602,6 +602,81 @@ Copy the code above into a Python notebook and change one thing at a time:
 
 </details>
 
+# One Last Question: Jess
+
+There is something Bea did not mention at the start. Before the 20 Fridays, she had already dated **fifteen** women in her life. Fourteen were fine. And then there was Jess, with her red bun and her glasses, and Bea has never liked anybody more.
+
+![Fifteen women so far, and nobody Bea liked more than Jess.](/images/dates/jess.svg)
+
+So here is the question she has been avoiding. How many more women does she have to date to find somebody better? Or has the best one already passed?
+
+<div class="guess" role="group" aria-label="Guess first" hidden>
+<p class="guess-q"><strong>Guess first</strong> Jess is the best of 15. How many more dates does Bea need for a 50% chance of meeting somebody better?</p>
+<div class="guess-options"><button type="button" aria-pressed="false">5</button><button type="button" data-ok aria-pressed="false">15</button><button type="button" aria-pressed="false">50</button></div>
+<p class="guess-a" role="status" hidden>Fifteen: as many as she has already had.</p>
+</div>
+
+Try it before you look at the numbers. The bar is Jess, and you can also lower it to the second best of the fifteen.
+
+`r blogdown::shortcode_html("jess-game")`
+
+If you played a few lives, you saw how wildly it swings. Sometimes she turns up on the next date. Sometimes sixty dates are not enough. Here are 100,000 lives.
+
+```{python jess}
+rng = np.random.default_rng(15)
+past = np.sort(rng.normal(0, 1, size=(100_000, 15)), axis=1)    # fifteen women, the best one last
+jess, number_two = past[:, -1], past[:, -2]
+future = rng.normal(0, 1, size=(100_000, 45))                   # the women she has not met yet
+
+beats_jess, beats_two = {}, {}
+for more in [1, 6, 15, 20, 45]:
+    best_new = future[:, :more].max(axis=1)                     # the best of the new ones
+    beats_jess[more] = (best_new > jess).mean()
+    beats_two[more] = (best_new > number_two).mean()
+    print(f"{more:2d} more dates: better than Jess {beats_jess[more]:.0%}, better than number two {beats_two[more]:.0%}")
+```
+
+```{python jess-numbers, include=FALSE}
+j1, j6, j15, j20, j45 = [float(v) for v in beats_jess.values()]
+s1, s6, s15, s20, s45 = [float(v) for v in beats_two.values()]
+```
+
+**How many more?** Another 15 give Bea a `r pct(py$j15)` chance. To get to `r pct(py$j45)` she needs 45. The reason is simple: if women come along in random order, the best of 30 is as likely to be in the first half as in the second. It does not matter whether most dates are good or bad, because once again only the order counts.
+
+**Has the best one already passed?** Maybe. If Bea goes on her 20 Fridays, Jess is still the best of all `r 15 + 20` in `r pct(1 - py$j20)` of lives. In the other `r pct(py$j20)`, somebody better is one of those Fridays. So it is close to a coin toss, leaning a little towards the future.
+
+**Should she go for second best?** Look at what happens if the bar is number two instead of Jess. Now `r pct(py$s6)` of lives get there in only **6** more dates, not 15. And the woman who clears that bar is, at worst, Bea's second favourite out of everybody she has ever dated. Half of the time, she beats Jess anyway. That is not much of a compromise.
+
+<details class="curious">
+<summary>For the curious: a wait with no average</summary>
+
+Put the 15 women from the past and the next $m$ in one line. Each of them is equally likely to be the best, so the best is one of the new ones with probability
+
+$$
+P(\text{better than Jess}) = \frac{m}{15+m}.
+$$
+
+For number two, Bea fails only if the best *two* of the whole line are both in the past:
+
+$$
+P(\text{better than number two}) = 1 - \frac{15}{15+m} \cdot \frac{14}{14+m}.
+$$
+
+With $m = 6$ that is exactly one half. And why do half of those women beat Jess too? The one who clears the bar can only be first or second so far, and the two are equally likely.
+
+Here is the strange part. The chance that Bea is *still* waiting after $m$ dates is $15/(15+m)$, which shrinks so slowly that the average wait is **infinite**. A few unlucky lives wait so long that they drag the average up for ever. That is why we said "half of lives" and never "on average".
+
+</details>
+
+<div class="defbox" role="note">
+<p class="defbox-title">Remember</p>
+<p>The best of 15 is hard to beat, and that is a compliment to her, not a sentence for Bea. <strong>Being the best so far does not make her the best there will ever be.</strong></p>
+</div>
+
+One caution. Jess has two advantages that no new woman has: she is a memory, and she is the best one out of fifteen. Some of that may be the rollercoaster. Or maybe she really was that good. The numbers can say how rare it is to meet somebody like her. They cannot say how long it is all right to miss her.
+
+<p style="text-align: center; margin: 40px 0;"><em>For Jess, who will probably never read this.</em></p>
+
 # References
 
 - Asendorpf JB, Penke L, Back MD (2011). From dating to mating and relating: predictors of initial and long-term outcomes of speed-dating in a community sample. *European Journal of Personality* 25, 16–30. <https://doi.org/10.1002/per.768>

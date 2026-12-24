@@ -1,0 +1,125 @@
+{{ $it := eq .Page.Lang "it" }}
+<figure class="jg">
+  <p class="jg-title">{{ if $it }}Meglio di Jess{{ else }}Better Than Jess{{ end }}</p>
+  <p class="jg-sub">{{ if $it }}Continua a uscire finché qualcuna supera l’asticella.{{ else }}Keep dating until somebody clears the bar.{{ end }}</p>
+  <div class="jg-bar" role="group" aria-label="{{ if $it }}Chi bisogna battere{{ else }}Who to beat{{ end }}">
+    <button type="button" data-bar="1" aria-pressed="true">{{ if $it }}Battere Jess{{ else }}Beat Jess{{ end }}</button>
+    <button type="button" data-bar="2" aria-pressed="false">{{ if $it }}Battere la numero due{{ else }}Beat number two{{ end }}</button>
+  </div>
+  <div class="jg-plot" aria-hidden="true"><div class="jg-past"></div><div class="jg-line"></div><img class="jg-face" src="/images/dates/jess-face.svg" alt=""></div>
+  <p class="jg-key">{{ if $it }}Ogni punto è una donna: più è in alto, più è giusta per Bea. La zona grigia è il passato, la linea tratteggiata è l’asticella.{{ else }}Each dot is a woman: the higher, the better for Bea. The shaded part is the past, the dashed line is the bar.{{ end }}</p>
+  <div class="jg-now" role="status"><p class="jg-what"></p><p class="jg-more"></p></div>
+  <div class="jg-buttons">
+    <button type="button" class="jg-one main">{{ if $it }}Un altro appuntamento{{ else }}One more date{{ end }}</button>
+    <button type="button" class="jg-ten">{{ if $it }}Altri dieci{{ else }}Ten more{{ end }}</button>
+    <button type="button" class="jg-again main" hidden>{{ if $it }}Un’altra vita{{ else }}Another life{{ end }}</button>
+  </div>
+  <p class="jg-tally"></p>
+</figure>
+<style>
+.jg { margin: 32px 0; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); font-family: var(--sans); text-align: left; }
+.jg p { margin: 0; text-align: left; }
+.jg p.jg-title { font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
+.jg p.jg-sub { margin-top: 4px; font-size: .9375rem; color: var(--muted); }
+.jg-bar, .jg-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.jg-bar button, .jg-buttons button { min-height: 44px; padding: 0 18px; }
+.jg-buttons button[hidden] { display: none; }
+.jg-plot { position: relative; height: 220px; margin: 16px 0 8px; border: 2px solid var(--line); border-radius: 12px; background: var(--bg); overflow: hidden; }
+.jg-past { position: absolute; inset: 0 80% 0 0; background: var(--line); opacity: .5; }
+.jg-line { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--accent); }
+.jg-plot i { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--muted); }
+.jg-plot i.new { background: var(--link); }
+.jg-plot i.found { width: 16px; height: 16px; margin: -8px 0 0 -8px; background: var(--accent); }
+.article-content .jg-plot img.jg-face { position: absolute; width: 26px; height: 34px; margin: -17px 0 0 -13px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.jg p.jg-key { font-size: .8125rem; line-height: 1.5; color: var(--muted); }
+.jg-now { min-height: 92px; margin-top: 12px; }
+.jg p.jg-what { font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
+.jg p.jg-more { margin-top: 4px; font-size: .9375rem; line-height: 1.45; }
+.jg p.jg-tally { min-height: 1.5em; margin-top: 12px; font-size: .9375rem; line-height: 1.5; font-variant-numeric: tabular-nums; }
+</style>
+<script>
+(function () {
+  var boxes = document.querySelectorAll('.jg'), box = boxes[boxes.length - 1];
+  var it = document.documentElement.lang.indexOf('it') === 0;
+  var PAST = 15, MORE = 60, JESS = 9;    // 15 women so far, Jess was the tenth, up to 60 more
+  function $(c) { return box.querySelector('.jg-' + c); }
+  var plot = $('plot'), bar = 1, tries = { 1: [], 2: [] }, line, jess, more, over;
+
+  // how right a woman is for Bea: a bell curve, like in the post
+  function woman() { return Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random()); }
+  function top(v) { return Math.min(96, Math.max(4, (3.6 - v) / 6.4 * 100)) + '%'; }
+  function dot(slot, v, name) {
+    var d = document.createElement('i');
+    d.className = name;
+    d.style.left = (slot + .5) / (PAST + MORE) * 100 + '%';
+    d.style.top = top(v);
+    plot.appendChild(d);
+  }
+  function deal() {
+    plot.querySelectorAll('i').forEach(function (d) { d.remove(); });
+    var past = [];
+    for (var i = 0; i < PAST; i++) past.push(woman());
+    past.sort(function (a, b) { return b - a; });
+    jess = past[0]; line = past[bar - 1];
+    // Jess goes in her own place, the other fourteen around her in random order
+    var others = past.slice(1);
+    for (var k = 0; k < PAST; k++) if (k !== JESS) dot(k, others.splice(Math.floor(Math.random() * others.length), 1)[0], '');
+    $('face').style.left = (JESS + .5) / (PAST + MORE) * 100 + '%';
+    $('face').style.top = top(jess);
+    $('line').style.top = top(line);
+    more = 0; over = false;
+    $('what').textContent = it ? 'Quindici donne, e Jess è la migliore' : 'Fifteen women, and Jess is the best';
+    $('more').textContent = it ? 'Quante altre ne serviranno?' : 'How many more will it take?';
+    buttons();
+  }
+  function buttons() {
+    $('one').hidden = $('ten').hidden = over;
+    $('again').hidden = !over;
+  }
+  function date(times) {
+    var v;
+    while (times-- && !over) {
+      v = woman(); more++;
+      over = v > line || more === MORE;
+      dot(PAST + more - 1, v, v > line ? 'found' : 'new');
+    }
+    var found = v > line, chance = bar === 1 ? more / (PAST + more) : 1 - PAST * (PAST - 1) / ((PAST + more) * (PAST + more - 1));
+    var pct = Math.round(100 * chance) + '%';
+    if (found) {
+      $('what').textContent = v > jess ? (it ? 'Eccola: meglio di Jess!' : 'There she is: better than Jess!')
+        : (it ? 'Eccola: seconda solo a Jess' : 'There she is: second only to Jess');
+      $('more').textContent = it ? (more === 1 ? 'È bastato 1 appuntamento. ' : 'Ci sono voluti ' + more + ' appuntamenti. ') + 'Entro quel punto succede nel ' + pct + ' delle vite.'
+        : 'It took ' + more + (more === 1 ? ' date. ' : ' dates. ') + 'By then it has happened in ' + pct + ' of lives.';
+    } else if (over) {
+      $('what').textContent = it ? 'Altri ' + MORE + ' appuntamenti, e nessuna' : MORE + ' more dates, and nobody';
+      $('more').textContent = it ? 'In questa vita l’asticella ha vinto. Succede nel ' + Math.round(100 - 100 * chance) + '% dei casi.'
+        : 'In this life the bar won. That happens ' + Math.round(100 - 100 * chance) + '% of the time.';
+    } else {
+      $('what').textContent = it ? 'Ancora nessuna' : 'Nobody yet';
+      $('more').textContent = it ? 'Appuntamenti in più: ' + more + '. A questo punto il ' + pct + ' delle vite l’ha già trovata.'
+        : 'Extra dates: ' + more + '. By now, ' + pct + ' of lives have found her.';
+    }
+    if (over) {
+      tries[bar].push(found ? more : MORE + '+');
+      tally();
+    }
+    buttons();
+    if (over) $('again').focus({ preventScroll: true });
+  }
+  function tally() {
+    var t = tries[bar];
+    $('tally').textContent = t.length ? (it ? 'Appuntamenti serviti, vita per vita: ' : 'Dates it took, life by life: ') + t.slice(-10).join(', ') : '';
+  }
+  $('one').addEventListener('click', function () { date(1); });
+  $('ten').addEventListener('click', function () { date(10); });
+  $('again').addEventListener('click', function () { deal(); $('one').focus({ preventScroll: true }); });
+  box.querySelectorAll('[data-bar]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      bar = +b.dataset.bar;
+      box.querySelectorAll('[data-bar]').forEach(function (o) { o.setAttribute('aria-pressed', o === b); });
+      deal(); tally();
+    });
+  });
+  deal();
+})();
+</script>

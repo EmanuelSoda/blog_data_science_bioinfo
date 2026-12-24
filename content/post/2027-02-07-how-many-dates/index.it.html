@@ -514,6 +514,83 @@ Prova tu
 </ol>
 </details>
 </div>
+<div id="unultima-domanda-jess" class="section level1">
+<h1>Un’ultima domanda: Jess</h1>
+<p>C’è una cosa che Bea all’inizio non ha detto. Prima dei 20 venerdì era già uscita con <strong>quindici</strong> donne nella sua vita. Quattordici andavano bene. E poi c’era Jess, con lo chignon rosso e gli occhiali, e a Bea nessuna è mai piaciuta di più.</p>
+<div class="float">
+<img src="/images/dates/jess.svg" alt="Quindici donne finora, e nessuna che a Bea sia piaciuta più di Jess." />
+<div class="figcaption">Quindici donne finora, e nessuna che a Bea sia piaciuta più di Jess.</div>
+</div>
+<p>Ecco allora la domanda che ha sempre evitato. Con quante altre donne deve uscire per trovarne una migliore? O la migliore è già passata?</p>
+<div class="guess" role="group" aria-label="Prima indovina" hidden="">
+<p class="guess-q">
+<strong>Prima indovina</strong> Jess è la migliore di 15. Quanti altri appuntamenti servono a Bea per avere il 50% di probabilità di incontrarne una migliore?
+</p>
+<div class="guess-options">
+<button type="button" aria-pressed="false">
+5
+</button>
+<button type="button" data-ok aria-pressed="false">
+15
+</button>
+<button type="button" aria-pressed="false">
+50
+</button>
+</div>
+<p class="guess-a" role="status" hidden>
+Quindici: tanti quanti ne ha già avuti.
+</p>
+</div>
+<p>Prova prima di guardare i numeri. L’asticella è Jess, ma puoi anche abbassarla alla seconda migliore delle quindici.</p>
+<p>{{< jess-game >}}</p>
+<p>Se hai giocato qualche vita, hai visto quanto cambia da una all’altra. A volte lei arriva al primo appuntamento. A volte sessanta non bastano. Ecco 100.000 vite.</p>
+<pre class="python"><code>rng = np.random.default_rng(15)
+past = np.sort(rng.normal(0, 1, size=(100_000, 15)), axis=1)    # fifteen women, the best one last
+jess, number_two = past[:, -1], past[:, -2]
+future = rng.normal(0, 1, size=(100_000, 45))                   # the women she has not met yet
+
+beats_jess, beats_two = {}, {}
+for more in [1, 6, 15, 20, 45]:
+    best_new = future[:, :more].max(axis=1)                     # the best of the new ones
+    beats_jess[more] = (best_new &gt; jess).mean()
+    beats_two[more] = (best_new &gt; number_two).mean()
+    print(f&quot;{more:2d} more dates: better than Jess {beats_jess[more]:.0%}, better than number two {beats_two[more]:.0%}&quot;)</code></pre>
+<pre><code>##  1 more dates: better than Jess 6%, better than number two 12%
+##  6 more dates: better than Jess 28%, better than number two 50%
+## 15 more dates: better than Jess 50%, better than number two 76%
+## 20 more dates: better than Jess 57%, better than number two 82%
+## 45 more dates: better than Jess 75%, better than number two 94%</code></pre>
+<p><strong>Quante altre?</strong> Altre 15 danno a Bea una probabilità del 50%. Per arrivare al 75% gliene servono 45. Il motivo è semplice: se le donne arrivano in ordine casuale, la migliore di 30 può essere nella prima metà tanto quanto nella seconda. Non importa se gli appuntamenti sono quasi tutti buoni o quasi tutti cattivi, perché ancora una volta conta solo l’ordine.</p>
+<p><strong>La migliore è già passata?</strong> Forse. Se Bea affronta i suoi 20 venerdì, Jess resta la migliore di tutte e 35 nel 43% delle vite. Nell’altro 57%, una migliore è in uno di quei venerdì. È quasi un testa o croce, che pende un po’ verso il futuro.</p>
+<p><strong>Le conviene accontentarsi della seconda?</strong> Guarda che cosa succede se l’asticella è la numero due invece di Jess. Ora il 50% delle vite ci arriva con solo <strong>6</strong> appuntamenti in più, non 15. E la donna che supera quell’asticella è, nel peggiore dei casi, la seconda preferita di Bea tra tutte quelle con cui è mai uscita. Metà delle volte batte comunque anche Jess. Non è poi un gran sacrificio.</p>
+<details class="curious">
+<summary>
+Per i curiosi: un’attesa senza media
+</summary>
+<p>Metti in un’unica fila le 15 donne del passato e le prossime <span class="math inline">\(m\)</span>. Ognuna ha la stessa probabilità di essere la migliore, quindi la migliore è una delle nuove con probabilità</p>
+<p><span class="math display">\[
+P(\text{meglio di Jess}) = \frac{m}{15+m}.
+\]</span></p>
+<p>Con la numero due, Bea fallisce solo se le migliori <em>due</em> di tutta la fila sono entrambe nel passato:</p>
+<p><span class="math display">\[
+P(\text{meglio della numero due}) = 1 - \frac{15}{15+m} \cdot \frac{14}{14+m}.
+\]</span></p>
+<p>Con <span class="math inline">\(m = 6\)</span> fa esattamente un mezzo. E perché metà di quelle donne batte anche Jess? Chi supera l’asticella può essere solo prima o seconda finora, e le due cose sono ugualmente probabili.</p>
+<p>Ed ecco la parte strana. La probabilità che Bea stia <em>ancora</em> aspettando dopo <span class="math inline">\(m\)</span> appuntamenti è <span class="math inline">\(15/(15+m)\)</span>, che si riduce così lentamente che l’attesa media è <strong>infinita</strong>. Poche vite sfortunate aspettano così a lungo da trascinare la media in alto senza fine. Per questo abbiamo detto «metà delle vite» e mai «in media».</p>
+</details>
+<div class="defbox" role="note">
+<p class="defbox-title">
+Da ricordare
+</p>
+<p>
+La migliore di 15 è difficile da battere, ed è un complimento per lei, non una condanna per Bea. <strong>Essere la migliore finora non vuol dire essere la migliore di sempre.</strong>
+</p>
+</div>
+<p>Un’avvertenza. Jess ha due vantaggi che nessuna donna nuova può avere: è un ricordo, ed è la migliore di quindici. Una parte del merito potrebbe essere delle montagne russe. O forse era davvero così speciale. I numeri possono dire quanto è raro incontrare una come lei. Non possono dire per quanto tempo è giusto sentirne la mancanza.</p>
+<p style="text-align: center; margin: 40px 0;">
+<em>A Jess, che probabilmente non leggerà mai queste righe.</em>
+</p>
+</div>
 <div id="riferimenti" class="section level1">
 <h1>Riferimenti</h1>
 <ul>
