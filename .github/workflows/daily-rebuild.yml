@@ -1,19 +1,41 @@
 # Netlify only builds when something is pushed. Posts dated in the future stay hidden
-# until a build happens after their date, so this asks Netlify for one every night.
+# until a build happens after their date. Every hour this builds the site here, compares
+# it with the live one, and asks Netlify for a build only if a page is missing.
+# If the page is still missing afterwards the run fails, and GitHub sends an email.
+# GitHub often starts scheduled runs hours late, so one run a day is not enough.
 # One-time setup, see template/template_post_mary.txt: add the Netlify build hook
 # as a repository secret called NETLIFY_BUILD_HOOK.
-name: Daily rebuild
+name: Publish due posts
 on:
   schedule:
-    - cron: "0 4 * * *"   # 04:00 UTC, so a post dated that day (any hour) appears in the morning
-  workflow_dispatch: {}   # lets you run it by hand from the Actions tab
+    - cron: "17 * * * *"   # every hour, away from the busy start of the hour
+  workflow_dispatch: {}    # lets you run it by hand from the Actions tab
+env:
+  SITE: https://vocal-kataifi-b3b529.netlify.app
+  HUGO_VERSION: "0.101.0"  # keep the same as netlify.toml
 jobs:
-  rebuild:
+  publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - name: Ask Netlify to build the site
+      - uses: actions/checkout@v4
+      - name: Build the site as it should be now
+        run: |
+          curl -fsSL "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_Linux-64bit.tar.gz" | tar -xz -C "$RUNNER_TEMP" hugo
+          "$RUNNER_TEMP/hugo" -b "$SITE" -d "$RUNNER_TEMP/public"
+      - name: Ask Netlify to build if a page is missing, then check it arrived
         env:
           HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
         run: |
+          check() { python3 scripts/missing_pages.py "$RUNNER_TEMP/public" "$SITE"; }
+          status=0; check || status=$?
+          if [ "$status" = 0 ]; then exit 0; fi
+          if [ "$status" != 2 ]; then exit "$status"; fi
           test -n "$HOOK" || { echo "NETLIFY_BUILD_HOOK is not set"; exit 1; }
           curl -fsS -X POST -d '{}' "$HOOK"
+          for i in $(seq 1 20); do
+            sleep 30
+            if check; then exit 0; fi
+          done
+          echo "::error::Pages are still missing from the live site after a Netlify build"
+          exit 1
